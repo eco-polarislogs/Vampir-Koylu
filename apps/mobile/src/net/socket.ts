@@ -8,7 +8,8 @@ import type { GameSettings, GameView, SpyGameSettings } from '@gece-yarisi/game-
 import { useConnection } from '../store/connection';
 import { useRoom } from '../store/room';
 import { resolveServerUrl } from './config';
-import { loadSessionToken, saveSessionToken } from './identity';
+import { clearSessionToken, loadSessionToken, saveSessionToken } from './identity';
+import { resetProfile } from '../store/profile';
 
 export type GameSocket = Socket<
   ServerToClientEvents<GameView, GameSettings, SpyGameSettings>,
@@ -76,4 +77,17 @@ async function syncClock(s: GameSocket) {
     if (!best || rtt < best.rtt) best = { rtt, offset };
   }
   if (best) useConnection.setState({ clockOffsetMs: best.offset, rttMs: best.rtt });
+}
+
+/**
+ * "Verilerimi sil": cihazdaki oturum anahtarını ve profili siler, sonra yeniden bağlanır.
+ * Anahtarsız bağlanınca sunucu yepyeni bir kimlik verir; eski kimlikle bağ kalmaz.
+ * Odadayken çağrılmamalı (ekran bunu engeller) — koltuk eski kimliğe bağlı.
+ */
+export async function resetIdentity() {
+  await Promise.all([clearSessionToken(), resetProfile()]);
+  useRoom.setState({ view: null });
+  const s = getSocket();
+  s.disconnect();
+  s.connect();
 }

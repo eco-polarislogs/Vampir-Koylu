@@ -476,7 +476,9 @@ GameOverScreen
 
 **Durum (2026-12-01):** 0–7 tamam ve telefonda doğrulandı. Özel roller (Doktor, Gözcü, Avcı) 14. aşamadan öne alınıp eklendi. 8–10. aşamaların kod tarafı hazır (Dockerfile, `fly.toml`, `eas.json`, hız sınırı, izin kısıtları, `/gizlilik` sayfası, mağaza metinleri); kalan adımlar kullanıcı hesabı gerektiriyor → [`docs/RELEASE.md`](RELEASE.md).
 
-**Sıralama kararı (2026-12-01):** Online ses yerel moddan çok daha fazla altyapı (LiveKit, native modül, mikrofon izni, ek Data Safety beyanı) gerektiriyor. Play'e ilk çıkış **Yan Yana + Ajan modu + oyuncu moderatör** ile yapılır (v1.0); ses v1.1 güncellemesi olarak gelir. Böylece 14 günlük kapalı test süresi erken başlar. Online modda sesli sohbeti oyuncular şimdilik harici bir uygulamadan (Discord vb.) yapabilir.
+**Güncelleme (2026-12-01, akşam):** Kullanıcı isteğiyle online ses (13) öne çekildi ve v1.0'a dahil edildi (LiveKit, iki kanallı gizlilik planı, Android ön plan hizmeti; `voice-check` ile otomatik denetim). Oyuncu moderatör seçeneği arayüzden kaldırıldı (kurucu herkes gibi oynar). 9–10'dan kod tarafı tamamlananlar: zorunlu güncelleme perdesi, uygulama içi "Verilerimi Sil". Aşağıdaki sıralama kararı bu nedenle geçersiz.
+
+**Sıralama kararı (2026-12-01, ilk):** Online ses yerel moddan çok daha fazla altyapı (LiveKit, native modül, mikrofon izni, ek Data Safety beyanı) gerektiriyor. Play'e ilk çıkış **Yan Yana + Ajan modu + oyuncu moderatör** ile yapılır (v1.0); ses v1.1 güncellemesi olarak gelir. Böylece 14 günlük kapalı test süresi erken başlar. Online modda sesli sohbeti oyuncular şimdilik harici bir uygulamadan (Discord vb.) yapabilir.
 
 **Play şartları (2026-12 itibarıyla kontrol edildi):**
 

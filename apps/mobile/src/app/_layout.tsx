@@ -7,6 +7,7 @@ import * as SystemUI from 'expo-system-ui';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useFonts, Cinzel_600SemiBold, Cinzel_700Bold } from '@expo-google-fonts/cinzel';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
+import { UpdateGate } from '../components/UpdateGate';
 import { getSocket } from '../net/socket';
 import { loadProfile } from '../store/profile';
 import { colors } from '../theme/tokens';
@@ -47,6 +48,7 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.bg.base },
         }}
       />
+      <UpdateGate />
     </GestureHandlerRootView>
   );
 }

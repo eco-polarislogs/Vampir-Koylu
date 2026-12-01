@@ -2,7 +2,7 @@
 
 Bu doküman, kodun hazır olduğu noktadan Play Store'da yayına kadar **senin hesaplarınla** yapılması gereken adımları sıralar. Kod tarafındaki hazırlık (Dockerfile, `fly.toml`, `eas.json`, gizlilik sayfası, izin kısıtları) tamamlandı.
 
-> Durum (2026-12-01): Faz 0–7 + Doktor/Gözcü/Avcı tamam. Sıradaki: Faz 8 (sunucuyu internete açmak).
+> Durum (2026-12-01): Faz 0–7 + Doktor/Gözcü/Avcı + online sesli oda (kod) tamam. Uygulama içi "Verilerimi Sil" ve zorunlu güncelleme ekranı eklendi. Sıradaki: Faz 8 (sunucuyu internete açmak) — hesap gerekiyor.
 
 ---
 
@@ -58,9 +58,10 @@ yapılandırmasındaki anahtar yazılır. Telefon USB'den `adb reverse tcp:7880 
 ve gündüzde kimin konuşabildiğini LiveKit'ten okuyup kurallarla karşılaştırır.
 
 **Ses Expo Go'da çalışmaz** — kendi test sürümümüz (development build) gerekir:
+
 - Hesapsız, bilgisayarda: `apps/mobile` içinde `npx expo run:android` (Android SDK kurulu olmalı).
 - Ya da EAS ile: `eas build -p android --profile development`.
-Bu sürüm Metro'ya bağlanır; kod değişiklikleri Expo Go'daki gibi anında yansır.
+  Bu sürüm Metro'ya bağlanır; kod değişiklikleri Expo Go'daki gibi anında yansır.
 
 **Gizlilik tasarımı:** iki kanal var. Ana kanalda gece **herkesin** mikrofonu kapanır (kimin
 "hâlâ açık" olduğundan vampir anlaşılmasın); vampirler oyun boyunca ayrı bir gece kanalına bağlı
@@ -76,6 +77,8 @@ kalır ve yalnızca gece konuşur. Hayaletler dinler, konuşamaz. Kurallar: `app
 - [ ] `app.config.ts` → `version`'u yayında `1.0.0` yap
 - [ ] Play Console "Ön lansman raporu"nu (pre-launch report) incele, çökme varsa düzelt
 - [ ] En az 3 farklı Android cihazda (biri eski/düşük RAM) bir tam oyun
+- [x] Zorunlu güncelleme: sunucu `PROTOCOL_MISMATCH` dönünce tam ekran "Play Store'da Güncelle" perdesi (`components/UpdateGate.tsx`)
+- [x] Uygulama içi veri silme: Ana menü → Gizlilik → Verilerimi Sil (takma ad, avatar, oturum anahtarı)
 - [ ] Hata takibi (Sentry) — hesap açılınca DSN eklenecek (isteğe bağlı ama önerilir)
 
 ## Faz 10 — Play Console hesabı ve mağaza içeriği
@@ -84,21 +87,21 @@ kalır ve yalnızca gece konuşur. Hayaletler dinler, konuşamaz. Kurallar: `app
 2. Uygulama oluştur: ad **Gece Yarısı**, dil Türkçe, tür **Oyun**, ücretsiz.
 3. "Uygulama içeriği" bölümü — aşağıdaki yanıtlar:
 
-| Bölüm                    | Yanıt                                                                                                                                                                                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gizlilik politikası      | `https://<uygulama-adı>.fly.dev/gizlilik`                                                                                                                                                                                             |
-| Reklamlar                | Uygulamada reklam **yok**                                                                                                                                                                                                             |
-| Uygulama erişimi         | Tüm işlevler kısıtlamasız (giriş yok)                                                                                                                                                                                                 |
+| Bölüm                    | Yanıt                                                                                                                                                                                                                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gizlilik politikası      | `https://<uygulama-adı>.fly.dev/gizlilik`                                                                                                                                                                                                                                          |
+| Reklamlar                | Uygulamada reklam **yok**                                                                                                                                                                                                                                                          |
+| Uygulama erişimi         | Tüm işlevler kısıtlamasız (giriş yok)                                                                                                                                                                                                                                              |
 | İçerik derecelendirmesi  | IARC anketi: Oyun; şiddet → **fantastik, gerçekçi olmayan** (vampir hikâyesi, kan görseli yok denecek kadar az); kullanıcı etkileşimi → **evet** (oyuncular takma adlarla aynı odada; online odalarda **sesli sohbet** var, yazılı sohbet yok); kumar/uyuşturucu/cinsellik **yok** |
-| Hedef kitle              | **13+** (13–15, 16–17, 18+). 13 altını seçme — "Aileler" politikası ek şartlar getirir                                                                                                                                                |
-| Veri güvenliği           | Aşağıdaki tablo                                                                                                                                                                                                                       |
-| Kamu sağlığı / haber vb. | Değil                                                                                                                                                                                                                                 |
+| Hedef kitle              | **13+** (13–15, 16–17, 18+). 13 altını seçme — "Aileler" politikası ek şartlar getirir                                                                                                                                                                                             |
+| Veri güvenliği           | Aşağıdaki tablo                                                                                                                                                                                                                                                                    |
+| Kamu sağlığı / haber vb. | Değil                                                                                                                                                                                                                                                                              |
 
 **Veri güvenliği (Data Safety) yanıtları** — formdaki soru sırasıyla:
 
 - Veri topluyor ya da paylaşıyor musun? → **Evet** (takma ad ve rastgele oturum anahtarı sunucuya gider).
 - Aktarım şifreli mi? → **Evet** (HTTPS/WSS).
-- Kullanıcı veri silme talep edebilir mi? → Hesap yok; veriler oyun bitince bellekten silinir. "Veriler otomatik silinir" seçeneğini işaretle.
+- Kullanıcı veri silme talep edebilir mi? → **Evet**: hesap yok; sunucudaki veriler oyun bitince bellekten silinir, cihazdakiler uygulamada _Gizlilik → Verilerimi Sil_ ile silinir.
 - Toplanan veri türleri:
   - **Kişisel bilgiler → Ad** (takma ad): Toplanır · Paylaşılmaz (diğer oyunculara gösterilmesi "paylaşım" sayılmaz) · Geçici işlenir · Zorunlu · Amaç: **Uygulama işlevselliği**
   - **Cihaz veya diğer kimlikler** (uygulamanın ürettiği rastgele anahtar): Toplanır · Paylaşılmaz · Zorunlu · Amaç: **Uygulama işlevselliği**
@@ -137,6 +140,9 @@ kalır ve yalnızca gece konuşur. Hayaletler dinler, konuşamaz. Kurallar: `app
 > 📱 YAN YANA MOD
 > Aynı odadaysanız sesli konuşursunuz; uygulama rolleri dağıtır, sayacı tutar ve oyları gizlice toplar. Gece herkes ekrana dokunur — kimin vampir olduğu telefon hareketinden anlaşılmaz.
 >
+> 🌐 ONLINE + SESLİ ODA
+> Uzaktaysanız oda kodunu paylaşın, uygulamanın sesli odasında konuşun. Gece köylülerin mikrofonu kapanır; vampirler yalnızca kendi aralarında fısıldaşır. Ses kaydedilmez.
+>
 > 🎙️ ANLATICIYA GEREK YOK
 > Odayı kuran da herkes gibi oynar. Geceyi, sabahı, oylamayı ve sayaçları oyun kendisi yönetir.
 >
@@ -158,7 +164,7 @@ Kasım 2023'ten sonra açılan **kişisel** hesaplar üretime çıkmadan önce k
 
 1. Üretim kanalına sürüm oluştur, **kademeli yayın**: %10 → birkaç gün izle → %50 → %100.
 2. İzle: Play Console → Android vitals (çökme/ANR), Fly.io metrikleri (`fly status`, `fly logs`).
-3. Mağaza yorumlarına yanıt ver; ilk geri bildirimler v1.1 (online ses) önceliklerini belirler.
+3. Mağaza yorumlarına yanıt ver; ilk geri bildirimler v1.1 önceliklerini belirler.
 
 ---
 

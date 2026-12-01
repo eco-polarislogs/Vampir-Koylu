@@ -14,13 +14,48 @@
     "resume": "Odaya Dön · {{code}}",
     "howToPlay": "Nasıl Oynanır",
     "settings": "Ayarlar",
-    "comingSoon": "Yakında"
+    "comingSoon": "Yakında",
+    "privacy": "Gizlilik"
   },
   "connection": {
     "connecting": "Sunucuya bağlanılıyor…",
     "online": "Sunucu bağlı",
     "offline": "Sunucuya ulaşılamıyor",
     "protocolMismatch": "Uygulama güncel değil"
+  },
+  "update": {
+    "title": "Yeni sürüm var",
+    "body": "Sunucu güncellendi; oynamaya devam etmek için uygulamayı güncellemelisin.",
+    "button": "Play Store’da Güncelle"
+  },
+  "privacy": {
+    "title": "Gizlilik",
+    "points": [
+      {
+        "h": "Hesap yok",
+        "b": "Kayıt, e-posta ya da telefon numarası istemiyoruz. Konum, rehber, fotoğraf ve reklam kimliği toplanmaz."
+      },
+      {
+        "h": "Cihazında ne var?",
+        "b": "Takma adın, avatarın ve rastgele bir oturum anahtarı. Anahtar yalnızca bağlantı koptuğunda yerine geri dönmeni sağlar."
+      },
+      {
+        "h": "Sunucuda ne var?",
+        "b": "Oda ve oyun bilgisi yalnızca bellekte tutulur, oyun bitince silinir. Veritabanı yok."
+      },
+      {
+        "h": "Sesli oda",
+        "b": "Online odalarda ses canlı aktarılır, hiçbir yerde kaydedilmez. Mikrofonu açıp kapatmak sende."
+      }
+    ],
+    "policy": "Gizlilik politikasının tamamı",
+    "deleteButton": "Verilerimi Sil",
+    "deleteHint": "Takma adın, avatarın ve oturum anahtarın bu cihazdan silinir; sunucu seni yeni biri olarak tanır.",
+    "deleteInRoom": "Önce odadan çık, sonra silebilirsin.",
+    "confirmTitle": "Veriler silinsin mi?",
+    "confirmBody": "Bu işlem geri alınamaz.",
+    "confirmOk": "Sil",
+    "done": "Verilerin silindi."
   },
   "profile": {
     "nickname": "Takma ad",

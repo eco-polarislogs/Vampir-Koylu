@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { loadItem, saveItem } from '../net/storage';
+import { loadItem, removeItem, saveItem } from '../net/storage';
 import { AVATARS } from '../theme/avatars';
 
 interface ProfileState {
@@ -32,4 +32,10 @@ export async function loadProfile() {
     avatar: avatar && AVATARS.some((a) => a.key === avatar) ? avatar : s.avatar,
     loaded: true,
   }));
+}
+
+/** "Verilerimi sil": cihazda saklanan takma ad ve avatarı unutur. */
+export async function resetProfile() {
+  await Promise.all([removeItem('gy.nickname'), removeItem('gy.avatar')]);
+  useProfile.setState({ nickname: '', avatar: AVATARS[0]!.key });
 }

@@ -1,4 +1,4 @@
-import { loadItem, saveItem } from './storage';
+import { loadItem, removeItem, saveItem } from './storage';
 
 // Anahtar adı değişti: eski sürümün sakladığı herkese açık id artık geçerli bir oturum değil.
 const KEY = 'gy.sessionToken';
@@ -9,3 +9,4 @@ const KEY = 'gy.sessionToken';
  */
 export const loadSessionToken = () => loadItem(KEY);
 export const saveSessionToken = (token: string) => saveItem(KEY, token);
+export const clearSessionToken = () => removeItem(KEY);

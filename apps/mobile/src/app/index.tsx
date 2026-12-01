@@ -103,6 +103,15 @@ export default function MainMenu() {
             >
               <Text style={styles.link}>{t('menu.howToPlay')}</Text>
             </Pressable>
+            <Text style={styles.sep}>·</Text>
+            <Pressable
+              accessibilityRole="link"
+              hitSlop={8}
+              onPress={() => router.push('/privacy')}
+              style={styles.linkHit}
+            >
+              <Text style={styles.link}>{t('menu.privacy')}</Text>
+            </Pressable>
           </View>
         </Animated.View>
       </SafeAreaView>
@@ -155,7 +164,8 @@ const styles = StyleSheet.create({
   },
   actions: { width: 300, gap: space.md },
   pill: { alignSelf: 'flex-end', marginBottom: space.sm },
-  footer: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
+  footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.xs },
+  sep: { fontFamily: fonts.body, fontSize: type.sm, color: colors.text.secondary },
   linkHit: { minHeight: 44, justifyContent: 'center', paddingHorizontal: space.sm },
   link: { fontFamily: fonts.bodyMedium, fontSize: type.sm, color: colors.text.secondary },
 });

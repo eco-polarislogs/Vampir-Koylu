@@ -25,3 +25,13 @@ export async function saveItem(key: string, value: string): Promise<void> {
     // Saklanamazsa oturum boyunca bellekte kalır.
   }
 }
+
+export async function removeItem(key: string): Promise<void> {
+  memory.delete(key);
+  if (Platform.OS === 'web') return;
+  try {
+    await SecureStore.deleteItemAsync(key);
+  } catch {
+    // Silinemezse bir sonraki yazma üzerine yazar.
+  }
+}
