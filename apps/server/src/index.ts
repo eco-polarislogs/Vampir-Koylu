@@ -16,7 +16,15 @@ const devHostRole =
     ? (process.env.GY_DEV_HOST_ROLE as RoleId | undefined)
     : undefined;
 
-const { httpServer, io } = createGameServer({ rng, devHostRole });
+const corsOrigin = process.env.CORS_ORIGIN?.split(',').map((s) => s.trim());
+
+const { httpServer, io } = createGameServer({
+  rng,
+  devHostRole,
+  corsOrigin,
+  // Bir insan saniyede birkaç dokunuş yapar; 30'luk patlama + 10/sn bolca yeter.
+  rateLimit: { burst: 30, perSec: 10 },
+});
 
 httpServer.listen(port, () => {
   console.log(`[${BRAND.slug}] oyun sunucusu http://localhost:${port} adresinde`);

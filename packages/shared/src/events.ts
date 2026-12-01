@@ -189,6 +189,7 @@ export type ErrorCode =
   | 'NICKNAME_TAKEN'
   | 'GAME_IN_PROGRESS'
   | 'START_BLOCKED'
+  | 'RATE_LIMITED'
   | 'INTERNAL'
   | EngineError;
 

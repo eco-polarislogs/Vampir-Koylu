@@ -68,7 +68,8 @@
     "kicked": "Kurucu seni odadan çıkardı.",
     "reconnecting": "Bağlantı koptu, yeniden bağlanılıyor…",
     "roleSummary": "{{vampires}} Vampir · {{villagers}} Köylü",
-    "spySummary": "{{spies}} Ajan · {{agents}} Sakin"
+    "spySummary": "{{spies}} Ajan · {{agents}} Sakin",
+    "specialCount": "+{{count}} özel rol"
   },
   "chips": {
     "VAMPIRE_VILLAGE": "Vampir-Köylü",
@@ -302,6 +303,7 @@
     "ROOM_NOT_FOUND": "Bu kodla bir oda yok.",
     "ROOM_FULL": "Oda dolu.",
     "NOT_IN_ROOM": "Artık bu odada değilsin.",
+    "RATE_LIMITED": "Çok hızlısın, bir saniye bekle.",
     "NOT_HOST": "Bunu yalnızca kurucu yapabilir.",
     "NOT_ALLOWED": "Buna izin yok.",
     "NICKNAME_TAKEN": "Bu takma ad odada alınmış.",

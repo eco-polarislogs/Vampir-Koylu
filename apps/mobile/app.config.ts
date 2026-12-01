@@ -27,6 +27,17 @@ const config: ExpoConfig = {
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    // Oyun yalnızca internet + titreşim kullanır. Kütüphanelerin eklediği gereksiz izinleri
+    // engelle: Play "Data Safety" beyanı ve kullanıcı güveni için izin listesi kısa kalmalı.
+    blockedPermissions: [
+      'android.permission.RECORD_AUDIO',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_MEDIA_IMAGES',
+      'android.permission.READ_MEDIA_VIDEO',
+      'android.permission.READ_MEDIA_AUDIO',
+    ],
   },
   web: { favicon: './assets/favicon.png' },
   plugins: [

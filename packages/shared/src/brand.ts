@@ -10,4 +10,6 @@ export const BRAND = brandJson as Readonly<{
   scheme: string;
   androidPackage: string;
   iosBundleId: string;
+  /** Mağaza derlemelerinin bağlandığı oyun sunucusu (https → wss) */
+  serverUrl: string;
 }>;

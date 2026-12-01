@@ -103,6 +103,17 @@ function SettingsChips({ view }: { view: AppRoomView }) {
     <View style={styles.chips}>
       <Chip tone="night" label={t(`chips.${s.gameMode}`)} />
       <Chip tone="day" label={t(`chips.${s.environment}`)} />
+      {s.gameMode !== 'SPY' && specials.length > 0 && (
+        // İlk satıra sığsın diye 3 rolde ad yerine sayı (ayrıntı ayarlarda).
+        <Chip
+          tone="day"
+          label={
+            specials.length < 3
+              ? specials.map((r) => t(`game.roles.${r}`)).join(' · ')
+              : t('lobby.specialCount', { count: specials.length })
+          }
+        />
+      )}
       {s.gameMode === 'SPY' ? (
         <Chip
           tone="spy"
@@ -125,9 +136,6 @@ function SettingsChips({ view }: { view: AppRoomView }) {
               villagers: Math.max(0, rolePlayers - vampires - specials.length),
             })}
           />
-          {specials.length > 0 && (
-            <Chip tone="day" label={specials.map((r) => t(`game.roles.${r}`)).join(' · ')} />
-          )}
         </>
       )}
     </View>

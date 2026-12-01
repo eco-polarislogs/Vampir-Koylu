@@ -1,0 +1,11 @@
+**/node_modules
+**/.expo
+**/dist
+**/coverage
+.git
+.github
+docs
+apps/mobile
+*.log
+.env
+.env*.local

@@ -19,3 +19,18 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm format:check
+
+  server-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t gece-yarisi-server .
+      - name: Smoke test (/health)
+        run: |
+          docker run -d --name srv -p 3001:3001 gece-yarisi-server
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3001/health; then exit 0; fi
+            sleep 1
+          done
+          docker logs srv
+          exit 1

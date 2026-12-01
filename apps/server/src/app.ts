@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { Server, type Socket } from 'socket.io';
 import {
@@ -22,6 +23,7 @@ import {
 import type { GameSettings, GameView, Rng, SpyGameSettings } from '@gece-yarisi/game-engine';
 import { realClock, type Clock } from './clock';
 import { newSessionToken, playerIdFromToken } from './identity';
+import { createRateLimiter, type RateLimitOptions } from './rate-limit';
 import { RoomManager, type Result } from './rooms/room-manager';
 
 interface SocketData {
@@ -36,6 +38,10 @@ export interface GameServerOptions {
   clock?: Clock;
   rng?: Rng;
   graceMs?: number;
+  /** Soket başına olay sınırı; verilmezse kapalı (testler hızlı oynar). */
+  rateLimit?: RateLimitOptions;
+  /** Socket.io CORS origin'i; verilmezse '*' (mobil istemcinin origin'i yoktur). */
+  corsOrigin?: string | string[];
   /** Yalnızca geliştirme: Vampir-Köylü'de host bu rolü alır (telefonda rol ekranı denemek için). */
   devHostRole?: RoleId;
 }
@@ -51,6 +57,9 @@ const channel = (playerId: PlayerId) => `p:${playerId}`;
  * HTTP + Socket.io sunucusunu oluşturur ama dinlemeye başlamaz.
  * Testler aynı fabrikayı rastgele bir portta, elle ilerletilen saatle çalıştırır.
  */
+/** Mağaza kaydının istediği gizlilik politikası, sunucunun kendisinden yayınlanır. */
+const PRIVACY_HTML = readFileSync(new URL('../public/gizlilik.html', import.meta.url), 'utf8');
+
 export function createGameServer(opts: GameServerOptions = {}) {
   const clock = opts.clock ?? realClock;
 
@@ -67,12 +76,22 @@ export function createGameServer(opts: GameServerOptions = {}) {
       );
       return;
     }
+    if (req.url === '/gizlilik' || req.url === '/privacy') {
+      res.writeHead(200, {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'public, max-age=3600',
+      });
+      res.end(PRIVACY_HTML);
+      return;
+    }
     res.writeHead(404).end();
   });
 
   const io: GameIO = new Server(httpServer, {
-    // Mobil istemcinin tarayıcı origin'i yok; web önizlemesi için şimdilik açık.
-    cors: { origin: '*' },
+    // Mobil istemcinin tarayıcı origin'i yok; web önizlemesi için varsayılan açık.
+    cors: { origin: opts.corsOrigin ?? '*' },
+    // Tüm istemci mesajları birkaç yüz bayt: büyük paketleri baştan reddet.
+    maxHttpBufferSize: 16 * 1024,
   });
 
   const manager = new RoomManager({
@@ -102,6 +121,15 @@ export function createGameServer(opts: GameServerOptions = {}) {
   };
 
   io.on('connection', (socket: GameSocket) => {
+    const allow = opts.rateLimit ? createRateLimiter(opts.rateLimit) : () => true;
+    // Sınırı aşan istemci: ack'li olaylara RATE_LIMITED döner, ack'siz olaylar düşer.
+    socket.use(([, ...args], next) => {
+      if (allow()) return next();
+      const ack = args[args.length - 1];
+      if (typeof ack === 'function')
+        (ack as (r: AckResponse<null>) => void)({ ok: false, error: 'RATE_LIMITED' });
+    });
+
     socket.on('system:hello', (raw, ack) => {
       if (typeof ack !== 'function') return;
       const parsed = HelloPayload.safeParse(raw);

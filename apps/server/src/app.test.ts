@@ -30,6 +30,12 @@ describe('sistem olayları', () => {
     expect(await res.json()).toMatchObject({ ok: true, protocol: PROTOCOL_VERSION });
   });
 
+  it('/gizlilik gizlilik politikasını yayınlar', async () => {
+    const res = await fetch(`${url}/gizlilik`);
+    expect(res.headers.get('content-type')).toContain('text/html');
+    expect(await res.text()).toContain('Gizlilik Politikası');
+  });
+
   it('hello yeni oyuncuya kimlik ve gizli anahtar atar', async () => {
     const res = await client.emitWithAck('system:hello', { protocolVersion: PROTOCOL_VERSION });
     expect(res.ok).toBe(true);

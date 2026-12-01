@@ -3,5 +3,6 @@
   "slug": "gece-yarisi",
   "scheme": "geceyarisi",
   "androidPackage": "com.geceyarisi.app",
-  "iosBundleId": "com.geceyarisi.app"
+  "iosBundleId": "com.geceyarisi.app",
+  "serverUrl": "https://gece-yarisi.fly.dev"
 }
