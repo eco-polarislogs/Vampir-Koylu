@@ -14,6 +14,7 @@ import { Atmosphere } from '../Atmosphere';
 import { DayScreen } from './DayScreen';
 import { PhaseTransition, type TransitionScene } from './effects';
 import { GameOverScreen } from './GameOverScreen';
+import { HunterScreen } from './HunterScreen';
 import { NightScreen } from './NightScreen';
 import { RevealScreen } from './RevealScreen';
 import { VotingScreen } from './VotingScreen';
@@ -32,6 +33,7 @@ const THEMES: Record<string, PhaseTheme> = {
     glow: colors.day.glow,
   },
   overVampires: { gradient: ['#3a0812', '#05060E'], accent: colors.blood.base, glow: '#FF6B81' },
+  hunter: { gradient: ['#3a1a08', colors.bg.base], accent: '#FB923C', glow: '#FDC08F' },
   spy: {
     gradient: [colors.spy.bg, colors.bg.base],
     accent: colors.spy.accent,
@@ -91,6 +93,7 @@ export function GameScreen({ view, game }: { view: AppRoomView; game: GameView }
               {(phase === 'VOTING' || phase === 'VOTE_RESULT') && (
                 <VotingScreen view={view} game={game} />
               )}
+              {phase === 'HUNTER_SHOT' && <HunterScreen view={view} game={game} />}
               {phase === 'GAME_OVER' && <GameOverScreen view={view} game={game} />}
             </>
           )}
@@ -133,9 +136,11 @@ function sceneFor(game: GameView, t: T): { group: string; scene: TransitionScene
           ? 'day'
           : p === 'VOTING' || p === 'VOTE_RESULT'
             ? 'vote'
-            : game.winner === 'VAMPIRES'
-              ? 'overVampires'
-              : 'overVillage';
+            : p === 'HUNTER_SHOT'
+              ? 'hunter'
+              : game.winner === 'VAMPIRES'
+                ? 'overVampires'
+                : 'overVillage';
     title =
       group === 'night'
         ? t('game.night.title', { round: game.round })
@@ -143,9 +148,11 @@ function sceneFor(game: GameView, t: T): { group: string; scene: TransitionScene
           ? t('game.day.title', { round: game.round })
           : group === 'vote'
             ? t('game.voting.title')
-            : game.winner
-              ? t(`game.over.${game.winner}`)
-              : '';
+            : group === 'hunter'
+              ? t('game.hunter.title')
+              : game.winner
+                ? t(`game.over.${game.winner}`)
+                : '';
   }
   const icon =
     group === 'spy' || group === 'overSpy'
@@ -154,7 +161,9 @@ function sceneFor(game: GameView, t: T): { group: string; scene: TransitionScene
         ? 'moon'
         : group === 'vote'
           ? 'scales'
-          : 'sun';
+          : group === 'hunter'
+            ? 'target'
+            : 'sun';
   return { group, scene: { key: `${group}:${game.round}`, theme: THEMES[group]!, icon, title } };
 }
 

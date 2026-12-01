@@ -16,6 +16,7 @@ const ADVANCE_LABEL: Partial<Record<VV.VVPlayerView['phase'], string>> = {
   DAY_ANNOUNCE: 'game.mod.toDiscussion',
   VOTING: 'game.mod.endVote',
   VOTE_RESULT: 'game.mod.toNight',
+  HUNTER_SHOT: 'game.mod.skipShot',
 };
 
 async function run(p: Promise<ApiResult>) {
@@ -70,6 +71,22 @@ export function ModeratorPanel({ view, game }: GameProps) {
     game.phase === 'NIGHT'
       ? Object.entries(mod?.nightVotes ?? {})
       : Object.entries(mod?.ballots ?? {});
+  // Gece: doktorun koruması ve gözcünün baktığı kişi de moderatöre görünür.
+  const roleLines =
+    game.phase === 'NIGHT'
+      ? [
+          ...Object.entries(mod?.protects ?? {}).map(([from, to]) => ({
+            key: `p${from}`,
+            label: t('game.mod.protects', { name: nameOf(view, from) }),
+            to,
+          })),
+          ...Object.entries(mod?.inspections ?? {}).map(([from, to]) => ({
+            key: `i${from}`,
+            label: t('game.mod.inspects', { name: nameOf(view, from) }),
+            to,
+          })),
+        ]
+      : [];
   const kickable = seatPlayers(view, game).filter((p) => !p.left);
 
   function confirmKick(id: string, name: string) {
@@ -122,6 +139,12 @@ export function ModeratorPanel({ view, game }: GameProps) {
                 <Text style={styles.to}>
                   {to === 'SKIP' ? t('game.voting.skip') : nameOf(view, to)}
                 </Text>
+              </View>
+            ))}
+            {roleLines.map((l) => (
+              <View key={l.key} style={styles.line}>
+                <Text style={styles.from}>{l.label}</Text>
+                <Text style={styles.to}>{nameOf(view, l.to)}</Text>
               </View>
             ))}
           </>

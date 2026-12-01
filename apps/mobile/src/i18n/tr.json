@@ -86,6 +86,7 @@
     "system": "Sistem",
     "moderatorHint": "Oyuncu moderatör rol almaz, her şeyi görür ve fazları kendisi ilerletir.",
     "vampires": "Vampir sayısı",
+    "specialRoles": "Özel roller",
     "auto": "Otomatik",
     "timers": "Süreler",
     "nightSec": "Gece",
@@ -120,7 +121,10 @@
   "game": {
     "roles": {
       "vampire": "Vampir",
-      "villager": "Köylü"
+      "villager": "Köylü",
+      "doctor": "Doktor",
+      "seer": "Gözcü",
+      "hunter": "Avcı"
     },
     "teams": {
       "VAMPIRES": "VAMPİRLER",
@@ -128,7 +132,10 @@
     },
     "roleDesc": {
       "vampire": "Her gece bir kurban seç. Gündüz şüpheyi üstünden at.",
-      "villager": "Vampirleri bul ve gündüz oylamasıyla köyden at."
+      "villager": "Vampirleri bul ve gündüz oylamasıyla köyden at.",
+      "doctor": "Her gece birini koru; vampirler ona dokunamaz. Aynı kişiyi iki gece üst üste koruyamazsın.",
+      "seer": "Her gece bir kişiye bak ve vampir olup olmadığını öğren. Bilgiyi dikkatli kullan.",
+      "hunter": "Öldüğün an son bir atış hakkın olur: yanında birini götür."
     },
     "allies": "MÜTTEFİKİN",
     "remaining": "Kalan süre {{time}}",
@@ -162,7 +169,16 @@
       "target": "Hedef",
       "marked": "İşaretli",
       "ally": "Müttefik",
-      "dead": "Öldü"
+      "dead": "Öldü",
+      "doctorHint": "Bu gece koruyacağın kişiyi seç (kendin de olabilir). Vampirler onu öldüremez.",
+      "seerHint": "Bu gece bakacağın kişiyi seç. Seçimin kilitlenir ve sonucu hemen öğrenirsin.",
+      "protected": "Korunuyor",
+      "protectedLast": "Dün korundu",
+      "isVampire": "VAMPİR",
+      "notVampire": "Temiz",
+      "seerVampire": "{{name}} bir VAMPİR!",
+      "seerClean": "{{name}} vampir değil.",
+      "seerLocked": "Bu gecelik bakışını kullandın."
     },
     "day": {
       "title": "Gündüz {{round}}",
@@ -198,7 +214,22 @@
       "eliminated": "{{name}} elendi",
       "tie": "eşitlik, kimse elenmedi",
       "skipped": "kimse elenmedi",
-      "revote": "eşitlik, tekrar oylama"
+      "revote": "eşitlik, tekrar oylama",
+      "protected": "Doktor {{name}} oyuncusunu kurtardı",
+      "inspectVampire": "Baktın: {{name}} VAMPİR",
+      "inspectClean": "Baktın: {{name}} temiz",
+      "hunterShot": "Avcı {{hunter}}, {{name}} oyuncusunu vurdu",
+      "hunterMissed": "Avcı {{hunter}} atış yapmadı"
+    },
+    "hunter": {
+      "title": "Avcının son atışı",
+      "subtitle": "{{name}} düşerken tetiği çekiyor",
+      "panel": "SON ATIŞ",
+      "youHint": "Öldün ama son bir atış hakkın var. Yanında götüreceğin kişiyi seç.",
+      "waitHint": "{{name}} son atışını yapıyor…",
+      "pick": "Bir oyuncu seç",
+      "shoot": "{{name}} oyuncusunu vur",
+      "result": "{{hunter}}, {{name}} oyuncusunu vurdu!"
     },
     "voting": {
       "title": "Oylama",
@@ -254,6 +285,9 @@
       "kickTitle": "{{name}} oyundan atılsın mı?",
       "kickBody": "Oyuncu oyundan çıkar; rolü kurala göre açıklanır.",
       "kick": "At",
+      "skipShot": "Atışı geç",
+      "protects": "{{name}} korur",
+      "inspects": "{{name}} bakar",
       "offline": "bağlı değil",
       "nightVotes": "Vampir seçimleri",
       "ballots": "Oylar"
@@ -290,6 +324,10 @@
       {
         "h": "Rol kartı",
         "b": "Karta basılı tutunca rolün görünür, bırakınca kapanır. Ekranını kimseye gösterme. Vampirler müttefiklerini kartlarında görür."
+      },
+      {
+        "h": "Özel roller",
+        "b": "Kurucu ayarlardan açabilir; her biri bir köylünün yerine geçer. Doktor: her gece birini korur (kendini de), aynı kişiyi iki gece üst üste koruyamaz. Gözcü: her gece bir kişinin vampir olup olmadığını öğrenir. Avcı: öldüğü an son bir atışla yanında birini götürür."
       },
       {
         "h": "Gece",

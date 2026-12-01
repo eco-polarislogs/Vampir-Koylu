@@ -27,6 +27,10 @@ function randomAction(s: VV.VVState, rng: Rng): VV.VVAction | null {
         : { type: 'PROPOSE_VOTE', actor: me };
     case 'VOTING':
       return { type: 'CAST_VOTE', actor: me, targetId: rng.next() < 0.2 ? SKIP : other(me) };
+    case 'HUNTER_SHOT':
+      return s.hunter && rng.next() < 0.7
+        ? { type: 'HUNTER_SHOOT', actor: s.hunter.id, targetId: other(s.hunter.id) }
+        : null;
     default:
       return null;
   }
@@ -39,8 +43,8 @@ function assertInvariants(s: VV.VVState, rng: Rng) {
   if (s.phase === 'GAME_OVER') {
     expect(s.winner).not.toBeNull();
     expect(VV.checkWin(s)).toBe(s.winner);
-  } else if (s.phase !== 'DAY_ANNOUNCE' && s.phase !== 'VOTE_RESULT') {
-    // Ölüm ancak bu iki fazdan sonra kontrol edilir; diğer fazlarda kazanan olmamalı.
+  } else if (s.phase !== 'DAY_ANNOUNCE' && s.phase !== 'VOTE_RESULT' && s.phase !== 'HUNTER_SHOT') {
+    // Ölüm ancak bu fazlardan sonra kontrol edilir; diğer fazlarda kazanan olmamalı.
     expect(vamps).toBeGreaterThan(0);
     expect(vamps).toBeLessThan(alive.length - vamps);
   }
@@ -84,6 +88,7 @@ describe('bot simülasyonu', () => {
         tieRule: rng.next() < 0.5 ? 'NO_ELIMINATION' : 'REVOTE_TIED',
         revealRoleOnDeath: rng.next() < 0.7,
         openBallots: rng.next() < 0.5,
+        roles: { doctor: rng.next() < 0.5, seer: rng.next() < 0.5, hunter: rng.next() < 0.5 },
       };
       expect(VV.validateSettings(settings, ids)).toEqual([]);
       let now = 0;

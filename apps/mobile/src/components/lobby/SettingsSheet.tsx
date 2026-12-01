@@ -171,6 +171,19 @@ export function SettingsSheet({
                   />
                 </Section>
 
+                <Section title={t('settings.specialRoles')}>
+                  {(['doctor', 'seer', 'hunter'] as const).map((r) => (
+                    <ToggleRow
+                      key={r}
+                      label={t(`game.roles.${r}`)}
+                      hint={t(`game.roleDesc.${r}`)}
+                      value={vv.roles[r]}
+                      disabled={readOnly}
+                      onChange={(on) => update({ vv: { roles: { [r]: on } } })}
+                    />
+                  ))}
+                </Section>
+
                 <Section title={t('settings.timers')}>
                   <Stepper
                     label={t('settings.nightSec')}

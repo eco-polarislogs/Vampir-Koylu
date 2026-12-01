@@ -28,7 +28,8 @@ export type BotMove =
   | { key: string; event: 'game:ackReveal' | 'game:proposeVote' }
   | { key: string; event: 'game:nightAction'; payload: { targetId: PlayerId } }
   | { key: string; event: 'game:respondProposal'; payload: { approve: boolean } }
-  | { key: string; event: 'game:castVote'; payload: { targetId: PlayerId | 'SKIP' } };
+  | { key: string; event: 'game:castVote'; payload: { targetId: PlayerId | 'SKIP' } }
+  | { key: string; event: 'game:hunterShoot'; payload: { targetId: PlayerId } };
 
 /**
  * Saf karar fonksiyonu: görünüme bakıp ne yapılacağına karar verir.
@@ -39,11 +40,12 @@ export function decide(
   rng: Rng,
   spare: readonly string[] = [],
   passive = false,
+  hunt: readonly string[] = [],
 ): BotMove | null {
   const g = view.game;
   if (!g || g.me.kind !== 'PLAYER') return null;
   // Pasif bot: yalnızca hazır olur ve gece hamlesi yapar; öneri/oy vermez (süreleri elle sınamak için).
-  if (passive && !['ROLE_REVEAL', 'NIGHT'].includes(g.phase)) return null;
+  if (passive && !['ROLE_REVEAL', 'NIGHT', 'HUNTER_SHOT'].includes(g.phase)) return null;
   if (g.mode === 'SPY') return decideSpy(view, g, rng);
   const me = g.me;
   const tag = `${g.round}:${g.phase}`;
@@ -56,8 +58,28 @@ export function decide(
         ? null
         : { key: tag, event: 'game:ackReveal' };
 
+    case 'HUNTER_SHOT': {
+      if (!g.hunter?.canShoot) return null;
+      const spared = new Set(
+        view.players.filter((p) => spare.includes(p.nickname)).map((p) => p.id),
+      );
+      const pool = others.filter((id) => !spared.has(id));
+      const targetId = choose(pool.length ? pool : others);
+      return targetId ? { key: tag, event: 'game:hunterShoot', payload: { targetId } } : null;
+    }
+
     case 'NIGHT': {
       if (!me.alive || !g.night || g.night.myTarget) return null;
+      if (me.roleId === 'doctor') {
+        const pool = [me.id, ...others].filter((id) => id !== g.night!.blocked);
+        const targetId = choose(pool);
+        return targetId ? { key: tag, event: 'game:nightAction', payload: { targetId } } : null;
+      }
+      if (me.roleId === 'seer') {
+        const unseen = others.filter((id) => !(id in (me.inspections ?? {})));
+        const targetId = choose(unseen.length ? unseen : others);
+        return targetId ? { key: tag, event: 'game:nightAction', payload: { targetId } } : null;
+      }
       if (me.team === 'VAMPIRES') {
         // Müttefik bir hedef seçtiyse ona katıl — vampirler hızla anlaşır.
         const allied = Object.values(g.night.allyTargets ?? {}).find(
@@ -69,7 +91,11 @@ export function decide(
         );
         const all = others.filter((id) => !me.allies.includes(id));
         const prey = all.some((id) => !spared.has(id)) ? all.filter((id) => !spared.has(id)) : all;
-        const targetId = allied ?? choose(prey);
+        // hunt: test için belirli oyuncuyu (ör. telefondaki avcıyı) hedef al.
+        const hunted = all.find((id) =>
+          hunt.includes(view.players.find((p) => p.id === id)?.nickname ?? ''),
+        );
+        const targetId = hunted ?? allied ?? choose(prey);
         return targetId ? { key: tag, event: 'game:nightAction', payload: { targetId } } : null;
       }
       if (!g.settings.decoyNightTask) return null;
@@ -153,6 +179,8 @@ export interface BotOptions {
   spare?: string[];
   /** true: öneri yapmaz, oy vermez — moderatör/süre testleri için. */
   passive?: boolean;
+  /** Vampir botların gece öncelikle hedef alacağı takma adlar (test için). */
+  hunt?: string[];
 }
 
 /** Gerçek bir istemci gibi bağlanan sahte oyuncu. */
@@ -267,7 +295,7 @@ export class Bot {
 
   private think() {
     if (!this.view || this.pending > 0) return;
-    const move = decide(this.view, this.rng, this.opts.spare, this.opts.passive);
+    const move = decide(this.view, this.rng, this.opts.spare, this.opts.passive, this.opts.hunt);
     if (!move || this.tried.has(move.key)) return;
     this.tried.add(move.key);
     const args = 'payload' in move ? [move.payload] : [];

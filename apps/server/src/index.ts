@@ -1,4 +1,4 @@
-import { BRAND } from '@gece-yarisi/shared';
+import { BRAND, type RoleId } from '@gece-yarisi/shared';
 import { createRng } from '@gece-yarisi/game-engine';
 import { createGameServer } from './app';
 
@@ -11,11 +11,18 @@ const port = Number(process.env.PORT ?? 3001);
 const devSeed = process.env.NODE_ENV !== 'production' ? process.env.GY_DEV_SEED : undefined;
 const rng = devSeed ? createRng(Number(devSeed)) : undefined;
 
-const { httpServer, io } = createGameServer({ rng });
+const devHostRole =
+  process.env.NODE_ENV !== 'production'
+    ? (process.env.GY_DEV_HOST_ROLE as RoleId | undefined)
+    : undefined;
+
+const { httpServer, io } = createGameServer({ rng, devHostRole });
 
 httpServer.listen(port, () => {
   console.log(`[${BRAND.slug}] oyun sunucusu http://localhost:${port} adresinde`);
   if (rng) console.warn(`⚠ GY_DEV_SEED=${devSeed}: roller tahmin edilebilir (yalnızca test)`);
+  if (devHostRole)
+    console.warn(`⚠ GY_DEV_HOST_ROLE=${devHostRole}: host bu rolü alır (yalnızca test)`);
 });
 
 function shutdown() {

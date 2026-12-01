@@ -58,6 +58,7 @@ export function createGame(opts: GameOptions = {}) {
     },
     vampires: () => ids.filter((id) => state.seats[id]!.team === 'VAMPIRES'),
     villagers: () => ids.filter((id) => state.seats[id]!.team === 'VILLAGE'),
+    byRole: (roleId: string) => ids.find((id) => state.seats[id]!.roleId === roleId)!,
     alive: () => ids.filter((id) => state.seats[id]!.alive),
     lastLog: <T extends VV.GameLogEntry['type']>(type: T) =>
       [...state.log].reverse().find((l) => l.type === type) as

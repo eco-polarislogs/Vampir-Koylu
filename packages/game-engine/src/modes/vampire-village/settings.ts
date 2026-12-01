@@ -1,6 +1,6 @@
 import { LIMITS, type PlayerId } from '@gece-yarisi/shared';
 import type { SettingsIssue } from '../../core/types';
-import { defaultVampireCount } from '../../roles';
+import { defaultVampireCount, SPECIAL_ROLES } from '../../roles';
 import type { VVSettings, VVTimers } from './types';
 
 export const DEFAULT_TIMERS: VVTimers = {
@@ -12,6 +12,7 @@ export const DEFAULT_TIMERS: VVTimers = {
   voteResultSec: 6,
   proposalSec: 15,
   proposalCooldownSec: 30,
+  hunterSec: 20,
 };
 
 export function defaultSettings(
@@ -20,6 +21,7 @@ export function defaultSettings(
 ): VVSettings {
   return {
     vampireCount: defaultVampireCount(playerCount),
+    roles: { doctor: false, seer: false, hunter: false },
     timers: { ...DEFAULT_TIMERS },
     tieRule: 'NO_ELIMINATION',
     revealRoleOnDeath: true,
@@ -46,6 +48,12 @@ export function validateSettings(
   // Başlangıçta vampirler köylülerden az olmalı, yoksa oyun anında biter.
   else if (n >= LIMITS.minPlayers && v * 2 >= n) {
     issues.push({ code: 'TOO_MANY_VAMPIRES', params: { max: Math.ceil(n / 2) - 1 } });
+  }
+
+  const specials = SPECIAL_ROLES.filter((r) => settings.roles[r]).length;
+  // Özel roller köylülerden çıkar: vampir dışında yeterli kişi olmalı.
+  if (Number.isInteger(v) && v >= 1 && n >= LIMITS.minPlayers && specials > n - v) {
+    issues.push({ code: 'TOO_MANY_ROLES', params: { max: Math.max(0, n - v) } });
   }
 
   for (const [key, sec] of Object.entries(settings.timers)) {

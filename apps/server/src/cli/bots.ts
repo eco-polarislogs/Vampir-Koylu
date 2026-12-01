@@ -9,6 +9,8 @@
  * Seçenekler: --url <adres>  --players <n>  --seed <n>  --env LOCAL|ONLINE  --mode VAMPIRE_VILLAGE|SPY
  *             --spare <takma ad>  (vampir botlar bu oyuncuyu gece hedef almaz; tekrarlanabilir)
  *             --passive  (botlar öneri yapmaz/oy vermez — moderatör ve süre testleri için)
+ *             --roles doctor,seer,hunter  (kendi kurduğu odada özel rolleri açar)
+ *             --hunt <takma ad>  (vampir botlar gece önce bu oyuncuyu hedef alır)
  */
 import type { AddressInfo } from 'node:net';
 import { parseArgs } from 'node:util';
@@ -28,6 +30,8 @@ const { values: args } = parseArgs({
     local: { type: 'boolean', default: false },
     spare: { type: 'string', multiple: true },
     passive: { type: 'boolean', default: false },
+    roles: { type: 'string', default: '' },
+    hunt: { type: 'string', multiple: true },
   },
 });
 
@@ -38,6 +42,7 @@ const PHASE_TR: Record<VV.VVPhase | SPY.SpyPhase, string> = {
   DAY_DISCUSSION: '🗣️  Tartışma',
   VOTING: '⚖️  Oylama',
   VOTE_RESULT: '📜 Oylama sonucu',
+  HUNTER_SHOT: '🏹 Avcının son atışı',
   SPY_QUESTIONING: '🕵️  Sorgu',
   SPY_FINAL_VOTE: '⏰ Süre doldu — son oylama',
   GAME_OVER: '🏁 Oyun bitti',
@@ -75,6 +80,7 @@ async function main() {
         onView: i === 0 ? narrator.onView : undefined,
         spare: args.spare,
         passive: args.passive,
+        hunt: args.hunt,
       }),
     );
   }
@@ -93,7 +99,15 @@ async function main() {
     // Gösterim için kısa süreler (bekleme anları botlar için gereksiz).
     await host!.updateSettings({
       gameMode: args.mode === 'SPY' ? 'SPY' : 'VAMPIRE_VILLAGE',
-      vv: { timers: { announceSec: 3, voteResultSec: 3, discussionSec: 20 } },
+      vv: {
+        timers: { announceSec: 3, voteResultSec: 3, discussionSec: 20 },
+        roles: Object.fromEntries(
+          args.roles
+            .split(',')
+            .filter(Boolean)
+            .map((r) => [r.trim(), true]),
+        ),
+      },
       spy: { timers: { voteResultSec: 3, questioningSec: 60 } },
     });
     console.log(`Oda ${code} kuruldu, ${count} bot hazır (tohum ${seed}).`);
@@ -128,8 +142,17 @@ function createNarrator() {
       const name = (id: string | null | undefined) =>
         view.players.find((p) => p.id === id)?.nickname ?? '?';
       const role = (r?: string) =>
-        ({ vampire: 'Vampir 🧛', villager: 'Köylü', spy: 'Ajan 🕵️', agent: 'Sakin' })[r ?? ''] ??
-        '';
+        (
+          ({
+            vampire: 'Vampir 🧛',
+            villager: 'Köylü',
+            doctor: 'Doktor 🩺',
+            seer: 'Gözcü 👁️',
+            hunter: 'Avcı 🏹',
+            spy: 'Ajan 🕵️',
+            agent: 'Sakin',
+          }) as Record<string, string>
+        )[r ?? ''] ?? '';
       if (g.mode === 'SPY' && lastSeq < 0) {
         console.log(`   (mekân: ${SPY.locationById(g.me.locationId ?? '')?.name ?? 'gizli'})`);
       }
@@ -152,6 +175,13 @@ function createNarrator() {
             break;
           case 'NO_KILL':
             console.log('   Bu gece kimse ölmedi.');
+            break;
+          case 'HUNTER_SHOT':
+            console.log(
+              l.victim
+                ? `   🏹 ${name(l.hunter)} son atışla ${name(l.victim)} oyuncusunu vurdu ${role(l.roleId)}`
+                : `   🏹 ${name(l.hunter)} atış yapmadı`,
+            );
             break;
           case 'PROPOSAL':
             console.log(`   ${name(l.by)} oylama önerdi → ${l.outcome}`);

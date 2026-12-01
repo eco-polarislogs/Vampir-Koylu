@@ -16,6 +16,7 @@ import {
   type AckResponse,
   type ClientToServerEvents,
   type PlayerId,
+  type RoleId,
   type ServerToClientEvents,
 } from '@gece-yarisi/shared';
 import type { GameSettings, GameView, Rng, SpyGameSettings } from '@gece-yarisi/game-engine';
@@ -35,6 +36,8 @@ export interface GameServerOptions {
   clock?: Clock;
   rng?: Rng;
   graceMs?: number;
+  /** Yalnızca geliştirme: Vampir-Köylü'de host bu rolü alır (telefonda rol ekranı denemek için). */
+  devHostRole?: RoleId;
 }
 
 /** Zod şemasının burada ihtiyaç duyulan kısmı (sunucu zod'a doğrudan bağımlı olmasın). */
@@ -76,6 +79,7 @@ export function createGameServer(opts: GameServerOptions = {}) {
     clock,
     rng: opts.rng,
     graceMs: opts.graceMs,
+    devHostRole: opts.devHostRole,
     transport: {
       // Kişiye özel kanal: aynı oyuncunun birden fazla soketi (yeniden bağlanma anı) hepsi alır.
       view: (playerId, view) => io.to(channel(playerId)).emit('room:view', view),
@@ -174,6 +178,9 @@ export function createGameServer(opts: GameServerOptions = {}) {
     );
     on('game:respondProposal', RespondProposalPayload, (id, p) =>
       manager.act(id, (actor) => ({ type: 'RESPOND_PROPOSAL', actor, approve: p.approve })),
+    );
+    on('game:hunterShoot', TargetPayload, (id, p) =>
+      manager.act(id, (actor) => ({ type: 'HUNTER_SHOOT', actor, targetId: p.targetId })),
     );
     on('game:castVote', BallotPayload, (id, p) =>
       manager.act(id, (actor) => ({ type: 'CAST_VOTE', actor, targetId: p.targetId })),

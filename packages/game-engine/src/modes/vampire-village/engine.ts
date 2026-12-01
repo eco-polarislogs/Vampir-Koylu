@@ -3,7 +3,7 @@ import { clone } from '../../core/clone';
 import { pick, shuffle } from '../../core/rng';
 import type { EngineContext, EngineError, GameMode, ReduceResult } from '../../core/types';
 import { majorityOf, SKIP, tally } from '../../core/voting';
-import { villager, vampire } from '../../roles';
+import { doctor, hunter, seer, villager, vampire } from '../../roles';
 import { validateSettings } from './settings';
 import type {
   GameLogEntry,
@@ -21,6 +21,7 @@ const isAlive = (s: VVState, id: PlayerId) => s.seats[id]?.alive === true;
 const alivePlayers = (s: VVState) => s.seatOrder.filter((id) => isAlive(s, id));
 const aliveVampires = (s: VVState) =>
   alivePlayers(s).filter((id) => s.seats[id]!.team === 'VAMPIRES');
+const roleOf = (s: VVState, id: PlayerId) => s.seats[id]?.roleId;
 
 function log(s: VVState, entry: GameLogEntry, visibility: LogVisibility, now: number) {
   s.log.push({ ...entry, seq: s.log.length, round: s.round, at: now, visibility });
@@ -47,6 +48,8 @@ function phaseDurationMs(s: VVState, phase: VVPhase): number | null {
       return t.votingSec * 1000;
     case 'VOTE_RESULT':
       return t.voteResultSec * 1000;
+    case 'HUNTER_SHOT':
+      return t.hunterSec * 1000;
     case 'GAME_OVER':
       return null;
   }
@@ -76,6 +79,10 @@ function kill(s: VVState, id: PlayerId, cause: NonNullable<Seat['deathCause']>) 
   seat.alive = false;
   seat.diedAtRound = s.round;
   seat.deathCause = cause;
+  // Avcı gece ya da oylamayla ölürse duyuru/sonuç ekranından sonra son atışını yapar.
+  if (seat.roleId === 'hunter' && (cause === 'NIGHT_KILL' || cause === 'VOTED_OUT')) {
+    s.pendingHunter = id;
+  }
 }
 
 const revealedRole = (s: VVState, id: PlayerId) =>
@@ -103,16 +110,26 @@ function startNight(s: VVState, now: number) {
   s.round += 1;
   s.nightVotes = {};
   s.decoyMarks = {};
+  s.protects = {};
+  s.inspections = {};
   s.lastNightVictim = null;
   enter(s, 'NIGHT', now);
 }
 
+/** Herkes gece hamlesini yaptı mı? (Doktor/gözcü gerçek hamlesiyle, köylüler sahte görevle.) */
 function nightComplete(s: VVState): boolean {
-  return alivePlayers(s).every((id) =>
-    s.seats[id]!.team === 'VAMPIRES'
-      ? id in s.nightVotes
-      : !s.settings.decoyNightTask || id in s.decoyMarks,
-  );
+  return alivePlayers(s).every((id) => {
+    switch (roleOf(s, id)) {
+      case 'vampire':
+        return id in s.nightVotes;
+      case 'doctor':
+        return id in s.protects;
+      case 'seer':
+        return id in s.inspections;
+      default:
+        return !s.settings.decoyNightTask || id in s.decoyMarks;
+    }
+  });
 }
 
 function resolveNight(s: VVState, ctx: EngineContext) {
@@ -128,7 +145,12 @@ function resolveNight(s: VVState, ctx: EngineContext) {
   const target = leaders.length === 0 ? null : pick(leaders, ctx.rng);
 
   log(s, { type: 'VAMPIRE_CHOICE', votes, target }, { team: 'VAMPIRES' }, ctx.now);
-  if (target) {
+  const saved = target !== null && Object.values(s.protects).includes(target);
+  if (saved) {
+    // Doktor kurtardı: herkes yalnızca "kimse ölmedi" görür.
+    log(s, { type: 'PROTECTED', target }, 'MODERATOR', ctx.now);
+    log(s, { type: 'NO_KILL' }, 'PUBLIC', ctx.now);
+  } else if (target) {
     kill(s, target, 'NIGHT_KILL');
     s.lastNightVictim = target;
     log(s, { type: 'NIGHT_KILL', victim: target, ...revealedRole(s, target) }, 'PUBLIC', ctx.now);
@@ -137,7 +159,39 @@ function resolveNight(s: VVState, ctx: EngineContext) {
   }
   s.nightVotes = {};
   s.decoyMarks = {};
+  s.lastProtects = { ...s.protects };
+  s.protects = {};
+  s.inspections = {};
   enter(s, 'DAY_ANNOUNCE', ctx.now);
+}
+
+/** Sabah duyurusu (ve varsa avcının atışı) bitti: kazanan yoksa tartışma. */
+function afterAnnounce(s: VVState, now: number) {
+  const w = checkWin(s);
+  if (w) return finish(s, w, now);
+  s.proposalCooldownUntil = 0;
+  enter(s, 'DAY_DISCUSSION', now);
+}
+
+/** Oylama sonucu (ve varsa avcının atışı) bitti: kazanan yoksa yeni gece. */
+function afterVoteResult(s: VVState, now: number) {
+  const w = checkWin(s);
+  if (w) return finish(s, w, now);
+  startNight(s, now);
+}
+
+function startHunterShot(s: VVState, after: 'DAY_ANNOUNCE' | 'VOTE_RESULT', now: number) {
+  s.hunter = { id: s.pendingHunter!, after, shot: null };
+  s.pendingHunter = null;
+  enter(s, 'HUNTER_SHOT', now);
+}
+
+function endHunterShot(s: VVState, now: number) {
+  const h = s.hunter!;
+  if (h.shot === null) log(s, { type: 'HUNTER_SHOT', hunter: h.id, victim: null }, 'PUBLIC', now);
+  s.hunter = null;
+  if (h.after === 'DAY_ANNOUNCE') afterAnnounce(s, now);
+  else afterVoteResult(s, now);
 }
 
 function openVote(s: VVState, now: number, attempt = 0, candidates?: PlayerId[]) {
@@ -201,22 +255,19 @@ function advance(s: VVState, ctx: EngineContext) {
       return startNight(s, now);
     case 'NIGHT':
       return resolveNight(s, ctx);
-    case 'DAY_ANNOUNCE': {
-      const w = checkWin(s);
-      if (w) return finish(s, w, now);
-      s.proposalCooldownUntil = 0;
-      return enter(s, 'DAY_DISCUSSION', now);
-    }
+    case 'DAY_ANNOUNCE':
+      if (s.pendingHunter) return startHunterShot(s, 'DAY_ANNOUNCE', now);
+      return afterAnnounce(s, now);
     case 'DAY_DISCUSSION':
       // Onaylanan kural: tartışma süresi bitince oylama otomatik açılır.
       return openVote(s, now);
     case 'VOTING':
       return resolveVote(s, now);
-    case 'VOTE_RESULT': {
-      const w = checkWin(s);
-      if (w) return finish(s, w, now);
-      return startNight(s, now);
-    }
+    case 'VOTE_RESULT':
+      if (s.pendingHunter) return startHunterShot(s, 'VOTE_RESULT', now);
+      return afterVoteResult(s, now);
+    case 'HUNTER_SHOT':
+      return endHunterShot(s, now);
     case 'GAME_OVER':
       return;
   }
@@ -275,11 +326,29 @@ function apply(s: VVState, a: VVAction, ctx: EngineContext): EngineError | null 
       const seat = s.seats[a.actor];
       if (!seat) return 'NOT_A_PLAYER';
       if (!seat.alive) return 'NOT_ALIVE';
-      if (!isAlive(s, a.targetId) || a.targetId === a.actor) return 'INVALID_TARGET';
-      if (seat.team === 'VAMPIRES') {
+      if (!isAlive(s, a.targetId)) return 'INVALID_TARGET';
+      if (seat.roleId === 'doctor') {
+        // Doktor kendini koruyabilir ama aynı kişiyi iki gece üst üste koruyamaz.
+        if (s.lastProtects[a.actor] === a.targetId) return 'INVALID_TARGET';
+        s.protects[a.actor] = a.targetId;
+      } else if (a.targetId === a.actor) {
+        return 'INVALID_TARGET';
+      } else if (seat.team === 'VAMPIRES') {
         if (s.seats[a.targetId]!.team === 'VAMPIRES') return 'INVALID_TARGET';
         // Vampir fikrini gece boyunca değiştirebilir; müttefikleri canlı görür.
         s.nightVotes[a.actor] = a.targetId;
+      } else if (seat.roleId === 'seer') {
+        // Gözcünün bakışı kilitlenir: sonucu hemen öğrenir, geri alamaz.
+        if (a.actor in s.inspections) return 'ALREADY_ACTED';
+        const team = s.seats[a.targetId]!.team;
+        s.inspections[a.actor] = a.targetId;
+        (s.inspectResults[a.actor] ??= {})[a.targetId] = team;
+        log(
+          s,
+          { type: 'INSPECT', seer: a.actor, target: a.targetId, team },
+          { player: a.actor },
+          now,
+        );
       } else {
         // Sahte görev: sonucu yok, sadece "herkes dokundu mu" sayımına girer.
         s.decoyMarks[a.actor] = a.targetId;
@@ -332,6 +401,30 @@ function apply(s: VVState, a: VVAction, ctx: EngineContext): EngineError | null 
       return null;
     }
 
+    case 'HUNTER_SHOOT': {
+      if (s.phase !== 'HUNTER_SHOT' || !s.hunter) return 'WRONG_PHASE';
+      if (a.actor !== s.hunter.id) return 'NOT_ALLOWED';
+      if (s.hunter.shot !== null) return 'ALREADY_ACTED';
+      if (!isAlive(s, a.targetId) || a.targetId === a.actor) return 'INVALID_TARGET';
+      kill(s, a.targetId, 'HUNTER_SHOT');
+      s.hunter.shot = a.targetId;
+      log(
+        s,
+        {
+          type: 'HUNTER_SHOT',
+          hunter: a.actor,
+          victim: a.targetId,
+          ...revealedRole(s, a.targetId),
+        },
+        'PUBLIC',
+        now,
+      );
+      // Sonucu herkes birkaç saniye görsün, sonra akış devam eder.
+      s.phaseEndsAt = now + Math.min(4, s.settings.timers.voteResultSec) * 1000;
+      s.pausedAt = null;
+      return null;
+    }
+
     case 'MOD_ADVANCE': {
       if (a.actor !== s.moderatorId) return 'NOT_MODERATOR';
       advance(s, ctx);
@@ -378,6 +471,12 @@ function apply(s: VVState, a: VVAction, ctx: EngineContext): EngineError | null 
         settleCompletion(s, ctx);
         return null;
       }
+      // Son atışını bekleyen avcı ayrılırsa atış yapılmaz.
+      if (s.pendingHunter === a.playerId) s.pendingHunter = null;
+      if (s.phase === 'HUNTER_SHOT' && s.hunter?.id === a.playerId && s.hunter.shot === null) {
+        endHunterShot(s, now);
+        return null;
+      }
       if (!isAlive(s, a.playerId)) return null; // zaten ölü/izleyici: iz bırakmaz
       kill(s, a.playerId, 'LEFT');
       log(
@@ -388,6 +487,8 @@ function apply(s: VVState, a: VVAction, ctx: EngineContext): EngineError | null 
       );
       delete s.nightVotes[a.playerId];
       delete s.decoyMarks[a.playerId];
+      delete s.protects[a.playerId];
+      delete s.inspections[a.playerId];
       if (s.proposal) {
         const p = s.proposal;
         p.approvals = p.approvals.filter((id) => id !== a.playerId);
@@ -401,7 +502,10 @@ function apply(s: VVState, a: VVAction, ctx: EngineContext): EngineError | null 
         delete v.ballots[a.playerId];
       }
       // Gündüz ortasında biri ayrılıp denge bozulursa oyun hemen biter.
-      const w = s.phase === 'DAY_ANNOUNCE' || s.phase === 'VOTE_RESULT' ? null : checkWin(s);
+      const w =
+        s.phase === 'DAY_ANNOUNCE' || s.phase === 'VOTE_RESULT' || s.phase === 'HUNTER_SHOT'
+          ? null
+          : checkWin(s);
       if (w) finish(s, w, now);
       else settleCompletion(s, ctx);
       return null;
@@ -418,12 +522,16 @@ export const vampireVillage: GameMode<VVState, VVSettings, VVAction> = {
   setup(playerIds, settings, ctx) {
     const order = [...playerIds];
     const shuffled = shuffle(order, ctx.rng);
-    const vampires = new Set(shuffled.slice(0, settings.vampireCount));
+    // Karışık sıradan: önce vampirler, sonra açık özel roller, kalanı köylü.
+    const specials = [doctor, seer, hunter].filter(
+      (r) => settings.roles?.[r.id as keyof typeof settings.roles],
+    );
+    const deck = [...Array.from({ length: settings.vampireCount }, () => vampire), ...specials];
     const seats: Record<PlayerId, Seat> = {};
-    for (const id of order) {
-      const role = vampires.has(id) ? vampire : villager;
+    shuffled.forEach((id, i) => {
+      const role = deck[i] ?? villager;
       seats[id] = { roleId: role.id, team: role.team, alive: true };
-    }
+    });
     const s: VVState = {
       mode: 'VAMPIRE_VILLAGE',
       settings: clone(settings),
@@ -437,6 +545,12 @@ export const vampireVillage: GameMode<VVState, VVSettings, VVAction> = {
       revealAcks: [],
       nightVotes: {},
       decoyMarks: {},
+      protects: {},
+      lastProtects: {},
+      inspections: {},
+      inspectResults: {},
+      pendingHunter: null,
+      hunter: null,
       lastNightVictim: null,
       proposal: null,
       proposalCooldownUntil: 0,

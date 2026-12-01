@@ -34,6 +34,37 @@ export function historyLines(view: AppRoomView, log: VV.LogRecord[]): HistoryLin
       case 'NO_KILL':
         lines.push({ key: `${l.seq}`, ...night, text: t('game.history.noKill') });
         break;
+      case 'PROTECTED':
+        // Yalnızca moderatöre gelir.
+        lines.push({
+          key: `${l.seq}`,
+          ...night,
+          text: t('game.history.protected', { name: name(l.target) }),
+        });
+        break;
+      case 'INSPECT':
+        // Yalnızca gözcünün kendisine gelir.
+        lines.push({
+          key: `${l.seq}`,
+          ...night,
+          text: t(
+            l.team === 'VAMPIRES' ? 'game.history.inspectVampire' : 'game.history.inspectClean',
+            {
+              name: name(l.target),
+            },
+          ),
+        });
+        break;
+      case 'HUNTER_SHOT':
+        lines.push({
+          key: `${l.seq}`,
+          ...day,
+          text: l.victim
+            ? t('game.history.hunterShot', { hunter: name(l.hunter), name: name(l.victim) })
+            : t('game.history.hunterMissed', { hunter: name(l.hunter) }),
+          detail: roleName(l.roleId),
+        });
+        break;
       case 'PLAYER_LEFT':
         lines.push({
           key: `${l.seq}`,

@@ -8,6 +8,8 @@ export type VVPhase =
   | 'DAY_DISCUSSION'
   | 'VOTING'
   | 'VOTE_RESULT'
+  /** Avcı öldü: son atışını yapıyor */
+  | 'HUNTER_SHOT'
   | 'GAME_OVER';
 
 export interface VVTimers {
@@ -21,10 +23,20 @@ export interface VVTimers {
   proposalSec: number;
   /** Başarısız öneriden sonra yeni öneri yasağı */
   proposalCooldownSec: number;
+  /** Avcının son atış süresi */
+  hunterSec: number;
+}
+
+/** Açık olan özel roller (her biri bir köylünün yerine geçer). */
+export interface VVRoleToggles {
+  doctor: boolean;
+  seer: boolean;
+  hunter: boolean;
 }
 
 export interface VVSettings {
   vampireCount: number;
+  roles: VVRoleToggles;
   timers: VVTimers;
   tieRule: 'NO_ELIMINATION' | 'REVOTE_TIED';
   revealRoleOnDeath: boolean;
@@ -42,7 +54,7 @@ export interface Seat {
   team: Team;
   alive: boolean;
   diedAtRound?: number;
-  deathCause?: 'NIGHT_KILL' | 'VOTED_OUT' | 'LEFT';
+  deathCause?: 'NIGHT_KILL' | 'VOTED_OUT' | 'HUNTER_SHOT' | 'LEFT';
 }
 
 export interface VoteProposal {
@@ -63,12 +75,15 @@ export interface VoteSession {
   ballots: Record<PlayerId, Ballot>;
 }
 
-export type LogVisibility = 'PUBLIC' | 'MODERATOR' | { team: Team };
+export type LogVisibility = 'PUBLIC' | 'MODERATOR' | { team: Team } | { player: PlayerId };
 
 export type GameLogEntry =
   | { type: 'PHASE'; phase: VVPhase }
   | { type: 'NIGHT_KILL'; victim: PlayerId; roleId?: RoleId }
   | { type: 'NO_KILL' }
+  | { type: 'PROTECTED'; target: PlayerId }
+  | { type: 'INSPECT'; seer: PlayerId; target: PlayerId; team: Team }
+  | { type: 'HUNTER_SHOT'; hunter: PlayerId; victim: PlayerId | null; roleId?: RoleId }
   | { type: 'VAMPIRE_CHOICE'; votes: Record<PlayerId, PlayerId>; target: PlayerId | null }
   | { type: 'PROPOSAL'; by: PlayerId; outcome: 'ACCEPTED' | 'REJECTED' | 'EXPIRED' }
   | {
@@ -109,6 +124,18 @@ export interface VVState {
   nightVotes: Record<PlayerId, PlayerId>;
   /** Köylülerin sahte görevi (yan yana modda gece kimin dokunduğu belli olmasın diye) */
   decoyMarks: Record<PlayerId, PlayerId>;
+  /** Doktor → bu gece koruduğu kişi */
+  protects: Record<PlayerId, PlayerId>;
+  /** Doktor → önceki gece koruduğu kişi (üst üste korunamaz) */
+  lastProtects: Record<PlayerId, PlayerId>;
+  /** Gözcü → bu gece baktığı kişi (seçim kilitlenir) */
+  inspections: Record<PlayerId, PlayerId>;
+  /** Gözcü → baktığı herkesin takımı (yalnızca gözcüye görünür) */
+  inspectResults: Record<PlayerId, Record<PlayerId, Team>>;
+  /** Öldü, son atışı DAY_ANNOUNCE / VOTE_RESULT bitince başlayacak avcı */
+  pendingHunter: PlayerId | null;
+  /** HUNTER_SHOT fazındaki avcı; `after`: atıştan sonra akış nereden devam eder */
+  hunter: { id: PlayerId; after: 'DAY_ANNOUNCE' | 'VOTE_RESULT'; shot: PlayerId | null } | null;
   lastNightVictim: PlayerId | null;
   proposal: VoteProposal | null;
   proposalCooldownUntil: number;
@@ -125,6 +152,7 @@ export type VVAction =
   | { type: 'PROPOSE_VOTE'; actor: PlayerId }
   | { type: 'RESPOND_PROPOSAL'; actor: PlayerId; approve: boolean }
   | { type: 'CAST_VOTE'; actor: PlayerId; targetId: Ballot }
+  | { type: 'HUNTER_SHOOT'; actor: PlayerId; targetId: PlayerId }
   | { type: 'MOD_ADVANCE'; actor: PlayerId }
   | { type: 'MOD_OPEN_VOTE'; actor: PlayerId }
   | { type: 'MOD_EXTEND'; actor: PlayerId; seconds: number }

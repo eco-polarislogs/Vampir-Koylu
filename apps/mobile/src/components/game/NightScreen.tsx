@@ -20,8 +20,15 @@ export function NightScreen({ view, game }: GameProps) {
   const local = view.settings.environment === 'LOCAL';
   const isVampire = me.team === 'VAMPIRES';
   const isMod = me.kind === 'MODERATOR';
-  const canAct = me.kind === 'PLAYER' && me.alive && (isVampire || game.settings.decoyNightTask);
+  const isDoctor = me.roleId === 'doctor';
+  const isSeer = me.roleId === 'seer';
+  const realAction = isVampire || isDoctor || isSeer;
+  const canAct = me.kind === 'PLAYER' && me.alive && (realAction || game.settings.decoyNightTask);
   const myTarget = game.night?.myTarget ?? null;
+  const blocked = game.night?.blocked ?? null;
+  const seen = me.inspections ?? {};
+  // Gözcünün bakışı kilitlenir: bu gece bir kez.
+  const seerLocked = isSeer && myTarget !== null;
   const allyTargets = game.night?.allyTargets ?? {};
   const players = seatPlayers(view, game);
   const accent = colors.night.glow;
@@ -29,23 +36,38 @@ export function NightScreen({ view, game }: GameProps) {
   const stateOf = (id: string, alive: boolean): TileState => {
     if (!alive) return 'dead';
     if (id === myTarget) return 'selected';
-    if (id === me.id) return 'me';
+    if (id === me.id && !isDoctor) return 'me';
+    if (isDoctor && id === blocked) return 'disabled';
     if (!local && isVampire && me.allies.includes(id)) return 'ally';
     return 'idle';
   };
   const tagOf = (id: string, alive: boolean): string | undefined => {
     if (!alive) return t('game.night.dead');
+    if (isSeer && seen[id]) {
+      return seen[id] === 'VAMPIRES' ? t('game.night.isVampire') : t('game.night.notVampire');
+    }
+    if (id === myTarget) {
+      if (isVampire) return t('game.night.target');
+      if (isDoctor) return t('game.night.protected');
+      return t('game.night.marked');
+    }
+    if (isDoctor && id === blocked) return t('game.night.protectedLast');
     if (id === me.id) return t('game.night.you');
-    if (id === myTarget) return isVampire ? t('game.night.target') : t('game.night.marked');
     if (!local && isVampire && me.allies.includes(id)) return t('game.night.ally');
     if (isMod) return t(`game.roles.${players.find((p) => p.id === id)?.roleId ?? 'villager'}`);
     return undefined;
   };
   const selectable = (id: string, alive: boolean) =>
-    canAct && alive && id !== me.id && !(isVampire && me.allies.includes(id));
+    canAct &&
+    alive &&
+    !seerLocked &&
+    (isDoctor ? id !== blocked : id !== me.id) &&
+    !(isVampire && me.allies.includes(id));
 
   let hint = t('game.night.sleepHint');
   if (isVampire && me.alive) hint = t('game.night.vampireHint');
+  else if (isDoctor && me.alive) hint = t('game.night.doctorHint');
+  else if (isSeer && me.alive) hint = t('game.night.seerHint');
   else if (canAct) hint = t('game.night.decoyHint');
   else if (me.kind === 'PLAYER' && !me.alive) hint = t('game.night.ghostHint');
 
@@ -94,9 +116,23 @@ export function NightScreen({ view, game }: GameProps) {
                 ))}
               </View>
             )}
+            {isSeer && myTarget && seen[myTarget] && (
+              <Text style={styles.result}>
+                {t(
+                  seen[myTarget] === 'VAMPIRES' ? 'game.night.seerVampire' : 'game.night.seerClean',
+                  {
+                    name: nameOf(view, myTarget),
+                  },
+                )}
+              </Text>
+            )}
             {canAct && (
               <Text style={styles.status}>
-                {myTarget ? t('game.night.saved') : t('game.night.pick')}
+                {!myTarget
+                  ? t('game.night.pick')
+                  : isSeer
+                    ? t('game.night.seerLocked')
+                    : t('game.night.saved')}
               </Text>
             )}
           </SidePanel>
@@ -120,6 +156,12 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyMedium,
     fontSize: type.xs,
     color: colors.night.glow,
+  },
+  result: {
+    fontFamily: fonts.bodySemi,
+    fontSize: type.sm,
+    lineHeight: 20,
+    color: colors.text.primary,
   },
   allyList: { gap: 6 },
   allyTitle: { fontFamily: fonts.bodySemi, fontSize: 11, color: colors.text.muted },

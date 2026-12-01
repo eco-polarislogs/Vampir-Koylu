@@ -24,21 +24,52 @@ export interface RoleTone {
   glow: string;
 }
 
-/** Rol renkleri: vampir kan kırmızısı, köylü kehribar. */
+/** Özel rollerin vurgu renkleri (kart, ipucu, gece paneli). */
+export const ROLE_ACCENT = {
+  doctor: '#4ADE80',
+  seer: '#B69CFF',
+  hunter: '#FB923C',
+} as const;
+
+/** Rol renkleri: vampir kan kırmızısı, köylü kehribar, doktor yeşil, gözcü mor, avcı turuncu. */
 export function roleTone(roleId: RoleId | undefined): RoleTone {
-  return roleId === 'vampire'
-    ? {
+  switch (roleId) {
+    case 'vampire':
+      return {
         grad: ['#6E0A1A', '#2A0710', '#12030A'] as const,
         border: colors.blood.base,
         fg: '#FF8A9B',
         glow: 'rgba(200,16,46,0.45)',
-      }
-    : {
+      };
+    case 'doctor':
+      return {
+        grad: ['#0E3A24', '#0A1F15', '#06110B'] as const,
+        border: ROLE_ACCENT.doctor,
+        fg: '#9EF5BF',
+        glow: 'rgba(74,222,128,0.35)',
+      };
+    case 'seer':
+      return {
+        grad: ['#2A1A5E', '#160F33', '#0B081C'] as const,
+        border: ROLE_ACCENT.seer,
+        fg: '#D9CCFF',
+        glow: 'rgba(182,156,255,0.4)',
+      };
+    case 'hunter':
+      return {
+        grad: ['#4A2208', '#24120A', '#120906'] as const,
+        border: ROLE_ACCENT.hunter,
+        fg: '#FDC08F',
+        glow: 'rgba(251,146,60,0.35)',
+      };
+    default:
+      return {
         grad: ['#3A2A0E', '#1A140C', '#0F0B06'] as const,
         border: colors.day.accent,
         fg: colors.day.glow,
         glow: 'rgba(245,179,61,0.35)',
       };
+  }
 }
 
 export function RoleGlyph({ roleId, size = 80 }: { roleId: RoleId | undefined; size?: number }) {
@@ -51,6 +82,57 @@ export function RoleGlyph({ roleId, size = 80 }: { roleId: RoleId | undefined; s
         />
         <Circle cx={28} cy={26} r={1.6} fill={colors.day.glow} />
         <Circle cx={36} cy={26} r={1.6} fill={colors.day.glow} />
+      </Svg>
+    );
+  }
+  if (roleId === 'doctor') {
+    // Yeşil haç + kalp atışı çizgisi
+    return (
+      <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+        <Path d="M24 8h16v16h16v16H40v16H24V40H8V24h16z" fill={ROLE_ACCENT.doctor} opacity={0.9} />
+        <Path
+          d="M12 33h10l4-7 6 14 4-9 3 2h13"
+          stroke="#06110B"
+          strokeWidth={3}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+    );
+  }
+  if (roleId === 'seer') {
+    // Göz: badem + iris + ışınlar
+    return (
+      <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+        <Path
+          d="M4 32c8-12 18-18 28-18s20 6 28 18c-8 12-18 18-28 18S12 44 4 32z"
+          fill={ROLE_ACCENT.seer}
+          opacity={0.9}
+        />
+        <Circle cx={32} cy={32} r={10} fill="#160F33" />
+        <Circle cx={32} cy={32} r={4} fill="#D9CCFF" />
+        <Path
+          d="M32 4v6M14 9l3 5M50 9l-3 5"
+          stroke={ROLE_ACCENT.seer}
+          strokeWidth={3}
+          strokeLinecap="round"
+        />
+      </Svg>
+    );
+  }
+  if (roleId === 'hunter') {
+    // Nişangâh + ok
+    return (
+      <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+        <Circle cx={32} cy={32} r={20} stroke={ROLE_ACCENT.hunter} strokeWidth={4} />
+        <Circle cx={32} cy={32} r={9} stroke={ROLE_ACCENT.hunter} strokeWidth={3} />
+        <Path
+          d="M32 4v14M32 46v14M4 32h14M46 32h14"
+          stroke={ROLE_ACCENT.hunter}
+          strokeWidth={4}
+          strokeLinecap="round"
+        />
+        <Circle cx={32} cy={32} r={3} fill="#FDC08F" />
       </Svg>
     );
   }

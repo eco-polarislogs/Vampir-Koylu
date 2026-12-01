@@ -72,7 +72,13 @@ export const VVSettingsPatch = z
         voteResultSec: timer,
         proposalSec: timer,
         proposalCooldownSec: timer,
+        hunterSec: timer,
       })
+      .partial()
+      .strict(),
+    /** Özel köylü rolleri (Doktor, Gözcü, Avcı) açık/kapalı */
+    roles: z
+      .object({ doctor: z.boolean(), seer: z.boolean(), hunter: z.boolean() })
       .partial()
       .strict(),
     tieRule: z.enum(['NO_ELIMINATION', 'REVOTE_TIED']),
@@ -211,6 +217,8 @@ export interface ClientToServerEvents {
   'game:proposeVote': Bare;
   'game:respondProposal': Cmd<{ approve: boolean }>;
   'game:castVote': Cmd<{ targetId: PlayerId | 'SKIP' }>;
+  /** Avcı: ölünce son atış. */
+  'game:hunterShoot': Cmd<{ targetId: PlayerId }>;
 
   'mod:advance': Bare;
   'mod:openVote': Bare;

@@ -5,7 +5,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { colors, fonts, space, type } from '../../theme/tokens';
 import { CountdownRing } from './CountdownRing';
 
-export type PhaseIcon = 'moon' | 'sun' | 'scales' | 'spy';
+export type PhaseIcon = 'moon' | 'sun' | 'scales' | 'spy' | 'target';
 
 export function Glyph({
   icon,
@@ -41,6 +41,18 @@ export function Glyph({
         <>
           <Circle cx={10.5} cy={10.5} r={6} stroke={color} strokeWidth={1.8} />
           <Path d="M15 15l5.5 5.5" stroke={color} strokeWidth={2} strokeLinecap="round" />
+        </>
+      )}
+      {icon === 'target' && (
+        <>
+          <Circle cx={12} cy={12} r={7.5} stroke={color} strokeWidth={1.8} />
+          <Circle cx={12} cy={12} r={2.5} stroke={color} strokeWidth={1.8} />
+          <Path
+            d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5"
+            stroke={color}
+            strokeWidth={1.8}
+            strokeLinecap="round"
+          />
         </>
       )}
       {icon === 'scales' && (

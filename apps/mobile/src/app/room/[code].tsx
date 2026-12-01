@@ -98,6 +98,7 @@ function SettingsChips({ view }: { view: AppRoomView }) {
   const mod = view.players.find((p) => p.id === s.moderatorId);
   const rolePlayers = view.players.filter((p) => !p.left && p.id !== s.moderatorId).length;
   const vampires = s.vv.vampireCount;
+  const specials = (['doctor', 'seer', 'hunter'] as const).filter((r) => s.vv.roles[r]);
   return (
     <View style={styles.chips}>
       <Chip tone="night" label={t(`chips.${s.gameMode}`)} />
@@ -121,9 +122,12 @@ function SettingsChips({ view }: { view: AppRoomView }) {
             tone="blood"
             label={t('lobby.roleSummary', {
               vampires,
-              villagers: Math.max(0, rolePlayers - vampires),
+              villagers: Math.max(0, rolePlayers - vampires - specials.length),
             })}
           />
+          {specials.length > 0 && (
+            <Chip tone="day" label={specials.map((r) => t(`game.roles.${r}`)).join(' · ')} />
+          )}
         </>
       )}
     </View>

@@ -9,6 +9,7 @@ import {
   type Issue,
   type JoinRoomData,
   type PlayerId,
+  type RoleId,
   type RoomCode,
   type RoomView,
   type SpySettingsPatchData,
@@ -73,6 +74,8 @@ export interface RoomManagerOptions {
   /** Verilmezse kriptografik rastgelelik (rol dağıtımı tahmin edilemesin). */
   rng?: Rng;
   graceMs?: number;
+  /** Yalnızca geliştirme: host'a bu rolü ver (rol açıksa, bir başkasıyla takas edilir). */
+  devHostRole?: RoleId;
 }
 
 const cryptoRng: Rng = {
@@ -96,8 +99,10 @@ export class RoomManager {
   private readonly transport: Transport;
   private readonly rng: Rng;
   private readonly graceMs: number;
+  private readonly devHostRole?: RoleId;
 
   constructor(opts: RoomManagerOptions) {
+    this.devHostRole = opts.devHostRole;
     this.clock = opts.clock;
     this.transport = opts.transport;
     this.rng = opts.rng ?? cryptoRng;
@@ -263,6 +268,14 @@ export class RoomManager {
       now: this.clock.now(),
       moderatorId: room.moderatorId,
     });
+    if (this.devHostRole && room.game.mode === 'VAMPIRE_VILLAGE') {
+      const seats = room.game.seats;
+      const holder = Object.keys(seats).find((id) => seats[id]!.roleId === this.devHostRole);
+      const mine = seats[room.hostId];
+      if (holder && mine && holder !== room.hostId) {
+        [seats[room.hostId], seats[holder]] = [seats[holder]!, mine];
+      }
+    }
     this.afterGameChange(room);
     return ok(null);
   }
@@ -438,6 +451,7 @@ function effectiveSettings(room: Room): GameSettings {
   return {
     ...room.vv,
     timers: { ...room.vv.timers },
+    roles: { ...room.vv.roles },
     vampireCount: room.vampireCount ?? defaultVampireCount(rolePlayerIds(room).length),
   };
 }
@@ -462,6 +476,7 @@ function pickNewHost(room: Room): PlayerId {
 function applyVVPatch(room: Room, patch: VVSettingsPatchData) {
   if (patch.vampireCount !== undefined) room.vampireCount = patch.vampireCount;
   if (patch.timers) Object.assign(room.vv.timers, patch.timers);
+  if (patch.roles) Object.assign(room.vv.roles, patch.roles);
   if (patch.tieRule !== undefined) room.vv.tieRule = patch.tieRule;
   if (patch.revealRoleOnDeath !== undefined) room.vv.revealRoleOnDeath = patch.revealRoleOnDeath;
   if (patch.decoyNightTask !== undefined) room.vv.decoyNightTask = patch.decoyNightTask;

@@ -37,13 +37,19 @@ export interface VVPlayerView {
     roleId?: RoleId;
     team?: Team;
     allies: PlayerId[];
+    /** Yalnızca gözcüye: baktığı herkesin takımı */
+    inspections: Record<PlayerId, Team> | null;
   };
   lastNightVictim: PlayerId | null;
   night: {
     myTarget: PlayerId | null;
     /** Yalnızca vampirlere: müttefiklerin canlı seçimleri */
     allyTargets: Record<PlayerId, PlayerId> | null;
+    /** Yalnızca doktora: dün gece korunan, bu gece seçilemeyen kişi */
+    blocked: PlayerId | null;
   } | null;
+  /** HUNTER_SHOT fazında: avcı kim, kimi vurdu, bu telefon atış yapabilir mi */
+  hunter: { id: PlayerId; shot: PlayerId | null; canShoot: boolean } | null;
   proposal: {
     id: string;
     proposedBy: PlayerId;
@@ -70,8 +76,23 @@ export interface VVPlayerView {
   moderator: {
     seats: Record<PlayerId, Seat>;
     nightVotes: Record<PlayerId, PlayerId>;
+    protects: Record<PlayerId, PlayerId>;
+    inspections: Record<PlayerId, PlayerId>;
     ballots: Record<PlayerId, Ballot> | null;
   } | null;
+}
+
+function myNightTarget(s: VVState, id: PlayerId): PlayerId | null {
+  switch (s.seats[id]?.roleId) {
+    case 'vampire':
+      return s.nightVotes[id] ?? null;
+    case 'doctor':
+      return s.protects[id] ?? null;
+    case 'seer':
+      return s.inspections[id] ?? null;
+    default:
+      return s.decoyMarks[id] ?? null;
+  }
 }
 
 export function projectView(s: VVState, viewerId: PlayerId): VVPlayerView {
@@ -95,6 +116,7 @@ export function projectView(s: VVState, viewerId: PlayerId): VVPlayerView {
   const canSeeLog = (r: LogRecord) => {
     if (isMod || r.visibility === 'PUBLIC') return true;
     if (r.visibility === 'MODERATOR') return false;
+    if ('player' in r.visibility) return r.visibility.player === viewerId;
     return mySeat?.team === r.visibility.team;
   };
 
@@ -135,15 +157,25 @@ export function projectView(s: VVState, viewerId: PlayerId): VVPlayerView {
       alive: mySeat?.alive ?? false,
       ...(mySeat ? { roleId: mySeat.roleId, team: mySeat.team } : {}),
       allies,
+      inspections: mySeat?.roleId === 'seer' ? { ...(s.inspectResults[viewerId] ?? {}) } : null,
     },
     lastNightVictim: s.phase === 'NIGHT' ? null : s.lastNightVictim,
     night:
       s.phase === 'NIGHT' && mySeat
         ? {
-            myTarget: (iAmVampire ? s.nightVotes[viewerId] : s.decoyMarks[viewerId]) ?? null,
+            myTarget: myNightTarget(s, viewerId),
             allyTargets: iAmVampire
               ? Object.fromEntries(Object.entries(s.nightVotes).filter(([id]) => id !== viewerId))
               : null,
+            blocked: mySeat.roleId === 'doctor' ? (s.lastProtects[viewerId] ?? null) : null,
+          }
+        : null,
+    hunter:
+      s.phase === 'HUNTER_SHOT' && s.hunter
+        ? {
+            id: s.hunter.id,
+            shot: s.hunter.shot,
+            canShoot: s.hunter.id === viewerId && s.hunter.shot === null,
           }
         : null,
     proposal: p
@@ -179,6 +211,8 @@ export function projectView(s: VVState, viewerId: PlayerId): VVPlayerView {
       ? {
           seats: clone(s.seats),
           nightVotes: { ...s.nightVotes },
+          protects: { ...s.protects },
+          inspections: { ...s.inspections },
           ballots: v ? { ...v.ballots } : null,
         }
       : null,

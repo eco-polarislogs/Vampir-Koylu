@@ -8,8 +8,8 @@ export type Environment = 'LOCAL' | 'ONLINE';
 
 export type Team = 'VAMPIRES' | 'VILLAGE' | 'SPY' | 'AGENTS';
 
-/** Genişletilebilir: yeni roller (doctor, seer, hunter) buraya eklenir. */
-export type RoleId = 'vampire' | 'villager' | 'spy' | 'agent';
+/** Genişletilebilir: yeni rol = buraya bir kimlik + game-engine/roles altında tanım. */
+export type RoleId = 'vampire' | 'villager' | 'doctor' | 'seer' | 'hunter' | 'spy' | 'agent';
 
 export type Phase =
   | 'LOBBY'
@@ -19,6 +19,7 @@ export type Phase =
   | 'DAY_DISCUSSION'
   | 'VOTING'
   | 'VOTE_RESULT'
+  | 'HUNTER_SHOT'
   | 'SPY_QUESTIONING'
   | 'SPY_FINAL_VOTE'
   | 'GAME_OVER';

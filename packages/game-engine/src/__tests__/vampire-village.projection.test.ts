@@ -28,7 +28,7 @@ describe('oyuncu görünümü — gizli bilgi sızmaz', () => {
     expect(v.me.allies).toEqual([v2]);
     expect(roleOf(v, v2)).toBe('vampire');
     expect(roleOf(v, target)).toBeUndefined();
-    expect(v.night).toEqual({ myTarget: null, allyTargets: { [v2]: target } });
+    expect(v.night).toEqual({ myTarget: null, allyTargets: { [v2]: target }, blocked: null });
   });
 
   it('köylü gece yalnızca kendi sahte işaretini görür, vampir seçimlerini görmez', () => {
@@ -37,7 +37,7 @@ describe('oyuncu görünümü — gizli bilgi sızmaz', () => {
     g.act({ type: 'NIGHT_ACTION', actor: g.vampires()[0]!, targetId: other });
     g.act({ type: 'NIGHT_ACTION', actor: me, targetId: other });
     const v = view(g, me);
-    expect(v.night).toEqual({ myTarget: other, allyTargets: null });
+    expect(v.night).toEqual({ myTarget: other, allyTargets: null, blocked: null });
     expect(JSON.stringify(v)).not.toContain('VAMPIRE_CHOICE');
   });
 

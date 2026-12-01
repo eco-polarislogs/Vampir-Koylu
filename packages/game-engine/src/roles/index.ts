@@ -14,10 +14,41 @@ export const villager: RoleDefinition = {
   knowsAllies: false,
 };
 
+/** Her gece bir kişiyi korur; aynı kişiyi iki gece üst üste koruyamaz. */
+export const doctor: RoleDefinition = {
+  id: 'doctor',
+  team: 'VILLAGE',
+  nightAction: { kind: 'PROTECT', priority: 10, groupVote: false },
+  knowsAllies: false,
+};
+
+/** Her gece bir kişinin vampir olup olmadığını öğrenir. */
+export const seer: RoleDefinition = {
+  id: 'seer',
+  team: 'VILLAGE',
+  nightAction: { kind: 'INSPECT', priority: 30, groupVote: false },
+  knowsAllies: false,
+};
+
+/** Öldüğünde (gece ya da oylamayla) son bir atışla yanında birini götürür. */
+export const hunter: RoleDefinition = { id: 'hunter', team: 'VILLAGE', knowsAllies: false };
+
 export const spy: RoleDefinition = { id: 'spy', team: 'SPY', knowsAllies: false };
 export const agent: RoleDefinition = { id: 'agent', team: 'AGENTS', knowsAllies: false };
 
-export const ROLES: Record<RoleId, RoleDefinition> = { vampire, villager, spy, agent };
+export const ROLES: Record<RoleId, RoleDefinition> = {
+  vampire,
+  villager,
+  doctor,
+  seer,
+  hunter,
+  spy,
+  agent,
+};
+
+/** Lobide açılıp kapanabilen özel köylü rolleri (her biri en fazla bir kişi). */
+export const SPECIAL_ROLES = ['doctor', 'seer', 'hunter'] as const;
+export type SpecialRoleId = (typeof SPECIAL_ROLES)[number];
 
 /** Onaylanan varsayılan: 4–6 oyuncu → 1, 7–10 → 2, 11+ → 3 vampir. */
 export function defaultVampireCount(playerCount: number): number {

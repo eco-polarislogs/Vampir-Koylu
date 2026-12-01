@@ -47,6 +47,7 @@ export const api = {
     call((s) => s.emitWithAck('game:respondProposal', { approve })),
   castVote: (targetId: PlayerId | 'SKIP') =>
     call((s) => s.emitWithAck('game:castVote', { targetId })),
+  hunterShoot: (targetId: PlayerId) => call((s) => s.emitWithAck('game:hunterShoot', { targetId })),
   modAdvance: () => call((s) => s.emitWithAck('mod:advance')),
   modOpenVote: () => call((s) => s.emitWithAck('mod:openVote')),
   modExtend: (seconds: number) => call((s) => s.emitWithAck('mod:extend', { seconds })),
