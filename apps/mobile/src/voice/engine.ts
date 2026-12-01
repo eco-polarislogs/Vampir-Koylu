@@ -26,7 +26,7 @@ let lk: LK | null | undefined;
 function loadLiveKit(): LK | null {
   if (lk !== undefined) return lk;
   lk = null;
-  if (!NativeModules.WebRTCModule) return lk;
+  if (!NativeModules.LKRNWebRTCModule) return lk;
   try {
     /* eslint-disable @typescript-eslint/no-require-imports */
     const rn = require('@livekit/react-native') as typeof import('@livekit/react-native');

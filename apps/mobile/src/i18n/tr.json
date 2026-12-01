@@ -35,7 +35,7 @@
     "local": "Yan Yana",
     "localHint": "Aynı odadasınız, sesli konuşursunuz",
     "online": "Online",
-    "onlineHint": "Uzaktasınız (sesli oda ileride)",
+    "onlineHint": "Uzaktasınız, uygulamada sesli konuşursunuz",
     "submit": "Odayı Kur"
   },
   "join": {
