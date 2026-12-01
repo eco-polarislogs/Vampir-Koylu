@@ -70,6 +70,7 @@
     "waitingHost": "Kurucunun oyunu başlatması bekleniyor…",
     "leaveTitle": "Odadan çıkılsın mı?",
     "leaveBody": "Oyun sürüyorsa geri dönemezsin.",
+    "leaveGameBody": "Oyun sürüyor: ayrılırsan geri dönemezsin ve karakterin oyundan çıkar.",
     "leave": "Çık",
     "kickTitle": "{{name}} odadan atılsın mı?",
     "kick": "At",

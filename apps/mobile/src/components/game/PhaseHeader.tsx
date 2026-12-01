@@ -3,6 +3,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { colors, fonts, space, type } from '../../theme/tokens';
+import { confirmLeave } from '../../net/leave';
+import { IconButton } from '../ui/IconButton';
 import { CountdownRing } from './CountdownRing';
 
 export type PhaseIcon = 'moon' | 'sun' | 'scales' | 'spy' | 'target';
@@ -85,6 +87,7 @@ export function PhaseHeader(props: {
   const { t } = useTranslation();
   return (
     <View style={styles.row}>
+      <IconButton icon="exit" label={t('lobby.leave')} onPress={() => confirmLeave(true)} />
       <Glyph icon={props.icon} color={props.onLight ? '#B45309' : props.accent} />
       <View style={styles.titles}>
         <Text style={[styles.title, props.onLight && styles.titleLight]} accessibilityRole="header">

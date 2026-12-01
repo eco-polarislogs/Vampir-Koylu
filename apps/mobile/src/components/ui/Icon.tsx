@@ -11,6 +11,7 @@ const PATHS = {
   check: ['M5 12l5 5 9-10'],
   minus: ['M5 12h14'],
   plus: ['M12 5v14M5 12h14'],
+  exit: ['M14 4h5v16h-5', 'M10 8l-4 4 4 4', 'M6 12h10'],
   eye: ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'],
 } as const;
 

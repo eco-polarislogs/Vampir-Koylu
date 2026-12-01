@@ -185,6 +185,10 @@ function Announcement({ view, game }: GameProps) {
   const victim = game.lastNightVictim;
   const seat = game.players.find((p) => p.id === victim);
   const rp = view.players.find((p) => p.id === victim);
+  // Gözcü gecenin son hamlesini yaptıysa gece anında biter: bakışının sonucunu sabah da göster.
+  const vision = [...game.log]
+    .reverse()
+    .find((l): l is Extract<typeof l, { type: 'INSPECT' }> => l.type === 'INSPECT' && l.round === game.round);
   // Sabah her zaman geceden geçişle gelir: kart, sinematik bitince açılır.
   const delay = useAfterTransitionDelay();
   useEffect(() => {
@@ -220,6 +224,17 @@ function Announcement({ view, game }: GameProps) {
           </>
         ) : (
           <Text style={styles.announceTitle}>{t('game.day.noKill')}</Text>
+        )}
+        {vision && (
+          <View style={[styles.vision, vision.team === 'VAMPIRES' && styles.visionVamp]}>
+            <RoleGlyph roleId="seer" size={22} />
+            <Text style={styles.visionText}>
+              {t(
+                vision.team === 'VAMPIRES' ? 'game.night.seerVampire' : 'game.night.seerClean',
+                { name: nameOf(view, vision.target) },
+              )}
+            </Text>
+          </View>
         )}
       </Animated.View>
     </Animated.View>
@@ -346,6 +361,20 @@ const styles = StyleSheet.create({
     color: colors.text.primary,
     textAlign: 'center',
   },
+  vision: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    marginTop: space.xs,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: 'rgba(182,156,255,0.55)',
+    backgroundColor: 'rgba(60,40,110,0.55)',
+  },
+  visionVamp: { borderColor: '#FF8A9B', backgroundColor: 'rgba(110,10,26,0.7)' },
+  visionText: { fontFamily: fonts.bodySemi, fontSize: type.sm, color: colors.text.primary },
   announceSub: { fontFamily: fonts.bodyMedium, fontSize: type.sm, color: '#FF8A9B' },
   peekCard: {
     width: 200,

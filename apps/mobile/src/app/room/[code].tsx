@@ -14,6 +14,7 @@ import { Chip } from '../../components/ui/Chip';
 import { IconButton } from '../../components/ui/IconButton';
 import { errorText, issueText } from '../../i18n/errors';
 import { api } from '../../net/api';
+import { confirmLeave } from '../../net/leave';
 import { useConnection } from '../../store/connection';
 import { useRoom, type AppRoomView } from '../../store/room';
 import { themeForPhase } from '../../theme/phase';
@@ -39,21 +40,12 @@ export default function RoomScreen() {
     router.replace('/');
   }, [view, closedReason, t]);
 
-  function confirmLeave() {
-    Alert.alert(
-      t('lobby.leaveTitle'),
-      view?.status === 'IN_GAME' ? t('lobby.leaveBody') : undefined,
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        { text: t('lobby.leave'), style: 'destructive', onPress: () => void api.leaveRoom() },
-      ],
-    );
-  }
+  const inGame = view?.status === 'IN_GAME';
 
   // Android geri tuşu yanlışlıkla odadan atmasın: önce sor.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      confirmLeave();
+      confirmLeave(inGame);
       return true;
     });
     return () => sub.remove();
@@ -68,7 +60,7 @@ export default function RoomScreen() {
       <SafeAreaView style={styles.safe} edges={['left', 'right', 'top', 'bottom']}>
         <View style={styles.left}>
           <View style={styles.header}>
-            <IconButton icon="back" label={t('lobby.leave')} onPress={confirmLeave} />
+            <IconButton icon="back" label={t('lobby.leave')} onPress={() => confirmLeave(false)} />
             <Text style={styles.title} accessibilityRole="header">
               {t('lobby.title')}
             </Text>
