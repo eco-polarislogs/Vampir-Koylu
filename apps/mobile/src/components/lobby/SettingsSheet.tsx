@@ -95,10 +95,6 @@ export function SettingsSheet({
 
             {isSpy ? (
               <>
-                <Section title={t('settings.moderator')}>
-                  <Text style={styles.hint}>{t('settings.spyNoModerator')}</Text>
-                </Section>
-
                 <Section title={t('settings.spyCount')} hint={t('settings.spyCountHint')}>
                   <Segmented
                     disabled={readOnly}
@@ -136,18 +132,6 @@ export function SettingsSheet({
               </>
             ) : (
               <>
-                <Section title={t('settings.moderator')} hint={t('settings.moderatorHint')}>
-                  <Segmented
-                    disabled={readOnly}
-                    value={s.moderatorId ?? 'SYSTEM'}
-                    onChange={(id) => update({ moderatorId: id === 'SYSTEM' ? null : id })}
-                    options={[
-                      { value: 'SYSTEM', label: t('settings.system') },
-                      ...active.map((p) => ({ value: p.id, label: p.nickname })),
-                    ]}
-                  />
-                </Section>
-
                 <Section title={t('settings.vampires')}>
                   <Stepper
                     label={

@@ -100,8 +100,8 @@ Bu doküman, kodun hazır olduğu noktadan Play Store'da yayına kadar **senin h
 > 📱 YAN YANA MOD
 > Aynı odadaysanız sesli konuşursunuz; uygulama rolleri dağıtır, sayacı tutar ve oyları gizlice toplar. Gece herkes ekrana dokunur — kimin vampir olduğu telefon hareketinden anlaşılmaz.
 >
-> 🎙️ MODERATÖR
-> İsterseniz biriniz moderatör olur: tüm rolleri görür, fazları ilerletir, süreyi durdurur.
+> 🎙️ ANLATICIYA GEREK YOK
+> Odayı kuran da herkes gibi oynar. Geceyi, sabahı, oylamayı ve sayaçları oyun kendisi yönetir.
 >
 > • 4–16 oyuncu · oda kodu ya da QR ile hızlı katılım
 > • Hesap yok, reklam yok

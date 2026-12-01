@@ -11,6 +11,7 @@ import type { AppRoomView } from '../../store/room';
 import type { PhaseTheme } from '../../theme/phase';
 import { colors } from '../../theme/tokens';
 import { Atmosphere } from '../Atmosphere';
+import { DaySky } from '../DaySky';
 import { DayScreen } from './DayScreen';
 import { PhaseTransition, type TransitionScene } from './effects';
 import { GameOverScreen } from './GameOverScreen';
@@ -70,7 +71,12 @@ export function GameScreen({ view, game }: { view: AppRoomView; game: GameView }
 
   return (
     <View style={styles.root}>
-      <Atmosphere theme={THEMES[group]!} showMoon={false} showStars={night} showSkyline={night} />
+      {group === 'day' ? (
+        // Gündüz: aydınlık gökyüzü, ayın yerinde güneş.
+        <DaySky />
+      ) : (
+        <Atmosphere theme={THEMES[group]!} showMoon={false} showStars={night} showSkyline={night} />
+      )}
       <SafeAreaView style={styles.safe} edges={['left', 'right', 'top', 'bottom']}>
         {/* Faz grubu değişince ekran yumuşakça belirir (gece → gündüz → oylama). */}
         <Animated.View key={group} entering={FadeIn.duration(600)} style={styles.fill}>

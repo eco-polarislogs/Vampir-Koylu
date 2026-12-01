@@ -31,7 +31,7 @@ export function Surface({
         {
           borderRadius: radius,
           borderColor: border ?? 'rgba(255,255,255,0.09)',
-          backgroundColor: strong ? 'rgba(14,15,30,0.88)' : 'rgba(16,18,36,0.66)',
+          backgroundColor: strong ? 'rgba(14,15,30,0.92)' : 'rgba(16,18,36,0.84)',
         },
         style,
       ]}

@@ -95,7 +95,6 @@ export default function RoomScreen() {
 function SettingsChips({ view }: { view: AppRoomView }) {
   const { t } = useTranslation();
   const s = view.settings;
-  const mod = view.players.find((p) => p.id === s.moderatorId);
   const rolePlayers = view.players.filter((p) => !p.left && p.id !== s.moderatorId).length;
   const vampires = s.vv.vampireCount;
   const specials = (['doctor', 'seer', 'hunter'] as const).filter((r) => s.vv.roles[r]);
@@ -124,11 +123,6 @@ function SettingsChips({ view }: { view: AppRoomView }) {
         />
       ) : (
         <>
-          <Chip
-            label={
-              mod ? t('chips.playerModerator', { name: mod.nickname }) : t('chips.systemModerator')
-            }
-          />
           <Chip
             tone="blood"
             label={t('lobby.roleSummary', {

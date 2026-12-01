@@ -78,17 +78,22 @@ export function PhaseHeader(props: {
   totalMs: number;
   /** Moderatör sayacı duraklattıysa kalan süre (ms). */
   pausedMs?: number | null;
+  /** Aydınlık (gündüz) arka plan: başlık koyu yazılır. */
+  onLight?: boolean;
   right?: ReactNode;
 }) {
   const { t } = useTranslation();
   return (
     <View style={styles.row}>
-      <Glyph icon={props.icon} color={props.accent} />
+      <Glyph icon={props.icon} color={props.onLight ? '#B45309' : props.accent} />
       <View style={styles.titles}>
-        <Text style={styles.title} accessibilityRole="header">
+        <Text style={[styles.title, props.onLight && styles.titleLight]} accessibilityRole="header">
           {props.title}
         </Text>
-        <Text style={[styles.subtitle, { color: props.accent }]} numberOfLines={1}>
+        <Text
+          style={[styles.subtitle, { color: props.onLight ? '#7A3E00' : props.accent }]}
+          numberOfLines={1}
+        >
           {props.subtitle}
         </Text>
       </View>
@@ -108,7 +113,12 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52 },
   titles: { flexShrink: 1 },
   title: { fontFamily: fonts.display, fontSize: type.lg + 2, color: colors.text.primary },
-  subtitle: { fontFamily: fonts.body, fontSize: type.xs },
+  titleLight: {
+    color: '#2B1608',
+    textShadowColor: 'rgba(255,255,255,0.6)',
+    textShadowRadius: 8,
+  },
+  subtitle: { fontFamily: fonts.bodySemi, fontSize: type.xs },
   pausedTag: {
     fontFamily: fonts.bodySemi,
     fontSize: 11,

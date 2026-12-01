@@ -101,7 +101,15 @@ export function CountdownRing({
 }
 
 const styles = StyleSheet.create({
-  wrap: { width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' },
+  // Koyu zemin: aydınlık gündüz gökyüzünde de okunur.
+  wrap: {
+    width: SIZE,
+    height: SIZE,
+    borderRadius: SIZE / 2,
+    backgroundColor: 'rgba(10,11,20,0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   paused: { fontSize: type.xs, color: colors.text.secondary, letterSpacing: -1 },
   text: {
     fontFamily: fonts.bodySemi,

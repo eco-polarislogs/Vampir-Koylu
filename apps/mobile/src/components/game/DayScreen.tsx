@@ -40,6 +40,7 @@ export function DayScreen({ view, game }: GameProps) {
             : t('game.day.subtitleDiscussion', { count: alive })
         }
         accent={colors.day.accent}
+        onLight
         endsAt={game.phaseEndsAt}
         pausedMs={game.pausedRemainingMs}
         totalMs={(announcing ? timers.announceSec : timers.discussionSec) * 1000}
@@ -254,15 +255,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: 6,
     borderRadius: radius.md - 2,
-    backgroundColor: 'rgba(200,16,46,0.15)',
+    backgroundColor: 'rgba(110,10,26,0.88)',
     borderWidth: 1,
-    borderColor: 'rgba(200,16,46,0.4)',
+    borderColor: 'rgba(255,138,155,0.5)',
   },
   deathText: { fontFamily: fonts.bodyMedium, fontSize: type.xs, color: '#F2D5DA' },
   ghost: {
-    fontFamily: fonts.bodyMedium,
+    fontFamily: fonts.bodySemi,
     fontSize: type.xs,
-    color: colors.text.secondary,
+    color: '#3B2412',
     textAlign: 'center',
   },
   empty: { fontFamily: fonts.body, fontSize: type.xs, color: colors.text.muted },
