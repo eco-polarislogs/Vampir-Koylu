@@ -1,0 +1,38 @@
+/** Oyun alanının (domain) ortak sözlüğü — motor, sunucu ve mobil aynı tipleri kullanır. */
+
+export type RoomCode = string;
+export type PlayerId = string;
+
+export type GameModeId = 'VAMPIRE_VILLAGE' | 'SPY';
+export type Environment = 'LOCAL' | 'ONLINE';
+
+export type Team = 'VAMPIRES' | 'VILLAGE' | 'SPY' | 'AGENTS';
+
+/** Genişletilebilir: yeni roller (doctor, seer, hunter) buraya eklenir. */
+export type RoleId = 'vampire' | 'villager' | 'spy' | 'agent';
+
+export type Phase =
+  | 'LOBBY'
+  | 'ROLE_REVEAL'
+  | 'NIGHT'
+  | 'DAY_ANNOUNCE'
+  | 'DAY_DISCUSSION'
+  | 'VOTING'
+  | 'VOTE_RESULT'
+  | 'SPY_QUESTIONING'
+  | 'SPY_FINAL_VOTE'
+  | 'GAME_OVER';
+
+/** Motorun reddettiği hamleler. Sunucu bunları istemciye ack hatası olarak iletir. */
+export type EngineError =
+  | 'WRONG_PHASE'
+  | 'NOT_A_PLAYER'
+  | 'NOT_ALIVE'
+  | 'NOT_MODERATOR'
+  | 'INVALID_TARGET'
+  | 'ALREADY_ACTED'
+  | 'PROPOSAL_ACTIVE'
+  | 'NO_PROPOSAL'
+  | 'COOLDOWN'
+  | 'NOT_ALLOWED'
+  | 'GAME_OVER';

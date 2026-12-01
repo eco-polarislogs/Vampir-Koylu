@@ -1,0 +1,10 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# React Native yerel modülleri (LiveKit, Reanimated vb.) düz node_modules ile en sorunsuz çalışır.
+nodeLinker: hoisted
+
+# pnpm kurulum betiklerini varsayılan olarak engeller; yalnızca güvenilenlere izin verilir.
+allowBuilds:
+  esbuild: true

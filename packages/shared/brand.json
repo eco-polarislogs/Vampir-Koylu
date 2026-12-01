@@ -1,0 +1,7 @@
+{
+  "name": "Gece Yarısı",
+  "slug": "gece-yarisi",
+  "scheme": "geceyarisi",
+  "androidPackage": "com.geceyarisi.app",
+  "iosBundleId": "com.geceyarisi.app"
+}

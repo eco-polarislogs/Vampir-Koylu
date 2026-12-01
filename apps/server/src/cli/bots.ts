@@ -1,0 +1,200 @@
+/**
+ * Komut satırı test istemcisi: sahte oyuncularla tam bir oyun oynatır ve anlatır.
+ *
+ *   pnpm --filter @gece-yarisi/server bots                 # çalışan sunucuya bağlan (localhost:3001)
+ *   pnpm --filter @gece-yarisi/server bots -- --local      # sunucuyu kendi içinde başlat
+ *   pnpm --filter @gece-yarisi/server bots -- --join K7M2QX --players 4
+ *       → telefondaki bir lobiye 4 bot ekler; oyunu host (sen) başlatırsın
+ *
+ * Seçenekler: --url <adres>  --players <n>  --seed <n>  --env LOCAL|ONLINE  --mode VAMPIRE_VILLAGE|SPY
+ *             --spare <takma ad>  (vampir botlar bu oyuncuyu gece hedef almaz; tekrarlanabilir)
+ *             --passive  (botlar öneri yapmaz/oy vermez — moderatör ve süre testleri için)
+ */
+import type { AddressInfo } from 'node:net';
+import { parseArgs } from 'node:util';
+import { SPY, type VV } from '@gece-yarisi/game-engine';
+import { createGameServer } from '../app';
+import { Bot } from '../bots/bot';
+import type { AppRoomView } from '../rooms/room-manager';
+
+const { values: args } = parseArgs({
+  options: {
+    url: { type: 'string', default: process.env.SERVER_URL ?? 'http://localhost:3001' },
+    players: { type: 'string', default: '5' },
+    seed: { type: 'string', default: String(Date.now() % 100_000) },
+    env: { type: 'string', default: 'LOCAL' },
+    mode: { type: 'string', default: 'VAMPIRE_VILLAGE' },
+    join: { type: 'string' },
+    local: { type: 'boolean', default: false },
+    spare: { type: 'string', multiple: true },
+    passive: { type: 'boolean', default: false },
+  },
+});
+
+const PHASE_TR: Record<VV.VVPhase | SPY.SpyPhase, string> = {
+  ROLE_REVEAL: '🃏 Roller dağıtıldı',
+  NIGHT: '🌙 Gece',
+  DAY_ANNOUNCE: '☀️  Sabah',
+  DAY_DISCUSSION: '🗣️  Tartışma',
+  VOTING: '⚖️  Oylama',
+  VOTE_RESULT: '📜 Oylama sonucu',
+  SPY_QUESTIONING: '🕵️  Sorgu',
+  SPY_FINAL_VOTE: '⏰ Süre doldu — son oylama',
+  GAME_OVER: '🏁 Oyun bitti',
+};
+
+const WINNER_TR: Record<string, string> = {
+  VAMPIRES: 'VAMPİRLER 🧛',
+  VILLAGE: 'KÖYLÜLER 🌾',
+  SPY: 'AJAN 🕵️',
+  AGENTS: 'SAKİNLER 🏘️',
+};
+
+async function main() {
+  let url = args.url;
+  let stopServer: (() => Promise<void>) | null = null;
+  if (args.local) {
+    const srv = createGameServer();
+    await new Promise<void>((r) => srv.httpServer.listen(0, r));
+    url = `http://localhost:${(srv.httpServer.address() as AddressInfo).port}`;
+    stopServer = () => new Promise((r) => srv.io.close(() => r()));
+    console.log(`Yerel sunucu: ${url}`);
+  }
+
+  const count = Number(args.players);
+  const seed = Number(args.seed);
+  const narrator = createNarrator();
+  const bots: Bot[] = [];
+  for (let i = 0; i < count; i++) {
+    bots.push(
+      await Bot.connect({
+        url,
+        nickname: `Bot${i + 1}`,
+        avatar: 'bot',
+        seed: seed * 100 + i,
+        onView: i === 0 ? narrator.onView : undefined,
+        spare: args.spare,
+        passive: args.passive,
+      }),
+    );
+  }
+
+  let done: () => void = () => {};
+  const finished = new Promise<void>((r) => (done = r));
+  narrator.onGameOver = done;
+
+  if (args.join) {
+    for (const b of bots) await b.join(args.join);
+    console.log(`${count} bot ${args.join.toUpperCase()} odasına katıldı. Oyunu host başlatmalı…`);
+  } else {
+    const [host, ...rest] = bots;
+    const code = await host!.create(args.env === 'ONLINE' ? 'ONLINE' : 'LOCAL');
+    for (const b of rest) await b.join(code);
+    // Gösterim için kısa süreler (bekleme anları botlar için gereksiz).
+    await host!.updateSettings({
+      gameMode: args.mode === 'SPY' ? 'SPY' : 'VAMPIRE_VILLAGE',
+      vv: { timers: { announceSec: 3, voteResultSec: 3, discussionSec: 20 } },
+      spy: { timers: { voteResultSec: 3, questioningSec: 60 } },
+    });
+    console.log(`Oda ${code} kuruldu, ${count} bot hazır (tohum ${seed}).`);
+    await host!.start();
+  }
+
+  if (args.join) {
+    // Telefondaki lobiye eklenen botlar oyunlar arasında kapanmaz (Tekrar Oyna); Ctrl+C ile çık.
+    narrator.onGameOver = () =>
+      console.log('\n(Botlar lobide bekliyor — yeni oyun için host Tekrar Oyna)');
+    await new Promise(() => {});
+  }
+  await finished;
+  const errors = bots.flatMap((b) => b.errors.map((e) => `${b.nickname}: ${e.event} → ${e.error}`));
+  if (errors.length)
+    console.log(`\nReddedilen hamleler (bayat görünüm yarışları):\n  ${errors.join('\n  ')}`);
+  for (const b of bots) b.close();
+  await stopServer?.();
+  process.exit(0);
+}
+
+function createNarrator() {
+  let lastSeq = -1;
+  const n = {
+    onGameOver: () => {},
+    onView(view: AppRoomView) {
+      const g = view.game;
+      if (!g) {
+        lastSeq = -1; // yeni oyunun kaydı baştan başlar
+        return;
+      }
+      const name = (id: string | null | undefined) =>
+        view.players.find((p) => p.id === id)?.nickname ?? '?';
+      const role = (r?: string) =>
+        ({ vampire: 'Vampir 🧛', villager: 'Köylü', spy: 'Ajan 🕵️', agent: 'Sakin' })[r ?? ''] ??
+        '';
+      if (g.mode === 'SPY' && lastSeq < 0) {
+        console.log(`   (mekân: ${SPY.locationById(g.me.locationId ?? '')?.name ?? 'gizli'})`);
+      }
+      for (const l of g.log as (VV.LogRecord | SPY.SpyLogRecord)[]) {
+        if (l.seq <= lastSeq) continue;
+        lastSeq = l.seq;
+        switch (l.type) {
+          case 'PHASE':
+            console.log(
+              `\n${PHASE_TR[l.phase]}${l.phase === 'NIGHT' && 'round' in l ? ` ${l.round}` : ''}`,
+            );
+            break;
+          case 'SPY_GUESS':
+            console.log(
+              `   ${name(l.spy)} mekânı tahmin etti: ${SPY.locationById(l.locationId)?.name} → ${l.correct ? 'DOĞRU' : 'yanlış'}`,
+            );
+            break;
+          case 'NIGHT_KILL':
+            console.log(`   🩸 ${name(l.victim)} gece öldürüldü ${role(l.roleId)}`);
+            break;
+          case 'NO_KILL':
+            console.log('   Bu gece kimse ölmedi.');
+            break;
+          case 'PROPOSAL':
+            console.log(`   ${name(l.by)} oylama önerdi → ${l.outcome}`);
+            break;
+          case 'VOTE_RESULT': {
+            const counts = Object.entries(l.counts)
+              .filter(([, c]) => c > 0)
+              .map(([id, c]) => `${name(id)}:${c}`)
+              .join(' ');
+            const out =
+              'accused' in l
+                ? l.accused
+                  ? `${name(l.accused)} suçlandı → ${l.wasSpy ? 'AJANDI 🕵️' : 'ajan değildi'}`
+                  : 'çoğunluk yok'
+                : l.eliminated
+                  ? `${name(l.eliminated)} elendi ${role(l.roleId)}`
+                  : l.outcome;
+            console.log(`   Oylar [${counts}${l.skips ? ` pas:${l.skips}` : ''}] → ${out}`);
+            break;
+          }
+          case 'PLAYER_LEFT':
+            console.log(`   ${name(l.playerId)} oyundan ayrıldı`);
+            break;
+          case 'GAME_END':
+            console.log(
+              `   Kazanan: ${WINNER_TR[l.winner] ?? l.winner}${'reason' in l ? ` (${l.reason})` : ''}`,
+            );
+            console.log(
+              '   Roller: ' +
+                g.players
+                  .map((p) => `${name(p.id)}=${role(p.roleId)}${p.alive ? '' : '✝'}`)
+                  .join(', '),
+            );
+            n.onGameOver();
+            break;
+        }
+      }
+    },
+  };
+  return n;
+}
+
+main().catch((e) => {
+  console.error(e instanceof Error ? e.message : e);
+  process.exit(1);
+});

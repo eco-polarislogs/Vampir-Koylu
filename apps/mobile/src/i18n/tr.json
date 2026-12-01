@@ -1,0 +1,390 @@
+{
+  "common": {
+    "back": "Geri",
+    "cancel": "Vazgeç",
+    "you": "sen",
+    "seconds": "{{count}} sn"
+  },
+  "menu": {
+    "tagline": "Köy uyuyor. Ama herkes değil.",
+    "createRoom": "Oda Kur",
+    "joinRoom": "Koda Katıl",
+    "resume": "Odaya Dön · {{code}}",
+    "howToPlay": "Nasıl Oynanır",
+    "settings": "Ayarlar",
+    "comingSoon": "Yakında"
+  },
+  "connection": {
+    "connecting": "Sunucuya bağlanılıyor…",
+    "online": "Sunucu bağlı",
+    "offline": "Sunucuya ulaşılamıyor",
+    "protocolMismatch": "Uygulama güncel değil"
+  },
+  "profile": {
+    "nickname": "Takma ad",
+    "nicknamePlaceholder": "Köyde seni ne diye çağırsınlar?",
+    "nicknameHint": "{{min}}–{{max}} karakter",
+    "avatar": "Avatar",
+    "avatarLabel": "{{index}}. avatar"
+  },
+  "create": {
+    "title": "Oda Kur",
+    "environment": "Nasıl oynuyorsunuz?",
+    "local": "Yan Yana",
+    "localHint": "Aynı odadasınız, sesli konuşursunuz",
+    "online": "Online",
+    "onlineHint": "Uzaktasınız (sesli oda ileride)",
+    "submit": "Odayı Kur"
+  },
+  "join": {
+    "title": "Koda Katıl",
+    "code": "Oda kodu",
+    "codeHint": "Kurucunun ekranındaki 6 karakter",
+    "submit": "Katıl"
+  },
+  "lobby": {
+    "title": "Lobi",
+    "roomCode": "ODA KODU",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "share": "Paylaş",
+    "shareMessage": "Gece Yarısı'nda bana katıl! Oda kodu: {{code}}\n{{url}}",
+    "qrLabel": "Katılım QR kodu",
+    "settings": "Oda ayarları",
+    "players": "OYUNCULAR",
+    "playerCount": "{{count}} / {{max}} · en az {{min}}",
+    "waiting": "Oyuncu bekleniyor…",
+    "host": "Kurucu",
+    "moderator": "Moderatör",
+    "connected": "Bağlı",
+    "disconnected": "Bağlantı koptu",
+    "start": "Oyunu Başlat",
+    "waitingHost": "Kurucunun oyunu başlatması bekleniyor…",
+    "leaveTitle": "Odadan çıkılsın mı?",
+    "leaveBody": "Oyun sürüyorsa geri dönemezsin.",
+    "leave": "Çık",
+    "kickTitle": "{{name}} odadan atılsın mı?",
+    "kick": "At",
+    "kicked": "Kurucu seni odadan çıkardı.",
+    "reconnecting": "Bağlantı koptu, yeniden bağlanılıyor…",
+    "roleSummary": "{{vampires}} Vampir · {{villagers}} Köylü",
+    "spySummary": "{{spies}} Ajan · {{agents}} Sakin"
+  },
+  "chips": {
+    "VAMPIRE_VILLAGE": "Vampir-Köylü",
+    "SPY": "Ajan",
+    "LOCAL": "Yan Yana",
+    "ONLINE": "Online",
+    "systemModerator": "Sistem Moderatör",
+    "playerModerator": "Moderatör: {{name}}"
+  },
+  "settings": {
+    "title": "Oda Ayarları",
+    "readOnly": "Ayarları yalnızca kurucu değiştirebilir.",
+    "environment": "Ortam",
+    "moderator": "Moderatör",
+    "system": "Sistem",
+    "moderatorHint": "Oyuncu moderatör rol almaz, her şeyi görür ve fazları kendisi ilerletir.",
+    "vampires": "Vampir sayısı",
+    "auto": "Otomatik",
+    "timers": "Süreler",
+    "nightSec": "Gece",
+    "discussionSec": "Tartışma",
+    "votingSec": "Oylama",
+    "rules": "Kurallar",
+    "tieRule": "Oylamada eşitlik",
+    "tieNone": "Kimse elenmez",
+    "tieRevote": "Tekrar oylanır",
+    "revealRoleOnDeath": "Ölenin rolü açıklansın",
+    "openBallots": "Oylar canlı görünsün",
+    "decoyNightTask": "Gece herkes ekrana dokunsun",
+    "decoyHint": "Yan yana oynarken telefona kimin dokunduğu vampirleri ele vermesin diye.",
+    "gameMode": "Oyun",
+    "spyCount": "Ajan sayısı",
+    "spyCountHint": "2 ajan için en az 7 oyuncu. Ajanlar birbirini bilmez.",
+    "questioningSec": "Sorgu süresi",
+    "spyNoModerator": "Ajan modunda herkes oynar; oyuncu-moderatör yok."
+  },
+  "issues": {
+    "TOO_FEW_PLAYERS": "En az {{min}} oyuncu gerekli",
+    "TOO_MANY_PLAYERS": "En fazla {{max}} oyuncu olabilir",
+    "DUPLICATE_PLAYER": "Aynı oyuncu iki kez listede",
+    "NEED_A_VAMPIRE": "En az 1 vampir olmalı",
+    "TOO_MANY_VAMPIRES": "Bu kadar oyuncuya en fazla {{max}} vampir",
+    "INVALID_TIMER": "Geçersiz süre ayarı",
+    "PLAYERS_OFFLINE": "{{count}} oyuncunun bağlantısı kopuk",
+    "TWO_SPIES_NEED_PLAYERS": "2 ajan için en az {{min}} oyuncu gerekli",
+    "SPY_NO_MODERATOR": "Ajan modunda oyuncu-moderatör olamaz",
+    "INVALID_SPY_COUNT": "Geçersiz ajan sayısı"
+  },
+  "game": {
+    "roles": {
+      "vampire": "Vampir",
+      "villager": "Köylü"
+    },
+    "teams": {
+      "VAMPIRES": "VAMPİRLER",
+      "VILLAGE": "KÖY"
+    },
+    "roleDesc": {
+      "vampire": "Her gece bir kurban seç. Gündüz şüpheyi üstünden at.",
+      "villager": "Vampirleri bul ve gündüz oylamasıyla köyden at."
+    },
+    "allies": "MÜTTEFİKİN",
+    "remaining": "Kalan süre {{time}}",
+    "paused": "DURAKLATILDI",
+    "reveal": {
+      "caption": "ROLÜN HAZIR",
+      "title": "Kartına gizlice bak",
+      "body": "Karta basılı tut, rolün görünsün. Bıraktığında kart kapanır. Ekranını kimseye gösterme.",
+      "hold": "Basılı tut",
+      "holdLabel": "Rolünü görmek için basılı tut",
+      "ready": "{{ready}} / {{total}} hazır",
+      "ack": "Gördüm, hazırım",
+      "acked": "Diğerleri bekleniyor…",
+      "moderatorTitle": "Moderatörsün",
+      "moderatorBody": "Rol almadın. Herkesin rolünü ve gece hamlelerini görebilirsin; fazları sen ilerletirsin."
+    },
+    "night": {
+      "title": "Gece {{round}}",
+      "subtitle": "Köy uyuyor",
+      "youAreVampire": "Sen bir Vampirsin",
+      "panel": "GECE GÖREVİ",
+      "vampireHint": "Kurbanını seç. Çoğunluk kararı geçerli; berabere kalırsanız aranızdan biri rastgele seçilir.",
+      "decoyHint": "Şüphelendiğin kişiyi işaretle. Herkes seçim yapınca gece biter.",
+      "sleepHint": "Gözlerini kapat. Vampirler avlanıyor…",
+      "ghostHint": "Hayaletsin. Geceyi izliyorsun.",
+      "saved": "Seçimin kaydedildi, gece bitene kadar değiştirebilirsin.",
+      "pick": "Bir oyuncuya dokun",
+      "allyPicks": "Müttefiklerin seçimi",
+      "noPick": "henüz seçmedi",
+      "you": "Sen",
+      "target": "Hedef",
+      "marked": "İşaretli",
+      "ally": "Müttefik",
+      "dead": "Öldü"
+    },
+    "day": {
+      "title": "Gündüz {{round}}",
+      "subtitleAnnounce": "Köy uyanıyor",
+      "subtitleDiscussion": "Tartışma · {{count}} yaşayan",
+      "killed": "Bu gece {{name}} öldürüldü",
+      "noKill": "Bu gece kimse ölmedi",
+      "killedRole": "Rolü: {{role}}",
+      "ghost": "Hayalet",
+      "left": "Ayrıldı",
+      "history": "GEÇMİŞ",
+      "players": "Oyuncular",
+      "myRole": "Rolüm",
+      "myRoleHint": "Rolünü görmek için basılı tut",
+      "propose": "Oylamayı Başlat",
+      "cooldown": "Yeni öneri {{sec}} sn sonra",
+      "proposalBy": "{{name}} oylama önerdi",
+      "proposalProgress": "{{approvals}}/{{required}} onay",
+      "yes": "Evet",
+      "no": "Hayır",
+      "responded": "Cevabın: {{answer}}",
+      "ghostBanner": "Hayalet modundasın — izliyorsun",
+      "emptyHistory": "Henüz bir şey olmadı."
+    },
+    "history": {
+      "night": "Gece {{round}}",
+      "day": "Gün {{round}}",
+      "killed": "{{name}} öldürüldü",
+      "noKill": "Kimse ölmedi",
+      "left": "{{name}} ayrıldı",
+      "vote": "Oylama: {{counts}} → {{result}}",
+      "skip": "Pas {{count}}",
+      "eliminated": "{{name}} elendi",
+      "tie": "eşitlik, kimse elenmedi",
+      "skipped": "kimse elenmedi",
+      "revote": "eşitlik, tekrar oylama"
+    },
+    "voting": {
+      "title": "Oylama",
+      "revote": "Tekrar Oylama",
+      "rule": "En çok oy alan elenir · eşitlikte {{tie}}",
+      "tieNone": "kimse elenmez",
+      "tieRevote": "eşitler tekrar oylanır",
+      "yourVote": "SENİN OYUN",
+      "none": "Seçim yok",
+      "skip": "Pas Geç",
+      "lock": "Oyumu kilitle",
+      "locked": "Oyun kilitlendi",
+      "lockedSkip": "Pas geçtin",
+      "progress": "{{voted}} / {{total}} oy kullanıldı",
+      "cantVote": "Bu oylamada oy hakkın yok.",
+      "votes": "{{count}} oy"
+    },
+    "result": {
+      "eliminated": "{{name}} köyden atıldı",
+      "tie": "Eşitlik! Kimse elenmedi",
+      "skipped": "Köy kimseyi atmadı",
+      "revote": "Eşitlik — tekrar oylanıyor",
+      "wasRole": "{{role}} idi"
+    },
+    "over": {
+      "rounds": "{{count}} TUR",
+      "VAMPIRES": "Vampirler Kazandı",
+      "VILLAGE": "Köylüler Kazandı",
+      "vampiresBody": "Karanlık köyü yuttu. Vampirler sayıca köylülere yetişti.",
+      "villageBody": "Son vampir de yakalandı. Güneş köyün üzerine yeniden doğdu.",
+      "roles": "ROLLER AÇIKLANDI",
+      "firstDeath": "İLK ÖLEN",
+      "mostVoted": "EN ÇOK OY",
+      "survivors": "HAYATTA KALAN",
+      "playAgain": "Tekrar Oyna",
+      "waitingHost": "Kurucu yeni oyunu başlatabilir",
+      "menu": "Ana Menü",
+      "died": "öldü"
+    },
+    "mod": {
+      "panel": "MODERATÖR",
+      "advance": "İlerlet",
+      "toNight": "Geceye geç",
+      "toMorning": "Sabahı başlat",
+      "toDiscussion": "Tartışmaya geç",
+      "endVote": "Oylamayı bitir",
+      "openVote": "Oylamayı aç",
+      "extend": "+30 sn",
+      "pause": "Duraklat",
+      "resume": "Sürdür",
+      "kickOpen": "Oyuncu at…",
+      "kickPick": "Atılacak oyuncuyu seç",
+      "kickTitle": "{{name}} oyundan atılsın mı?",
+      "kickBody": "Oyuncu oyundan çıkar; rolü kurala göre açıklanır.",
+      "kick": "At",
+      "offline": "bağlı değil",
+      "nightVotes": "Vampir seçimleri",
+      "ballots": "Oylar"
+    }
+  },
+  "errors": {
+    "OFFLINE": "Sunucuya bağlı değilsin.",
+    "TIMEOUT": "Sunucu yanıt vermedi, tekrar dene.",
+    "INVALID_PAYLOAD": "Bilgiler geçersiz.",
+    "PROTOCOL_MISMATCH": "Uygulamayı güncellemelisin.",
+    "NOT_IDENTIFIED": "Bağlantı henüz hazır değil.",
+    "ROOM_NOT_FOUND": "Bu kodla bir oda yok.",
+    "ROOM_FULL": "Oda dolu.",
+    "NOT_IN_ROOM": "Artık bu odada değilsin.",
+    "NOT_HOST": "Bunu yalnızca kurucu yapabilir.",
+    "NOT_ALLOWED": "Buna izin yok.",
+    "NICKNAME_TAKEN": "Bu takma ad odada alınmış.",
+    "GAME_IN_PROGRESS": "Bu odada oyun sürüyor.",
+    "START_BLOCKED": "Oyun henüz başlatılamaz.",
+    "INTERNAL": "Sunucuda bir hata oldu.",
+    "default": "Bir şeyler ters gitti."
+  },
+  "howTo": {
+    "title": "Nasıl Oynanır",
+    "sections": [
+      {
+        "h": "Amaç",
+        "b": "Köyün arasına vampirler sızdı. Köylüler vampirleri bulup gündüz oylamasıyla köyden atarsa kazanır. Vampirler sayıca köylülere yetişirse karanlık kazanır."
+      },
+      {
+        "h": "Kurulum",
+        "b": "4–16 kişi. Bir kişi odayı kurar, diğerleri kodla ya da QR ile katılır. 4–6 kişide 1, 7–10 kişide 2, 11 ve üstünde 3 vampir olur (kurucu değiştirebilir)."
+      },
+      {
+        "h": "Rol kartı",
+        "b": "Karta basılı tutunca rolün görünür, bırakınca kapanır. Ekranını kimseye gösterme. Vampirler müttefiklerini kartlarında görür."
+      },
+      {
+        "h": "Gece",
+        "b": "Vampirler bir kurban seçer. Yan yana oynarken herkes ekrana dokunur ve birini işaretler; böylece telefonuna dokunan kişi kendini ele vermez. Herkes seçince gece biter."
+      },
+      {
+        "h": "Gündüz",
+        "b": "Sabah kimin öldüğü açıklanır. Konuşun, şüphelerinizi tartışın. Biri “Oylamayı Başlat” der; yaşayanların çoğunluğu onaylarsa oylama açılır. Süre biterse oylama kendiliğinden açılır."
+      },
+      {
+        "h": "Oylama",
+        "b": "Birini seç ve oyunu kilitle ya da pas geç. En çok oyu alan elenir. Eşitlikte kimse elenmez (kurucu “tekrar oylama” seçebilir). Ölenler hayalet olur: izler ama konuşmaz, oy vermez."
+      },
+      {
+        "h": "İpuçları",
+        "b": "Rolünü unutursan gündüz “Rolüm” düğmesine basılı tut. Faz değişince telefon titrer — gözlerini açma vakti. Oyun bitince kurucu “Tekrar Oyna” ile aynı lobiye döner."
+      }
+    ],
+    "spyTitle": "Ajan modu"
+  },
+  "spy": {
+    "teams": {
+      "SPY": "AJAN",
+      "AGENTS": "SAKİNLER"
+    },
+    "spyRole": "Ajan",
+    "spyDesc": "Mekânı bilmiyorsun. Soruları dinle, kendini belli etme ve mekânı tahmin et.",
+    "agentDesc": "Ajan aranızda. Mekânı belli etmeden sorular sor, ajanı bul.",
+    "location": "MEKÂN",
+    "yourRole": "Rolün",
+    "reveal": {
+      "title": "Kartına gizlice bak",
+      "body": "Basılı tutunca mekânı ve oradaki rolünü görürsün. Ajansan mekânı bilmezsin. Ekranını kimseye gösterme."
+    },
+    "questioning": {
+      "title": "Sorgu",
+      "subtitle": "İlk soruyu {{name}} sorar · {{count}} oyuncu",
+      "paused": "Sorgu durdu · {{time}} kaldı",
+      "panel": "SORGU",
+      "hint": "Sırayla birbirinize mekânla ilgili sorular sorun. Cevap veren sıradaki soruyu sorar. Mekânı açık etmeyin — ajan dinliyor!",
+      "myCard": "Kartım",
+      "myCardHint": "Mekânını ve rolünü görmek için basılı tut",
+      "locations": "Mekân listesi",
+      "accuse": "Suçlama Başlat",
+      "proposalBy": "{{name}} suçlama önerdi",
+      "caught": "Yakalandı · Ajan",
+      "left": "Ayrıldı",
+      "firstAsker": "İlk soru"
+    },
+    "list": {
+      "title": "Mekân listesi",
+      "agentNote": "Ajan bu listeden tahmin yapar. Tahmin hakkı yalnızca ajanda.",
+      "spyNote": "Bir mekân seç ve tahmin et. Tek hakkın var: doğruysa kazanırsın, yanlışsa kaybedersin.",
+      "guess": "Bu mekânı tahmin et",
+      "confirmTitle": "{{name}} tahmin edilsin mi?",
+      "confirmBody": "Tek hakkın var. Yanlışsa sakinler kazanır.",
+      "confirm": "Tahmin et",
+      "close": "Kapat"
+    },
+    "vote": {
+      "accuseTitle": "Suçlama",
+      "finalTitle": "Son Oylama",
+      "accuseRule": "Salt çoğunluk biri üzerinde birleşirse: ajansa sakinler, değilse ajan kazanır",
+      "finalRule": "Süre doldu. En çok oyu alan suçlanır; ajanı bulamazsanız ajan kazanır",
+      "progress": "{{voted}} / {{total}} oy kullanıldı"
+    },
+    "result": {
+      "caught": "{{name}} ajandı!",
+      "wrong": "{{name}} ajan değildi!",
+      "noMajority": "Çoğunluk sağlanamadı",
+      "stillOne": "Bir ajan daha aranızda…"
+    },
+    "over": {
+      "SPY": "Ajan Kazandı",
+      "AGENTS": "Sakinler Kazandı",
+      "location": "Mekân: {{name}}",
+      "reasons": {
+        "SPY_CAUGHT": "Ajan oylamayla yakalandı.",
+        "WRONG_ACCUSATION": "Masum biri suçlandı; ajan sıvıştı.",
+        "GUESS_CORRECT": "Ajan mekânı doğru tahmin etti.",
+        "GUESS_WRONG": "Ajan mekânı yanlış tahmin etti.",
+        "FINAL_VOTE_CAUGHT": "Son oylamada ajan yakalandı.",
+        "FINAL_VOTE_MISSED": "Süre doldu, ajan bulunamadı.",
+        "SPY_LEFT": "Ajan oyundan ayrıldı.",
+        "TOO_FEW_PLAYERS": "Yeterli sakin kalmadı."
+      }
+    },
+    "history": {
+      "accuse": "Suçlama: {{name}} → {{result}}",
+      "noMajority": "Suçlama: çoğunluk yok",
+      "spy": "ajandı",
+      "notSpy": "ajan değildi",
+      "guess": "{{name}} mekânı tahmin etti: {{place}} ({{result}})",
+      "correct": "doğru",
+      "wrong": "yanlış"
+    }
+  }
+}

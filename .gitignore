@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env*.local
+.DS_Store
+*.log
+.expo/
+android/
+ios/
+*.apk
+*.aab
+*.jks
+*.keystore

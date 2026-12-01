@@ -1,0 +1,193 @@
+import { useEffect, useState } from 'react';
+import { Alert, BackHandler, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { useKeepAwake } from 'expo-keep-awake';
+import { useTranslation } from 'react-i18next';
+import { Atmosphere } from '../../components/Atmosphere';
+import { GameScreen } from '../../components/game/GameScreen';
+import { PlayerGrid } from '../../components/lobby/PlayerGrid';
+import { RoomCodeCard } from '../../components/lobby/RoomCodeCard';
+import { SettingsSheet } from '../../components/lobby/SettingsSheet';
+import { Button } from '../../components/ui/Button';
+import { Chip } from '../../components/ui/Chip';
+import { IconButton } from '../../components/ui/IconButton';
+import { errorText, issueText } from '../../i18n/errors';
+import { api } from '../../net/api';
+import { useConnection } from '../../store/connection';
+import { useRoom, type AppRoomView } from '../../store/room';
+import { themeForPhase } from '../../theme/phase';
+import { colors, fonts, space, type } from '../../theme/tokens';
+
+export default function RoomScreen() {
+  const { t } = useTranslation();
+  const view = useRoom((s) => s.view);
+  const closedReason = useRoom((s) => s.closedReason);
+  const status = useConnection((s) => s.status);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  // Odadayken ekran kararmasın: kararırsa uygulama arka plana düşer, bağlantı kopar ve
+  // süre dolunca oyuncu oyundan ayrılmış sayılır (yan yana oyunda telefon masada bekler).
+  useKeepAwake();
+
+  // Odada değilsek (atıldık, ayrıldık, sunucu odayı unuttu) menüye dön.
+  useEffect(() => {
+    if (view) return;
+    if (closedReason === 'KICKED') {
+      Alert.alert(t('lobby.kicked'));
+      useRoom.setState({ closedReason: null });
+    }
+    router.replace('/');
+  }, [view, closedReason, t]);
+
+  function confirmLeave() {
+    Alert.alert(
+      t('lobby.leaveTitle'),
+      view?.status === 'IN_GAME' ? t('lobby.leaveBody') : undefined,
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('lobby.leave'), style: 'destructive', onPress: () => void api.leaveRoom() },
+      ],
+    );
+  }
+
+  // Android geri tuşu yanlışlıkla odadan atmasın: önce sor.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      confirmLeave();
+      return true;
+    });
+    return () => sub.remove();
+  });
+
+  if (!view) return <View style={styles.root} />;
+  if (view.status === 'IN_GAME' && view.game) return <GameScreen view={view} game={view.game} />;
+
+  return (
+    <View style={styles.root}>
+      <Atmosphere theme={themeForPhase('NIGHT')} showMoon={false} />
+      <SafeAreaView style={styles.safe} edges={['left', 'right', 'top', 'bottom']}>
+        <View style={styles.left}>
+          <View style={styles.header}>
+            <IconButton icon="back" label={t('lobby.leave')} onPress={confirmLeave} />
+            <Text style={styles.title} accessibilityRole="header">
+              {t('lobby.title')}
+            </Text>
+            <IconButton
+              icon="sliders"
+              label={t('lobby.settings')}
+              onPress={() => setSettingsOpen(true)}
+            />
+          </View>
+          <RoomCodeCard code={view.code} />
+          <SettingsChips view={view} />
+          <View style={styles.spacer} />
+          {status !== 'online' && <Text style={styles.warn}>{t('lobby.reconnecting')}</Text>}
+          {view.status === 'LOBBY' && <StartArea view={view} />}
+        </View>
+
+        <PlayerGrid view={view} />
+      </SafeAreaView>
+      <SettingsSheet view={view} visible={settingsOpen} onClose={() => setSettingsOpen(false)} />
+    </View>
+  );
+}
+
+function SettingsChips({ view }: { view: AppRoomView }) {
+  const { t } = useTranslation();
+  const s = view.settings;
+  const mod = view.players.find((p) => p.id === s.moderatorId);
+  const rolePlayers = view.players.filter((p) => !p.left && p.id !== s.moderatorId).length;
+  const vampires = s.vv.vampireCount;
+  return (
+    <View style={styles.chips}>
+      <Chip tone="night" label={t(`chips.${s.gameMode}`)} />
+      <Chip tone="day" label={t(`chips.${s.environment}`)} />
+      {s.gameMode === 'SPY' ? (
+        <Chip
+          tone="spy"
+          label={t('lobby.spySummary', {
+            spies: s.spy.spyCount,
+            agents: Math.max(0, rolePlayers - s.spy.spyCount),
+          })}
+        />
+      ) : (
+        <>
+          <Chip
+            label={
+              mod ? t('chips.playerModerator', { name: mod.nickname }) : t('chips.systemModerator')
+            }
+          />
+          <Chip
+            tone="blood"
+            label={t('lobby.roleSummary', {
+              vampires,
+              villagers: Math.max(0, rolePlayers - vampires),
+            })}
+          />
+        </>
+      )}
+    </View>
+  );
+}
+
+function StartArea({ view }: { view: AppRoomView }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (view.hostId !== view.me) {
+    return <Text style={styles.waitingHost}>{t('lobby.waitingHost')}</Text>;
+  }
+  const blocker = view.startIssues[0];
+  return (
+    <View style={styles.startArea}>
+      {(error || blocker) && (
+        <Text style={styles.blocker} accessibilityLiveRegion="polite">
+          {error ?? issueText(blocker!)}
+        </Text>
+      )}
+      <Button
+        label={t('lobby.start')}
+        disabled={!!blocker || busy}
+        onPress={async () => {
+          setBusy(true);
+          setError(null);
+          const res = await api.start();
+          setBusy(false);
+          if (!res.ok) setError(errorText(res.error));
+        }}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg.base },
+  safe: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: space.xl,
+    paddingHorizontal: space.xl,
+    paddingVertical: space.md,
+  },
+  left: { width: 300, gap: space.sm + 2 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  title: {
+    flex: 1,
+    fontFamily: fonts.displaySemi,
+    fontSize: type.lg + 2,
+    color: colors.text.primary,
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs + 2 },
+  spacer: { flex: 1 },
+  warn: { fontFamily: fonts.bodyMedium, fontSize: type.xs, color: colors.day.accent },
+  startArea: { gap: space.sm },
+  blocker: { fontFamily: fonts.bodyMedium, fontSize: type.xs, color: colors.text.secondary },
+  waitingHost: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: type.sm,
+    color: colors.text.secondary,
+    textAlign: 'center',
+    paddingVertical: space.md,
+  },
+});
