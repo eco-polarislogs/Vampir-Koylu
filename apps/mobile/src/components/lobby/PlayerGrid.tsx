@@ -7,6 +7,7 @@ import { errorText } from '../../i18n/errors';
 import { api } from '../../net/api';
 import type { AppRoomView } from '../../store/room';
 import { colors, fonts, radius, space, type } from '../../theme/tokens';
+import { SpeakingRing } from '../../voice/SpeakingRing';
 import { Avatar } from '../Avatar';
 import { Icon } from '../ui/Icon';
 import { Surface } from '../ui/Surface';
@@ -81,7 +82,9 @@ export function PlayerGrid({ view }: { view: AppRoomView }) {
                 tint={isMe ? 'rgba(124,92,255,0.22)' : undefined}
                 border={isMe ? 'rgba(185,166,255,0.45)' : undefined}
               >
-                <Avatar avatar={p.avatar} nickname={p.nickname} size={40} dimmed={!p.connected} />
+                <SpeakingRing id={p.id} size={40}>
+                  <Avatar avatar={p.avatar} nickname={p.nickname} size={40} dimmed={!p.connected} />
+                </SpeakingRing>
                 <View style={styles.nameCol}>
                   <Text style={styles.name} numberOfLines={1}>
                     {p.nickname}

@@ -32,6 +32,7 @@ import {
 } from '@gece-yarisi/game-engine';
 import type { Clock } from '../clock';
 import { generateRoomCode } from './codes';
+import { voicePlan, type VoicePlan } from '../voice/policy';
 
 export type Result<T = null> = AckResponse<T>;
 export type AppRoomView = RoomView<GameView, GameSettings, SpyGameSettings>;
@@ -40,6 +41,8 @@ export type AppRoomView = RoomView<GameView, GameSettings, SpyGameSettings>;
 export interface Transport {
   view(playerId: PlayerId, view: AppRoomView): void;
   closed(playerId: PlayerId, msg: { code: RoomCode; reason: 'KICKED' | 'LEFT' }): void;
+  /** Online odanın ses planı değişmiş olabilir; null = oda kapandı ya da sesli değil. */
+  voice?(code: RoomCode, plan: VoicePlan | null): void;
 }
 
 interface Member {
@@ -390,6 +393,7 @@ export class RoomManager {
       if (this.playerRoom.get(m.id) === room.code) this.playerRoom.delete(m.id);
     }
     this.rooms.delete(room.code);
+    this.transport.voice?.(room.code, null);
   }
 
   /** Oyun durumu değişti: zamanlayıcıyı yeniden kur ve herkese görünüm gönder. */
@@ -417,6 +421,24 @@ export class RoomManager {
     for (const m of room.members.values()) {
       if (!m.left) this.transport.view(m.id, this.buildView(room, m.id));
     }
+    this.transport.voice?.(
+      room.code,
+      room.environment === 'ONLINE'
+        ? voicePlan(
+            activeMembers(room).map((m) => m.id),
+            room.game,
+          )
+        : null,
+    );
+  }
+
+  /** Ses bileti için: oyuncunun odası ve görünen adı. */
+  voiceIdentity(playerId: PlayerId): Result<{ code: RoomCode; nickname: string }> {
+    const room = this.roomOf(playerId);
+    const m = room?.members.get(playerId);
+    if (!room || !m || m.left) return err('NOT_IN_ROOM');
+    if (room.environment !== 'ONLINE') return err('VOICE_DISABLED');
+    return ok({ code: room.code, nickname: m.nickname });
   }
 
   private startIssues(room: Room): Issue[] {

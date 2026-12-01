@@ -134,6 +134,18 @@ export const RespondProposalPayload = z.object({ approve: z.boolean() });
 export const GuessLocationPayload = z.object({ locationId: z.string().min(1).max(40) });
 export const ExtendPayload = z.object({ seconds: z.number().int().min(1).max(300) });
 
+/* ───────────────────────── ses (online) ───────────────────────── */
+
+/** main: herkesin kanalı · night: yalnızca vampirlerin gece kanalı */
+export const VoiceChannelSchema = z.enum(['main', 'night']);
+export type VoiceChannel = z.infer<typeof VoiceChannelSchema>;
+export const VoiceChannelPayload = z.object({ channel: VoiceChannelSchema });
+
+export interface VoiceTicket {
+  url: string;
+  token: string;
+}
+
 /* ───────────────────────── görünüm ───────────────────────── */
 
 export interface Issue {
@@ -190,6 +202,8 @@ export type ErrorCode =
   | 'GAME_IN_PROGRESS'
   | 'START_BLOCKED'
   | 'RATE_LIMITED'
+  /** Sunucuda ses yapılandırılmamış ya da oda online değil */
+  | 'VOICE_DISABLED'
   | 'INTERNAL'
   | EngineError;
 
@@ -238,6 +252,11 @@ export interface ClientToServerEvents {
   /** Moderatör: fazın sayacını dondur / kaldığı yerden sürdür. */
   'mod:pause': Bare;
   'mod:resume': Bare;
+
+  /** Online ses: kanala bağlanmak için kısa ömürlü bilet (izinler sunucuda). */
+  'voice:ticket': (payload: { channel: VoiceChannel }, ack: Ack<VoiceTicket>) => void;
+  /** İstemci kanala bağlandı: sunucu o anki izni yeniden uygular. */
+  'voice:joined': Cmd<{ channel: VoiceChannel }>;
 
   /** Ajan: mekânı tahmin et (tek hak; doğruysa ajan, yanlışsa sakinler kazanır). */
   'spy:guessLocation': Cmd<{ locationId: string }>;

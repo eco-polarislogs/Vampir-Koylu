@@ -17,6 +17,10 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: brand.iosBundleId,
     supportsTablet: false,
+    infoPlist: {
+      NSMicrophoneUsageDescription:
+        'Online odalarda arkadaşlarınla sesli konuşabilmen için mikrofon gerekir.',
+    },
   },
   android: {
     package: brand.androidPackage,
@@ -27,10 +31,19 @@ const config: ExpoConfig = {
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
-    // Oyun yalnızca internet + titreşim kullanır. Kütüphanelerin eklediği gereksiz izinleri
-    // engelle: Play "Data Safety" beyanı ve kullanıcı güveni için izin listesi kısa kalmalı.
-    blockedPermissions: [
+    // Online sesli oda: mikrofon (yalnızca canlı aktarılır, kaydedilmez) + arka planda
+    // kesilmesin diye ön plan hizmeti bildirimi (modules/voice-service).
+    permissions: [
       'android.permission.RECORD_AUDIO',
+      'android.permission.MODIFY_AUDIO_SETTINGS',
+      'android.permission.FOREGROUND_SERVICE',
+      'android.permission.FOREGROUND_SERVICE_MICROPHONE',
+      'android.permission.POST_NOTIFICATIONS',
+    ],
+    // Kütüphanelerin eklediği gereksiz izinleri engelle: Play "Data Safety" beyanı ve
+    // kullanıcı güveni için izin listesi kısa kalmalı. Kamera yok — yalnızca ses.
+    blockedPermissions: [
+      'android.permission.CAMERA',
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
       'android.permission.SYSTEM_ALERT_WINDOW',
@@ -49,6 +62,15 @@ const config: ExpoConfig = {
     ],
     'expo-secure-store',
     'expo-localization',
+    // Online sesli oda (LiveKit) — development build gerektirir, Expo Go'da ses yok.
+    ['@livekit/react-native-expo-plugin', { android: { audioType: 'communication' } }],
+    [
+      '@config-plugins/react-native-webrtc',
+      {
+        microphonePermission: 'Online odalarda arkadaşlarınla sesli konuşabilmen için mikrofon gerekir.',
+      },
+    ],
+    './plugins/with-windows-cmake',
   ],
 };
 

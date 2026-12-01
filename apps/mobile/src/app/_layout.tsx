@@ -10,6 +10,7 @@ import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-goog
 import { getSocket } from '../net/socket';
 import { loadProfile } from '../store/profile';
 import { colors } from '../theme/tokens';
+import { initVoice } from '../voice/engine';
 
 void SplashScreen.preventAutoHideAsync();
 void SystemUI.setBackgroundColorAsync(colors.bg.base);
@@ -25,6 +26,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     getSocket();
+    initVoice();
     void loadProfile();
   }, []);
 

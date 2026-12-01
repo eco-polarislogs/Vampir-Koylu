@@ -3,7 +3,8 @@
     "back": "Geri",
     "cancel": "Vazgeç",
     "you": "sen",
-    "seconds": "{{count}} sn"
+    "seconds": "{{count}} sn",
+    "ok": "Tamam"
   },
   "menu": {
     "tagline": "Köy uyuyor. Ama herkes değil.",
@@ -313,6 +314,7 @@
     "ROOM_FULL": "Oda dolu.",
     "NOT_IN_ROOM": "Artık bu odada değilsin.",
     "RATE_LIMITED": "Çok hızlısın, bir saniye bekle.",
+    "VOICE_DISABLED": "Sesli oda şu an kullanılamıyor.",
     "NOT_HOST": "Bunu yalnızca kurucu yapabilir.",
     "NOT_ALLOWED": "Buna izin yok.",
     "NICKNAME_TAKEN": "Bu takma ad odada alınmış.",
@@ -435,5 +437,18 @@
       "correct": "doğru",
       "wrong": "yanlış"
     }
+  },
+  "voice": {
+    "connecting": "Sesli odaya bağlanılıyor…",
+    "mute": "Mikrofonu kapat",
+    "unmute": "Mikrofonu aç",
+    "silenced": "Şu an konuşamazsın",
+    "silencedBody": "Gece köy uyur: yalnızca vampirler kendi aralarında fısıldaşır. Hayaletler ise yalnızca dinleyebilir.",
+    "denied": "Mikrofon izni yok",
+    "deniedBody": "Konuşmak için telefon Ayarlar > Uygulamalar > Gece Yarısı > İzinler'den mikrofona izin ver. İzin olmadan da diğerlerini duyabilirsin.",
+    "permTitle": "Sesli oda",
+    "permBody": "Online odada arkadaşlarınla konuşabilmen için mikrofon izni gerekiyor. Ses kaydedilmez, yalnızca canlı aktarılır.",
+    "notifTitle": "Sesli odadasın",
+    "notifBody": "Oyuna dönmek için dokun"
   }
 }

@@ -14,6 +14,7 @@ import {
   RespondProposalPayload,
   TargetPayload,
   UpdateSettingsPayload,
+  VoiceChannelPayload,
   type AckResponse,
   type ClientToServerEvents,
   type PlayerId,
@@ -26,6 +27,7 @@ import { newSessionToken, playerIdFromToken } from './identity';
 import { networkKey } from './network';
 import { createRateLimiter, type RateLimitOptions } from './rate-limit';
 import { RoomManager, type Result } from './rooms/room-manager';
+import type { VoiceService } from './voice/voice-service';
 
 interface SocketData {
   playerId?: PlayerId;
@@ -47,6 +49,8 @@ export interface GameServerOptions {
   corsOrigin?: string | string[];
   /** Yalnızca geliştirme: Vampir-Köylü'de host bu rolü alır (telefonda rol ekranı denemek için). */
   devHostRole?: RoleId;
+  /** Online sesli oda (LiveKit); verilmezse ses kapalı, oyun yine çalışır. */
+  voice?: VoiceService;
 }
 
 /** Zod şemasının burada ihtiyaç duyulan kısmı (sunucu zod'a doğrudan bağımlı olmasın). */
@@ -106,6 +110,7 @@ export function createGameServer(opts: GameServerOptions = {}) {
       // Kişiye özel kanal: aynı oyuncunun birden fazla soketi (yeniden bağlanma anı) hepsi alır.
       view: (playerId, view) => io.to(channel(playerId)).emit('room:view', view),
       closed: (playerId, msg) => io.to(channel(playerId)).emit('room:closed', msg),
+      voice: (code, plan) => opts.voice?.sync(code, plan),
     },
   });
 
@@ -232,6 +237,34 @@ export function createGameServer(opts: GameServerOptions = {}) {
     on('spy:guessLocation', GuessLocationPayload, (id, p) =>
       manager.act(id, (actor) => ({ type: 'GUESS_LOCATION', actor, locationId: p.locationId })),
     );
+
+    socket.on('voice:ticket', (raw, ack) => {
+      if (typeof ack !== 'function') return;
+      const playerId = socket.data.playerId;
+      if (!playerId) return ack({ ok: false, error: 'NOT_IDENTIFIED' });
+      const parsed = VoiceChannelPayload.safeParse(raw);
+      if (!parsed.success) return ack({ ok: false, error: 'INVALID_PAYLOAD' });
+      const voice = opts.voice;
+      if (!voice) return ack({ ok: false, error: 'VOICE_DISABLED' });
+      const who = manager.voiceIdentity(playerId);
+      if (!who.ok) return ack(who);
+      voice
+        .token(who.data.code, parsed.data.channel, playerId, who.data.nickname)
+        .then((token) =>
+          ack(token ? { ok: true, data: { url: voice.url, token } } : { ok: false, error: 'NOT_ALLOWED' }),
+        )
+        .catch((e: unknown) => {
+          console.error('[voice:ticket]', e);
+          ack({ ok: false, error: 'INTERNAL' });
+        });
+    });
+
+    on('voice:joined', VoiceChannelPayload, (id, p) => {
+      const who = manager.voiceIdentity(id);
+      if (!who.ok) return who;
+      opts.voice?.reapply(who.data.code, p.channel, id);
+      return { ok: true, data: null };
+    });
 
     socket.on('disconnect', () => {
       const playerId = socket.data.playerId;

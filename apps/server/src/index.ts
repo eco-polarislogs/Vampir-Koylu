@@ -1,6 +1,14 @@
+import { existsSync } from 'node:fs';
 import { BRAND, type RoleId } from '@gece-yarisi/shared';
 import { createRng } from '@gece-yarisi/game-engine';
 import { createGameServer } from './app';
+import { liveKitBackend, liveKitConfigFromEnv } from './voice/livekit';
+import { VoiceService } from './voice/voice-service';
+
+// Geliştirmede gizli anahtarlar (LiveKit) apps/server/.env.local'dan okunur (git'e girmez).
+if (process.env.NODE_ENV !== 'production' && existsSync('.env.local')) {
+  process.loadEnvFile('.env.local');
+}
 
 const port = Number(process.env.PORT ?? 3001);
 
@@ -16,12 +24,18 @@ const devHostRole =
     ? (process.env.GY_DEV_HOST_ROLE as RoleId | undefined)
     : undefined;
 
+const liveKit = liveKitConfigFromEnv(process.env);
+const voice = liveKit
+  ? new VoiceService(liveKitBackend(liveKit), (msg, e) => console.warn(msg, e))
+  : undefined;
+
 const corsOrigin = process.env.CORS_ORIGIN?.split(',').map((s) => s.trim());
 
 const { httpServer, io } = createGameServer({
   rng,
   devHostRole,
   corsOrigin,
+  voice,
   // Fly.io gerçek istemci IP'sini Fly-Client-IP başlığında verir (aynı Wi-Fi tespiti için).
   trustProxy: process.env.TRUST_PROXY === '1',
   // Bir insan saniyede birkaç dokunuş yapar; 30'luk patlama + 10/sn bolca yeter.
@@ -30,6 +44,7 @@ const { httpServer, io } = createGameServer({
 
 httpServer.listen(port, () => {
   console.log(`[${BRAND.slug}] oyun sunucusu http://localhost:${port} adresinde`);
+  console.log(voice ? `🎙  online ses: ${liveKit!.url}` : '🔇 online ses kapalı (LIVEKIT_* tanımlı değil)');
   if (rng) console.warn(`⚠ GY_DEV_SEED=${devSeed}: roller tahmin edilebilir (yalnızca test)`);
   if (devHostRole)
     console.warn(`⚠ GY_DEV_HOST_ROLE=${devHostRole}: host bu rolü alır (yalnızca test)`);

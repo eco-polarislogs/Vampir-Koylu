@@ -5,6 +5,7 @@ import type {
   JoinRoomPayload,
   PlayerId,
   UpdateSettingsPayload,
+  VoiceChannel,
 } from '@gece-yarisi/shared';
 import { useConnection } from '../store/connection';
 import { useRoom } from '../store/room';
@@ -39,6 +40,8 @@ export const api = {
   nearby: () => call((s) => s.emitWithAck('room:nearby')),
   kick: (playerId: PlayerId) => call((s) => s.emitWithAck('room:kick', { playerId })),
   start: () => call((s) => s.emitWithAck('room:start')),
+  voiceTicket: (channel: VoiceChannel) => call((s) => s.emitWithAck('voice:ticket', { channel })),
+  voiceJoined: (channel: VoiceChannel) => call((s) => s.emitWithAck('voice:joined', { channel })),
   returnToLobby: () => call((s) => s.emitWithAck('room:returnToLobby')),
 
   ackReveal: () => call((s) => s.emitWithAck('game:ackReveal')),

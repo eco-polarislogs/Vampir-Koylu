@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { alpha } from '../../theme/color';
 import { colors, fonts, radius, space } from '../../theme/tokens';
+import { SpeakingRing } from '../../voice/SpeakingRing';
 import { Avatar } from '../Avatar';
 import { Surface } from '../ui/Surface';
 import type { GamePlayer } from './context';
@@ -107,13 +108,15 @@ export function PlayerTile({
         tint={tint}
         border={border}
       >
-        <Avatar
-          avatar={player.avatar}
-          nickname={player.nickname}
-          size={avatar}
-          dimmed={!player.alive}
-          ring={selected ? accent : undefined}
-        />
+        <SpeakingRing id={player.id} size={avatar}>
+          <Avatar
+            avatar={player.avatar}
+            nickname={player.nickname}
+            size={avatar}
+            dimmed={!player.alive}
+            ring={selected ? accent : undefined}
+          />
+        </SpeakingRing>
         <View style={compact ? styles.textCompact : styles.text}>
           <Text style={styles.name} numberOfLines={1}>
             {player.nickname}

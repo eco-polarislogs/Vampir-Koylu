@@ -15,6 +15,8 @@ import { IconButton } from '../../components/ui/IconButton';
 import { errorText, issueText } from '../../i18n/errors';
 import { api } from '../../net/api';
 import { confirmLeave } from '../../net/leave';
+import { useVoiceRoom } from '../../voice/useVoiceRoom';
+import { VoiceButton } from '../../voice/VoiceButton';
 import { useConnection } from '../../store/connection';
 import { useRoom, type AppRoomView } from '../../store/room';
 import { themeForPhase } from '../../theme/phase';
@@ -29,6 +31,7 @@ export default function RoomScreen() {
   // Odadayken ekran kararmasın: kararırsa uygulama arka plana düşer, bağlantı kopar ve
   // süre dolunca oyuncu oyundan ayrılmış sayılır (yan yana oyunda telefon masada bekler).
   useKeepAwake();
+  useVoiceRoom(view);
 
   // Odada değilsek (atıldık, ayrıldık, sunucu odayı unuttu) menüye dön.
   useEffect(() => {
@@ -64,6 +67,7 @@ export default function RoomScreen() {
             <Text style={styles.title} accessibilityRole="header">
               {t('lobby.title')}
             </Text>
+            <VoiceButton />
             <IconButton
               icon="sliders"
               label={t('lobby.settings')}

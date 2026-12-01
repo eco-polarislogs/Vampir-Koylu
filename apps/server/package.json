@@ -13,6 +13,7 @@
   "dependencies": {
     "@gece-yarisi/game-engine": "workspace:*",
     "@gece-yarisi/shared": "workspace:*",
+    "livekit-server-sdk": "2.20.1",
     "socket.io": "^4.8.4",
     "tsx": "^4.23.15"
   },

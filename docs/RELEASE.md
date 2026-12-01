@@ -30,6 +30,33 @@ Bu doküman, kodun hazır olduğu noktadan Play Store'da yayına kadar **senin h
 4. Test APK'sı: `eas build -p android --profile preview` → bittiğinde verilen bağlantıdan telefona kur. Bu derleme Expo Go'suz, gerçek uygulama gibi çalışır ve canlı sunucuya bağlanır.
 5. Arkadaşlarınla 1–2 akşam bu APK ile oyna (Faz 5'in playtest şartı da böylece kapanır).
 
+## Faz 8c — Online sesli oda (LiveKit)
+
+Ses, oyun sunucusundan ayrı bir hizmetten (LiveKit) geçer. Oyun sunucusu yalnızca bilet (token)
+üretir ve faza göre kimin konuşabileceğini LiveKit'e bildirir. LiveKit tanımlı değilse oyun yine
+çalışır, sadece mikrofon düğmesi görünmez.
+
+1. https://cloud.livekit.io → hesap aç (ücretsiz katman yeterli), bir proje oluştur.
+2. Proje → **Settings → Keys**: yeni API anahtarı oluştur. Üç değer lazım:
+   `LIVEKIT_URL` (`wss://<proje>.livekit.cloud`), `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`.
+3. Geliştirmede: depo kökünde `apps/server/.env.local` dosyası oluştur (git'e girmez):
+   ```
+   LIVEKIT_URL=wss://<proje>.livekit.cloud
+   LIVEKIT_API_KEY=...
+   LIVEKIT_API_SECRET=...
+   ```
+   Sunucu açılırken `🎙  online ses: wss://...` yazmalı.
+4. Üretimde: `fly secrets set LIVEKIT_URL=wss://... LIVEKIT_API_KEY=... LIVEKIT_API_SECRET=...`
+
+**Ses Expo Go'da çalışmaz** — kendi test sürümümüz (development build) gerekir:
+- Hesapsız, bilgisayarda: `apps/mobile` içinde `npx expo run:android` (Android SDK kurulu olmalı).
+- Ya da EAS ile: `eas build -p android --profile development`.
+Bu sürüm Metro'ya bağlanır; kod değişiklikleri Expo Go'daki gibi anında yansır.
+
+**Gizlilik tasarımı:** iki kanal var. Ana kanalda gece **herkesin** mikrofonu kapanır (kimin
+"hâlâ açık" olduğundan vampir anlaşılmasın); vampirler oyun boyunca ayrı bir gece kanalına bağlı
+kalır ve yalnızca gece konuşur. Hayaletler dinler, konuşamaz. Kurallar: `apps/server/src/voice/policy.ts`.
+
 ## Faz 9 — Mağaza uyumluluğu (kontrol listesi)
 
 - [x] `targetSdk` 36 (React Native varsayılanı; Play şartı: Android 16 / API 36)
@@ -53,7 +80,7 @@ Bu doküman, kodun hazır olduğu noktadan Play Store'da yayına kadar **senin h
 | Gizlilik politikası      | `https://<uygulama-adı>.fly.dev/gizlilik`                                                                                                                                                                                             |
 | Reklamlar                | Uygulamada reklam **yok**                                                                                                                                                                                                             |
 | Uygulama erişimi         | Tüm işlevler kısıtlamasız (giriş yok)                                                                                                                                                                                                 |
-| İçerik derecelendirmesi  | IARC anketi: Oyun; şiddet → **fantastik, gerçekçi olmayan** (vampir hikâyesi, kan görseli yok denecek kadar az); kullanıcı etkileşimi → **evet** (oyuncular takma adlarla aynı odada; sohbet yok); kumar/uyuşturucu/cinsellik **yok** |
+| İçerik derecelendirmesi  | IARC anketi: Oyun; şiddet → **fantastik, gerçekçi olmayan** (vampir hikâyesi, kan görseli yok denecek kadar az); kullanıcı etkileşimi → **evet** (oyuncular takma adlarla aynı odada; online odalarda **sesli sohbet** var, yazılı sohbet yok); kumar/uyuşturucu/cinsellik **yok** |
 | Hedef kitle              | **13+** (13–15, 16–17, 18+). 13 altını seçme — "Aileler" politikası ek şartlar getirir                                                                                                                                                |
 | Veri güvenliği           | Aşağıdaki tablo                                                                                                                                                                                                                       |
 | Kamu sağlığı / haber vb. | Değil                                                                                                                                                                                                                                 |
@@ -66,10 +93,11 @@ Bu doküman, kodun hazır olduğu noktadan Play Store'da yayına kadar **senin h
 - Toplanan veri türleri:
   - **Kişisel bilgiler → Ad** (takma ad): Toplanır · Paylaşılmaz (diğer oyunculara gösterilmesi "paylaşım" sayılmaz) · Geçici işlenir · Zorunlu · Amaç: **Uygulama işlevselliği**
   - **Cihaz veya diğer kimlikler** (uygulamanın ürettiği rastgele anahtar): Toplanır · Paylaşılmaz · Zorunlu · Amaç: **Uygulama işlevselliği**
-  - Konum, kişiler, fotoğraf, ses, finans, sağlık, uygulama etkinliği/analitik: **Toplanmaz**
+  - **Ses ve dosyalar → Ses kayıtları** (online odalarda canlı ses): Toplanır · Paylaşılmaz · **Geçici işlenir** (yalnızca canlı aktarılır, kaydedilmez) · **İsteğe bağlı** · Amaç: **Uygulama işlevselliği**
+  - Konum, kişiler, fotoğraf, finans, sağlık, uygulama etkinliği/analitik: **Toplanmaz**
 - Sentry eklenirse: "Uygulama etkinliği → Çökme günlükleri / Tanılama" eklenmeli.
 
-> Not: Yanıtlar uygulamanın bugünkü davranışına göre hazırlandı. Online ses (v1.1) eklenince "Ses kayıtları" — **kaydedilmez, yalnızca canlı aktarılır** — beyanı güncellenmeli.
+> Not: Online ses eklendi: "Ses kayıtları" beyanı yukarıda. Play Console'da ayrıca **Ön plan hizmeti izinleri** formu çıkar: `FOREGROUND_SERVICE_MICROPHONE` → kullanım: "Kullanıcının başlattığı sesli görüşme (online oyun odası); uygulama arka plana geçince ses kesilmesin". Kısa bir ekran videosu (bildirimin göründüğü) istenebilir.
 
 4. **Mağaza girişi** — metinler aşağıda. Görseller:
    - Uygulama simgesi 512×512 PNG (mevcut `apps/mobile/assets/icon.png`'den dışa aktar)
