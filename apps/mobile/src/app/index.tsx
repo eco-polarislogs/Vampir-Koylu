@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { BRAND } from '@gece-yarisi/shared';
 import { Atmosphere } from '../components/Atmosphere';
+import { Avatar } from '../components/Avatar';
+import { AVATARS } from '../theme/avatars';
 import { ConnectionPill } from '../components/ConnectionPill';
 import { Button } from '../components/ui/Button';
 import { useConnection } from '../store/connection';
@@ -13,6 +15,13 @@ import { themeForPhase } from '../theme/phase';
 import { colors, fonts, space, type } from '../theme/tokens';
 
 const theme = themeForPhase('NIGHT');
+const LINEUP = [
+  AVATARS[6]!.key,
+  AVATARS[0]!.key,
+  AVATARS[4]!.key,
+  AVATARS[8]!.key,
+  AVATARS[7]!.key,
+];
 
 /** Ana menü. Odadaysak (ör. uygulama arka plana atıldı) önce "Odaya Dön" gösterilir. */
 export default function MainMenu() {
@@ -22,7 +31,7 @@ export default function MainMenu() {
 
   return (
     <View style={styles.root}>
-      <Atmosphere theme={theme} />
+      <Atmosphere theme={theme} moonLeft={0.22} />
       <SafeAreaView style={styles.safe}>
         <View style={styles.hero}>
           <Animated.Text
@@ -32,9 +41,29 @@ export default function MainMenu() {
           >
             {BRAND.name}
           </Animated.Text>
+          <Animated.View entering={FadeIn.delay(900).duration(900)} style={styles.ornament}>
+            <View style={styles.ornLine} />
+            <View style={styles.ornDiamond} />
+            <View style={styles.ornLine} />
+          </Animated.View>
           <Animated.Text entering={FadeIn.delay(1100).duration(900)} style={styles.tagline}>
             {t('menu.tagline')}
           </Animated.Text>
+          {/* Karakter dizilimi: oyunun "kadrosu" — üst üste binen madalyonlar */}
+          <Animated.View entering={FadeInDown.delay(1300).duration(800)} style={styles.lineup}>
+            {LINEUP.map((key, i) => (
+              <View
+                key={key}
+                style={[styles.lineupItem, { zIndex: i === 2 ? 3 : i === 1 || i === 3 ? 2 : 1 }]}
+              >
+                <Avatar
+                  avatar={key}
+                  nickname={key}
+                  size={i === 2 ? 64 : i === 1 || i === 3 ? 54 : 46}
+                />
+              </View>
+            ))}
+          </Animated.View>
         </View>
 
         <Animated.View entering={FadeInDown.delay(1400).duration(700)} style={styles.actions}>
@@ -87,15 +116,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.xxxl,
     paddingVertical: space.lg,
   },
-  hero: { flex: 1, justifyContent: 'center', paddingTop: space.xxxl + space.xl },
+  hero: { flex: 1, justifyContent: 'center', paddingTop: space.xl },
   title: {
     fontFamily: fonts.display,
-    fontSize: type.xxl,
+    fontSize: type.xxl + 12,
+    lineHeight: type.xxl + 20,
     color: colors.text.primary,
-    letterSpacing: 4,
-    textShadowRadius: 24,
+    letterSpacing: 5,
+    textShadowRadius: 28,
     textShadowOffset: { width: 0, height: 0 },
   },
+  ornament: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    marginTop: space.sm,
+    width: 260,
+  },
+  ornLine: { flex: 1, height: 1, backgroundColor: 'rgba(185,166,255,0.45)' },
+  ornDiamond: {
+    width: 8,
+    height: 8,
+    transform: [{ rotate: '45deg' }],
+    backgroundColor: colors.night.glow,
+  },
+  lineup: { flexDirection: 'row', alignItems: 'flex-end', marginTop: space.xl },
+  lineupItem: { marginRight: -12 },
   tagline: {
     marginTop: space.md,
     fontFamily: fonts.body,

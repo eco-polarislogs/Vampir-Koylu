@@ -41,8 +41,11 @@ export function Atmosphere({
   showMoon = true,
   showSkyline = true,
   showStars = true,
+  moonLeft = 0.04,
 }: {
   theme: PhaseTheme;
+  /** Ay kutusunun sol kenarı (ekran genişliğinin oranı) — başlıkla çakışmasın diye ayarlanır */
+  moonLeft?: number;
   showMoon?: boolean;
   showSkyline?: boolean;
   showStars?: boolean;
@@ -56,7 +59,7 @@ export function Atmosphere({
       <LinearGradient colors={theme.gradient} style={StyleSheet.absoluteFill} />
       {showStars && <StarSky width={width} height={height} animate={animate} />}
       {showStars && animate && <ShootingStars width={width} height={height} />}
-      {showMoon && <Moon glow={theme.glow} width={width} animate={animate} />}
+      {showMoon && <Moon glow={theme.glow} width={width} animate={animate} left={moonLeft} />}
       {showSkyline && <Skyline width={width} height={height} />}
       <Fog width={width} height={height} animate={animate} />
     </View>
@@ -211,7 +214,17 @@ function moonPath(p: number, c: number, r: number): string {
   return `M ${top} A ${r} ${r} 0 0 ${outerSweep} ${bottom} A ${rx} ${r} 0 0 ${innerSweep} ${top} Z`;
 }
 
-function Moon({ glow, width, animate }: { glow: string; width: number; animate: boolean }) {
+function Moon({
+  glow,
+  width,
+  animate,
+  left,
+}: {
+  glow: string;
+  width: number;
+  animate: boolean;
+  left: number;
+}) {
   const size = Math.min(width * 0.4, 320);
   const r = size * 0.11;
   const c = size / 2;
@@ -250,7 +263,7 @@ function Moon({ glow, width, animate }: { glow: string; width: number; animate: 
   });
 
   return (
-    <View style={[styles.abs, { width: size, height: size, left: width * 0.04, top: '-5%' }]}>
+    <View style={[styles.abs, { width: size, height: size, left: width * left, top: '-5%' }]}>
       <Animated.View style={[StyleSheet.absoluteFill, haloStyle]}>
         <Svg width={size} height={size}>
           <Defs>

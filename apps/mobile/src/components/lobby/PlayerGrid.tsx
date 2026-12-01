@@ -9,6 +9,7 @@ import type { AppRoomView } from '../../store/room';
 import { colors, fonts, radius, space, type } from '../../theme/tokens';
 import { Avatar } from '../Avatar';
 import { Icon } from '../ui/Icon';
+import { Surface } from '../ui/Surface';
 
 /** Lobideki oyuncular, iki sütun. Kurucu bir oyuncuya uzun basarak onu atabilir. */
 export function PlayerGrid({ view }: { view: AppRoomView }) {
@@ -72,27 +73,30 @@ export function PlayerGrid({ view }: { view: AppRoomView }) {
                 .filter(Boolean)
                 .join(', ')}
               accessibilityHint={canKick ? t('lobby.kick') : undefined}
-              style={({ pressed }) => [
-                styles.row,
-                cell,
-                isMe && styles.me,
-                pressed && styles.pressed,
-              ]}
+              style={({ pressed }) => [cell, pressed && styles.pressed]}
             >
-              <Avatar avatar={p.avatar} nickname={p.nickname} dimmed={!p.connected} />
-              <View style={styles.nameCol}>
-                <Text style={styles.name} numberOfLines={1}>
-                  {p.nickname}
-                </Text>
-                {isMod && <Text style={styles.role}>{t('lobby.moderator')}</Text>}
-              </View>
-              {p.isHost && <Icon name="crown" size={14} color={colors.day.accent} />}
-              <View
-                style={[
-                  styles.dot,
-                  { backgroundColor: p.connected ? colors.success : colors.text.muted },
-                ]}
-              />
+              <Surface
+                style={styles.row}
+                radius={radius.md}
+                tint={isMe ? 'rgba(124,92,255,0.22)' : undefined}
+                border={isMe ? 'rgba(185,166,255,0.45)' : undefined}
+              >
+                <Avatar avatar={p.avatar} nickname={p.nickname} size={40} dimmed={!p.connected} />
+                <View style={styles.nameCol}>
+                  <Text style={styles.name} numberOfLines={1}>
+                    {p.nickname}
+                  </Text>
+                  {isMod && <Text style={styles.role}>{t('lobby.moderator')}</Text>}
+                </View>
+                {p.isHost && <Icon name="crown" size={14} color={colors.day.accent} />}
+                <View
+                  style={[
+                    styles.dot,
+                    { backgroundColor: p.connected ? colors.success : colors.text.muted },
+                    p.connected && styles.dotGlow,
+                  ]}
+                />
+              </Surface>
             </Pressable>
           );
         })}
@@ -128,25 +132,25 @@ const styles = StyleSheet.create({
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingBottom: space.lg },
   row: {
-    minHeight: 54,
+    minHeight: 56,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
-    paddingVertical: space.sm,
-    paddingHorizontal: space.sm + 2,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border.subtle,
-    backgroundColor: colors.bg.surface,
+    paddingVertical: space.xs + 2,
+    paddingHorizontal: space.sm,
   },
   cellFallback: { width: '48%' },
-  me: { borderColor: 'rgba(124,92,255,0.55)' },
-  pressed: { backgroundColor: colors.bg.elevated },
+  pressed: { opacity: 0.8 },
   nameCol: { flex: 1, minWidth: 0 },
   name: { fontFamily: fonts.bodyMedium, fontSize: type.sm, color: colors.text.primary },
   role: { fontFamily: fonts.body, fontSize: 11, color: colors.night.glow },
   dot: { width: 8, height: 8, borderRadius: 4 },
+  dotGlow: { shadowColor: colors.success, shadowOpacity: 0.9, shadowRadius: 6, elevation: 3 },
   placeholder: {
+    minHeight: 56,
+    alignItems: 'center',
+    borderRadius: radius.md,
+    borderWidth: 1,
     justifyContent: 'center',
     borderStyle: 'dashed',
     borderColor: colors.border.strong,

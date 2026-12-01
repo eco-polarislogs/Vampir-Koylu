@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { alpha } from '../../theme/color';
 import { colors, fonts, radius, space } from '../../theme/tokens';
 import { Avatar } from '../Avatar';
+import { Surface } from '../ui/Surface';
 import type { GamePlayer } from './context';
 
 const GAP = space.sm;
@@ -64,8 +66,24 @@ export function PlayerTile({
 }) {
   const selected = state === 'selected';
   const dim = state === 'dead' || state === 'disabled';
-  const avatar = Math.max(26, Math.min(48, size.height * 0.42));
   const compact = size.height < 80;
+  const avatar = compact
+    ? Math.max(28, size.height - 18)
+    : Math.max(30, Math.min(64, size.height * 0.52));
+  const tint = selected
+    ? alpha(accent, 0.3)
+    : state === 'ally'
+      ? 'rgba(200,16,46,0.22)'
+      : state === 'me'
+        ? 'rgba(124,92,255,0.16)'
+        : undefined;
+  const border = selected
+    ? accent
+    : state === 'ally'
+      ? 'rgba(255,138,155,0.4)'
+      : state === 'me'
+        ? 'rgba(185,166,255,0.35)'
+        : undefined;
   return (
     <Pressable
       disabled={!onPress}
@@ -77,32 +95,36 @@ export function PlayerTile({
         onPress?.();
       }}
       style={({ pressed }) => [
-        styles.tile,
-        selected && { borderColor: accent, backgroundColor: 'rgba(124,92,255,0.18)' },
-        state === 'me' && styles.me,
+        styles.hit,
         dim && styles.dim,
         pressed && styles.pressed,
-        compact && styles.compact,
+        selected && { shadowColor: accent, ...styles.glow },
       ]}
     >
-      <View style={selected ? [styles.ring, { borderColor: accent }] : styles.ringOff}>
+      <Surface
+        style={[styles.tile, compact && styles.compact]}
+        radius={radius.md}
+        tint={tint}
+        border={border}
+      >
         <Avatar
           avatar={player.avatar}
           nickname={player.nickname}
           size={avatar}
           dimmed={!player.alive}
+          ring={selected ? accent : undefined}
         />
-      </View>
-      <View style={compact ? styles.textCompact : styles.text}>
-        <Text style={styles.name} numberOfLines={1}>
-          {player.nickname}
-        </Text>
-        {tag ? (
-          <Text style={[styles.tag, selected && { color: colors.night.glow }]} numberOfLines={1}>
-            {tag}
+        <View style={compact ? styles.textCompact : styles.text}>
+          <Text style={styles.name} numberOfLines={1}>
+            {player.nickname}
           </Text>
-        ) : null}
-      </View>
+          {tag ? (
+            <Text style={[styles.tag, selected && { color: accent }]} numberOfLines={1}>
+              {tag}
+            </Text>
+          ) : null}
+        </View>
+      </Surface>
     </Pressable>
   );
 }
@@ -110,12 +132,15 @@ export function PlayerTile({
 const styles = StyleSheet.create({
   grid: { flex: 1, justifyContent: 'center' },
   inner: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, alignContent: 'center' },
+  hit: { flex: 1, borderRadius: radius.md },
+  glow: {
+    shadowOpacity: 0.7,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 8,
+  },
   tile: {
     flex: 1,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border.subtle,
-    backgroundColor: 'rgba(20,22,38,0.6)',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
@@ -127,13 +152,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm,
     gap: space.sm,
   },
-  me: { borderColor: colors.border.strong },
-  dim: { opacity: 0.38 },
-  pressed: { backgroundColor: colors.bg.elevated },
-  ring: { borderWidth: 2, borderRadius: 999, padding: 2 },
-  ringOff: { borderWidth: 2, borderColor: 'transparent', borderRadius: 999, padding: 2 },
+  dim: { opacity: 0.45 },
+  pressed: { transform: [{ scale: 0.97 }] },
   text: { alignItems: 'center', maxWidth: '100%' },
   textCompact: { flex: 1, minWidth: 0 },
-  name: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text.primary },
-  tag: { fontFamily: fonts.bodySemi, fontSize: 10, color: colors.text.secondary },
+  name: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text.primary },
+  tag: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 11,
+    color: colors.text.secondary,
+  },
 });

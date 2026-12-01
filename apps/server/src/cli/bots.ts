@@ -35,6 +35,22 @@ const { values: args } = parseArgs({
   },
 });
 
+/** Mobildeki karakter anahtarları — botlar farklı görünsün. */
+const BOT_AVATARS = [
+  'fox',
+  'raven',
+  'sage',
+  'imp',
+  'ember',
+  'tide',
+  'rose',
+  'gold',
+  'mint',
+  'sky',
+  'lilac',
+  'moon',
+];
+
 const PHASE_TR: Record<VV.VVPhase | SPY.SpyPhase, string> = {
   ROLE_REVEAL: '🃏 Roller dağıtıldı',
   NIGHT: '🌙 Gece',
@@ -75,7 +91,7 @@ async function main() {
       await Bot.connect({
         url,
         nickname: `Bot${i + 1}`,
-        avatar: 'bot',
+        avatar: BOT_AVATARS[i % BOT_AVATARS.length]!,
         seed: seed * 100 + i,
         onView: i === 0 ? narrator.onView : undefined,
         spare: args.spare,

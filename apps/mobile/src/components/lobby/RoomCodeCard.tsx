@@ -7,6 +7,7 @@ import QRCode from 'react-native-qrcode-svg';
 import { useTranslation } from 'react-i18next';
 import { colors, fonts, radius, space, type } from '../../theme/tokens';
 import { Icon, type IconName } from '../ui/Icon';
+import { Surface } from '../ui/Surface';
 
 /** Büyük oda kodu + kopyala/paylaş + katılım QR'ı (telefon kamerası doğrudan Katıl ekranını açar). */
 export function RoomCodeCard({ code }: { code: string }) {
@@ -21,7 +22,7 @@ export function RoomCodeCard({ code }: { code: string }) {
   }, [copied]);
 
   return (
-    <View style={styles.card}>
+    <Surface style={styles.card} tint="rgba(124,92,255,0.16)" border="rgba(185,166,255,0.22)">
       <View style={styles.left}>
         <Text style={styles.caption}>{t('lobby.roomCode')}</Text>
         <Text style={styles.code} selectable accessibilityLabel={[...code].join(' ')}>
@@ -59,7 +60,7 @@ export function RoomCodeCard({ code }: { code: string }) {
           backgroundColor={colors.text.primary}
         />
       </View>
-    </View>
+    </Surface>
   );
 }
 
@@ -84,10 +85,6 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingVertical: space.sm + 2,
     paddingHorizontal: space.md,
-    borderRadius: radius.lg - 2,
-    borderWidth: 1,
-    borderColor: colors.border.subtle,
-    backgroundColor: colors.bg.surface,
   },
   left: { flex: 1, gap: 2 },
   caption: {
@@ -97,9 +94,9 @@ const styles = StyleSheet.create({
     color: colors.text.secondary,
   },
   code: {
-    fontFamily: fonts.bodySemi,
-    fontSize: type.lg + 4,
-    letterSpacing: 4,
+    fontFamily: fonts.display,
+    fontSize: type.lg + 8,
+    letterSpacing: 6,
     color: colors.night.glow,
     fontVariant: ['tabular-nums'],
     textShadowColor: 'rgba(185,166,255,0.5)',
@@ -114,9 +111,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm + 2,
     borderRadius: radius.sm + 1,
     borderWidth: 1,
-    borderColor: colors.border.strong,
+    borderColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: 'rgba(255,255,255,0.05)',
   },
-  pressed: { backgroundColor: colors.bg.elevated },
+  pressed: { backgroundColor: 'rgba(255,255,255,0.12)' },
   smallText: { fontFamily: fonts.bodyMedium, fontSize: type.xs, color: colors.text.primary },
   qr: { padding: 6, borderRadius: radius.sm + 2, backgroundColor: colors.text.primary },
 });

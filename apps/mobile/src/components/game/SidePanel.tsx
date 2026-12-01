@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, fonts, radius, space } from '../../theme/tokens';
+import { colors, fonts, space } from '../../theme/tokens';
+import { Surface } from '../ui/Surface';
 
 /** Faz ekranlarının sağ sütunu (tasarımdaki yarı saydam panel). */
 export function SidePanel({
@@ -15,11 +16,11 @@ export function SidePanel({
   footer?: ReactNode;
 }) {
   return (
-    <View style={[styles.panel, { borderColor: border }]}>
+    <Surface style={styles.panel} border={border === colors.border.subtle ? undefined : border}>
       {title ? <Text style={styles.title}>{title}</Text> : null}
       <View style={styles.body}>{children}</View>
       {footer ? <View style={styles.footer}>{footer}</View> : null}
-    </View>
+    </Surface>
   );
 }
 
@@ -28,14 +29,11 @@ const styles = StyleSheet.create({
     width: 230,
     padding: space.md,
     gap: space.sm,
-    borderRadius: radius.lg - 4,
-    borderWidth: 1,
-    backgroundColor: 'rgba(20,22,38,0.75)',
   },
   title: {
     fontFamily: fonts.bodySemi,
     fontSize: 11,
-    letterSpacing: 1.5,
+    letterSpacing: 2,
     color: colors.text.secondary,
   },
   body: { flex: 1, gap: space.sm, minHeight: 0 },
