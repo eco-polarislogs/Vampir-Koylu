@@ -8,7 +8,8 @@
   "menu": {
     "tagline": "Köy uyuyor. Ama herkes değil.",
     "createRoom": "Oda Kur",
-    "joinRoom": "Koda Katıl",
+    "joinRoom": "Odaya Katıl",
+    "nearbyBadge": "{{count}} yakında",
     "resume": "Odaya Dön · {{code}}",
     "howToPlay": "Nasıl Oynanır",
     "settings": "Ayarlar",
@@ -37,10 +38,17 @@
     "submit": "Odayı Kur"
   },
   "join": {
-    "title": "Koda Katıl",
+    "title": "Odaya Katıl",
     "code": "Oda kodu",
     "codeHint": "Kurucunun ekranındaki 6 karakter",
-    "submit": "Katıl"
+    "submit": "Katıl",
+    "nearby": "Aynı Wi-Fi'daki odalar",
+    "nearbyEmpty": "Aranıyor… Aynı Wi-Fi'da biri oda kurduğunda burada belirir.",
+    "nearbyRoom": "{{name}} odası",
+    "nearbyMeta": "{{count}} oyuncu · {{mode}}",
+    "nearbyJoin": "Katıl",
+    "orCode": "ya da kodla katıl",
+    "needNickname": "Önce takma adını yaz (en az 2 karakter)."
   },
   "lobby": {
     "title": "Lobi",

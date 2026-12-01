@@ -23,6 +23,7 @@ import {
 import type { GameSettings, GameView, Rng, SpyGameSettings } from '@gece-yarisi/game-engine';
 import { realClock, type Clock } from './clock';
 import { newSessionToken, playerIdFromToken } from './identity';
+import { networkKey } from './network';
 import { createRateLimiter, type RateLimitOptions } from './rate-limit';
 import { RoomManager, type Result } from './rooms/room-manager';
 
@@ -40,6 +41,8 @@ export interface GameServerOptions {
   graceMs?: number;
   /** Soket başına olay sınırı; verilmezse kapalı (testler hızlı oynar). */
   rateLimit?: RateLimitOptions;
+  /** Fly.io gibi bir vekilin arkasındaysa istemci IP'si başlıktan okunur (Fly-Client-IP). */
+  trustProxy?: boolean;
   /** Socket.io CORS origin'i; verilmezse '*' (mobil istemcinin origin'i yoktur). */
   corsOrigin?: string | string[];
   /** Yalnızca geliştirme: Vampir-Köylü'de host bu rolü alır (telefonda rol ekranı denemek için). */
@@ -121,6 +124,7 @@ export function createGameServer(opts: GameServerOptions = {}) {
   };
 
   io.on('connection', (socket: GameSocket) => {
+    const net = networkKey(socket.handshake.address, socket.handshake.headers, !!opts.trustProxy);
     const allow = opts.rateLimit ? createRateLimiter(opts.rateLimit) : () => true;
     // Sınırı aşan istemci: ack'li olaylara RATE_LIMITED döner, ack'siz olaylar düşer.
     socket.use(([, ...args], next) => {
@@ -150,6 +154,7 @@ export function createGameServer(opts: GameServerOptions = {}) {
         void socket.join(channel(playerId));
         attach(playerId);
       }
+      manager.setNetwork(playerId, net);
       // Ack önce: istemci kimliğini öğrensin, ardından (varsa) oda görünümü gelsin.
       const roomCode = manager.roomCodeOf(playerId);
       ack({ ok: true, data: { playerId, sessionToken, serverTime: clock.now(), roomCode } });
@@ -190,6 +195,7 @@ export function createGameServer(opts: GameServerOptions = {}) {
     }
 
     on('room:create', CreateRoomPayload, (id, p) => manager.create(id, p));
+    on('room:nearby', null, (id) => manager.nearby(id));
     on('room:join', JoinRoomPayload, (id, p) => manager.join(id, p));
     on('room:leave', null, (id) => manager.leave(id));
     on('room:updateSettings', UpdateSettingsPayload, (id, p) => manager.updateSettings(id, p));
@@ -229,7 +235,11 @@ export function createGameServer(opts: GameServerOptions = {}) {
 
     socket.on('disconnect', () => {
       const playerId = socket.data.playerId;
-      if (playerId && detach(playerId)) manager.disconnected(playerId);
+      if (playerId && detach(playerId)) {
+        manager.disconnected(playerId);
+        // Odada değilse ağ anahtarına artık gerek yok (bellek birikmesin).
+        if (!manager.roomCodeOf(playerId)) manager.setNetwork(playerId, null);
+      }
     });
   });
 

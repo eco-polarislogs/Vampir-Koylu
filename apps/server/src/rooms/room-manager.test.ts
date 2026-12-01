@@ -180,6 +180,29 @@ describe('ayarlar ve başlatma', () => {
   });
 });
 
+describe('yakındaki odalar (aynı Wi-Fi)', () => {
+  it('yalnızca aynı ağdaki, lobide bekleyen odaları listeler', () => {
+    const { code } = t.room(2);
+    t.m.setNetwork('p1', 'ev');
+    t.m.setNetwork('komsu', 'ev');
+    t.m.setNetwork('uzak', 'baska');
+    const list = t.expectOk(t.m.nearby('komsu'));
+    expect(list).toEqual([
+      { code, hostNickname: 'Oyuncu1', hostAvatar: 'bat', players: 2, gameMode: 'VAMPIRE_VILLAGE' },
+    ]);
+    expect(t.expectOk(t.m.nearby('uzak'))).toEqual([]);
+    expect(t.expectOk(t.m.nearby('p1'))).toEqual([]); // kendi odası listede yok
+  });
+
+  it('oyun başlayınca oda listeden düşer', () => {
+    t.room(5);
+    t.m.setNetwork('p1', 'ev');
+    t.m.setNetwork('x', 'ev');
+    t.expectOk(t.m.start('p1'));
+    expect(t.expectOk(t.m.nearby('x'))).toEqual([]);
+  });
+});
+
 describe('oyuncu moderatör komutları', () => {
   it('duraklatınca sunucu süre dolsa da ilerletmez; sürdürünce kalan süre işler', () => {
     const { code } = t.room(6);

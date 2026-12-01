@@ -193,6 +193,15 @@ export type ErrorCode =
   | 'INTERNAL'
   | EngineError;
 
+/** Aynı ağdaki (Wi-Fi) lobide bekleyen oda — "Yakındaki odalar" listesi. */
+export interface NearbyRoom {
+  code: RoomCode;
+  hostNickname: string;
+  hostAvatar: string;
+  players: number;
+  gameMode: GameModeId;
+}
+
 export type AckResponse<T> = { ok: true; data: T } | { ok: false; error: ErrorCode };
 export type Ack<T> = (res: AckResponse<T>) => void;
 
@@ -207,6 +216,8 @@ export interface ClientToServerEvents {
   'room:create': (payload: CreateRoomPayload, ack: Ack<{ code: RoomCode }>) => void;
   'room:join': (payload: JoinRoomPayload, ack: Ack<{ code: RoomCode }>) => void;
   'room:leave': Bare;
+  /** Aynı Wi-Fi'daki, lobide bekleyen odalar (kod yazmadan katılmak için). */
+  'room:nearby': (ack: Ack<NearbyRoom[]>) => void;
   'room:updateSettings': Cmd<UpdateSettingsPayload>;
   'room:kick': Cmd<{ playerId: PlayerId }>;
   'room:start': Bare;

@@ -10,6 +10,7 @@ primary_region = "otp" # Bükreş — Türkiye'ye en yakın Fly bölgesi; `fly p
 [env]
   NODE_ENV = "production"
   PORT = "3001"
+  TRUST_PROXY = "1"
 
 [http_service]
   internal_port = 3001

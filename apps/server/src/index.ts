@@ -22,6 +22,8 @@ const { httpServer, io } = createGameServer({
   rng,
   devHostRole,
   corsOrigin,
+  // Fly.io gerçek istemci IP'sini Fly-Client-IP başlığında verir (aynı Wi-Fi tespiti için).
+  trustProxy: process.env.TRUST_PROXY === '1',
   // Bir insan saniyede birkaç dokunuş yapar; 30'luk patlama + 10/sn bolca yeter.
   rateLimit: { burst: 30, perSec: 10 },
 });

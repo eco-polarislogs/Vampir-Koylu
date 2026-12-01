@@ -36,6 +36,7 @@ export const api = {
   },
   updateSettings: (p: UpdateSettingsPayload) =>
     call((s) => s.emitWithAck('room:updateSettings', p)),
+  nearby: () => call((s) => s.emitWithAck('room:nearby')),
   kick: (playerId: PlayerId) => call((s) => s.emitWithAck('room:kick', { playerId })),
   start: () => call((s) => s.emitWithAck('room:start')),
   returnToLobby: () => call((s) => s.emitWithAck('room:returnToLobby')),

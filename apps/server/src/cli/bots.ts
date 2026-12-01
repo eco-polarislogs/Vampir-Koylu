@@ -10,6 +10,7 @@
  *             --spare <takma ad>  (vampir botlar bu oyuncuyu gece hedef almaz; tekrarlanabilir)
  *             --passive  (botlar öneri yapmaz/oy vermez — moderatör ve süre testleri için)
  *             --roles doctor,seer,hunter  (kendi kurduğu odada özel rolleri açar)
+ *             --lobby  (oda kurup lobide bekler; telefondan yakındaki odalarla katılmayı denemek için)
  *             --hunt <takma ad>  (vampir botlar gece önce bu oyuncuyu hedef alır)
  */
 import type { AddressInfo } from 'node:net';
@@ -30,6 +31,7 @@ const { values: args } = parseArgs({
     local: { type: 'boolean', default: false },
     spare: { type: 'string', multiple: true },
     passive: { type: 'boolean', default: false },
+    lobby: { type: 'boolean', default: false },
     roles: { type: 'string', default: '' },
     hunt: { type: 'string', multiple: true },
   },
@@ -127,6 +129,11 @@ async function main() {
       spy: { timers: { voteResultSec: 3, questioningSec: 60 } },
     });
     console.log(`Oda ${code} kuruldu, ${count} bot hazır (tohum ${seed}).`);
+    if (args.lobby) {
+      // Telefondan "Yakındaki odalar" ile katılmayı denemek için lobide bekle.
+      console.log('Lobide bekleniyor (oyunu başlatmak için host bot yok) — Ctrl+C ile çık.');
+      await new Promise(() => {});
+    }
     await host!.start();
   }
 

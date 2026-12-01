@@ -9,6 +9,7 @@ import {
   type Issue,
   type JoinRoomData,
   type PlayerId,
+  type NearbyRoom,
   type RoleId,
   type RoomCode,
   type RoomView,
@@ -100,6 +101,8 @@ export class RoomManager {
   private readonly rng: Rng;
   private readonly graceMs: number;
   private readonly devHostRole?: RoleId;
+  /** Oyuncu → ağ anahtarı (IP karması). Yalnızca "yakındaki odalar" için. */
+  private readonly networkOf = new Map<PlayerId, string>();
 
   constructor(opts: RoomManagerOptions) {
     this.devHostRole = opts.devHostRole;
@@ -127,6 +130,41 @@ export class RoomManager {
   viewFor(playerId: PlayerId): AppRoomView | null {
     const room = this.roomOf(playerId);
     return room ? this.buildView(room, playerId) : null;
+  }
+
+  /* ───────────── yakındaki odalar (aynı Wi-Fi) ───────────── */
+
+  setNetwork(playerId: PlayerId, key: string | null) {
+    if (key) this.networkOf.set(playerId, key);
+    else this.networkOf.delete(playerId);
+  }
+
+  /** Kurucusu soranla aynı ağda olan, lobide bekleyen ve dolu olmayan odalar (en yeni önce). */
+  nearby(playerId: PlayerId): Result<NearbyRoom[]> {
+    const key = this.networkOf.get(playerId);
+    if (!key) return ok([]);
+    const list: (NearbyRoom & { at: number })[] = [];
+    for (const room of this.rooms.values()) {
+      if (room.game !== null || room.members.has(playerId)) continue;
+      if (this.networkOf.get(room.hostId) !== key) continue;
+      const active = activeMembers(room);
+      if (active.length >= LIMITS.maxPlayers) continue;
+      const host = room.members.get(room.hostId)!;
+      list.push({
+        code: room.code,
+        hostNickname: host.nickname,
+        hostAvatar: host.avatar,
+        players: active.length,
+        gameMode: room.gameMode,
+        at: room.createdAt,
+      });
+    }
+    return ok(
+      list
+        .sort((a, b) => b.at - a.at)
+        .slice(0, 8)
+        .map(({ at: _at, ...r }) => r),
+    );
   }
 
   /* ───────────── bağlantı ───────────── */

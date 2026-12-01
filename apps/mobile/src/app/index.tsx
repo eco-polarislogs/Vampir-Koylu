@@ -9,6 +9,7 @@ import { Avatar } from '../components/Avatar';
 import { AVATARS } from '../theme/avatars';
 import { ConnectionPill } from '../components/ConnectionPill';
 import { Button } from '../components/ui/Button';
+import { useNearbyRooms } from '../net/nearby';
 import { useConnection } from '../store/connection';
 import { useRoom } from '../store/room';
 import { themeForPhase } from '../theme/phase';
@@ -28,6 +29,8 @@ export default function MainMenu() {
   const { t } = useTranslation();
   const online = useConnection((s) => s.status === 'online');
   const roomCode = useRoom((s) => s.view?.code ?? null);
+  // Aynı Wi-Fi'da açık oda varsa "Odaya Katıl" üzerinde rozet: kod sormadan katılınabilir.
+  const nearby = useNearbyRooms(!roomCode);
 
   return (
     <View style={styles.root}>
@@ -79,13 +82,15 @@ export default function MainMenu() {
           )}
           <Button
             label={t('menu.createRoom')}
-            variant={roomCode ? 'secondary' : 'primary'}
+            variant={roomCode || nearby.length > 0 ? 'secondary' : 'primary'}
             disabled={!online}
             onPress={() => router.push('/create')}
           />
           <Button
             label={t('menu.joinRoom')}
-            variant="secondary"
+            variant={nearby.length > 0 && !roomCode ? 'primary' : 'secondary'}
+            accent={colors.spy.accent}
+            badge={nearby.length > 0 ? t('menu.nearbyBadge', { count: nearby.length }) : undefined}
             disabled={!online}
             onPress={() => router.push('/join')}
           />
