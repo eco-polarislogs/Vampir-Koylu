@@ -13,9 +13,9 @@ import type { AppRoomView } from '../rooms/room-manager';
 import type { Bot } from './bot';
 
 /**
- * Test botuna "ses": online odada sesli kanala bağlanır, aralıklarla kendine özgü bir ton
- * çalar ("konuşur"). Sunucu izin vermezse yayın reddedilir / kaldırılır — bunu günlüğe yazar.
- * Telefonla elle test ederken gece susturmasını kulakla duymak için.
+ * Test botuna "ses": online odada sesli kanala bağlanır ve mikrofon yayını açar. Varsayılan
+ * yayın SESSİZDİR (yalnızca kanal/izin mantığını sınamak için). `freq` verilirse aralıklarla
+ * o perdede ton çalar — telefonda kulakla denemek için; yüksek ses çıkar, dikkat.
  */
 const RATE = 48_000;
 const CHUNK = RATE / 10; // 100 ms
@@ -36,7 +36,7 @@ export class VoiceBot {
 
   constructor(
     private readonly bot: Bot,
-    private readonly freq: number,
+    private readonly freq: number | null,
     private readonly log: (msg: string) => void,
   ) {
     bot.socket.on('room:view', (v) => this.onView(v));
@@ -117,11 +117,11 @@ export class VoiceBot {
       let n = 0;
       while (running) {
         const data = new Int16Array(CHUNK);
-        const speaking = n % 32 < 12;
+        const speaking = this.freq !== null && n % 32 < 12;
         if (speaking) {
           for (let i = 0; i < CHUNK; i++) {
             const t = (n * CHUNK + i) / RATE;
-            data[i] = Math.round(Math.sin(2 * Math.PI * this.freq * t) * 6000);
+            data[i] = Math.round(Math.sin(2 * Math.PI * this.freq! * t) * 6000);
           }
         }
         n++;

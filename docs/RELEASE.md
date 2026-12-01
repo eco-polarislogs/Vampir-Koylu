@@ -48,6 +48,15 @@ Ses, oyun sunucusundan ayrı bir hizmetten (LiveKit) geçer. Oyun sunucusu yaln�
    Sunucu açılırken `🎙  online ses: wss://...` yazmalı.
 4. Üretimde: `fly secrets set LIVEKIT_URL=wss://... LIVEKIT_API_KEY=... LIVEKIT_API_SECRET=...`
 
+**Hesapsız yerel test:** LiveKit'in açık kaynak sunucusu (`livekit-server`, GitHub sürümleri)
+bilgisayarda çalıştırılabilir; `.env.local`'a `LIVEKIT_URL=ws://127.0.0.1:7880` ve sunucu
+yapılandırmasındaki anahtar yazılır. Telefon USB'den `adb reverse tcp:7880 tcp:7880` ve
+`tcp:7881` ile bağlanır (yapılandırmada `rtc.tcp_port: 7881`, `rtc.node_ip: 127.0.0.1`).
+
+**Otomatik denetim (telefon gerekmez, ses çıkmaz):** sunucu + LiveKit çalışırken
+`pnpm --filter @gece-yarisi/server voice-check` → 7 sessiz bot bir online oyun oynar; lobi, gece
+ve gündüzde kimin konuşabildiğini LiveKit'ten okuyup kurallarla karşılaştırır.
+
 **Ses Expo Go'da çalışmaz** — kendi test sürümümüz (development build) gerekir:
 - Hesapsız, bilgisayarda: `apps/mobile` içinde `npx expo run:android` (Android SDK kurulu olmalı).
 - Ya da EAS ile: `eas build -p android --profile development`.

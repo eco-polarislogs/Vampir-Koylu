@@ -12,7 +12,8 @@
  *             --roles doctor,seer,hunter  (kendi kurduğu odada özel rolleri açar)
  *             --lobby  (oda kurup lobide bekler; telefondan yakındaki odalarla katılmayı denemek için)
  *             --hunt <takma ad>  (vampir botlar gece önce bu oyuncuyu hedef alır)
- *             --voice  (online odada botlar sesli kanala girer ve aralıklarla ton çalar)
+ *             --voice  (online odada botlar sesli kanala girer; yayınları SESSİZ)
+ *             --tone   (--voice ile: botlar aralıklarla ton çalar — telefonda yüksek ses çıkar)
  */
 import type { AddressInfo } from 'node:net';
 import { parseArgs } from 'node:util';
@@ -37,6 +38,7 @@ const { values: args } = parseArgs({
     roles: { type: 'string', default: '' },
     hunt: { type: 'string', multiple: true },
     voice: { type: 'boolean', default: false },
+    tone: { type: 'boolean', default: false },
   },
 });
 
@@ -108,7 +110,9 @@ async function main() {
 
   if (args.voice) {
     // Her bot farklı perdede "konuşur": telefonda kimin duyulduğu kulaktan ayırt edilsin.
-    bots.forEach((b, i) => new VoiceBot(b, 330 + i * 110, (m) => console.log(`   ${m}`)));
+    bots.forEach(
+      (b, i) => new VoiceBot(b, args.tone ? 330 + i * 110 : null, (m) => console.log(`   ${m}`)),
+    );
   }
 
   let done: () => void = () => {};

@@ -8,6 +8,9 @@ coverage/
 *.log
 .expo/
 android/
+# Yerel Expo modüllerinin Android kaynakları (oluşturulmuş klasör değil) depoya girer.
+!apps/mobile/modules/*/android/
+apps/mobile/modules/*/android/build/
 ios/
 *.apk
 *.aab
