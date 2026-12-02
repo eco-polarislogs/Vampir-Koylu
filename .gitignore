@@ -23,3 +23,6 @@ apps/mobile/dist-web/
 
 # Kişisel editör ayarları
 .vscode/
+
+# Google Play derlemeleri (pnpm release:play çıktısı)
+store/google-play/build/

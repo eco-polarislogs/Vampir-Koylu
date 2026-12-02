@@ -4,11 +4,18 @@ import brand from '../../packages/shared/brand.json';
 
 const BG = '#0A0B14';
 
+/**
+ * Sürüm. Google Play'e her yüklemede VERSION_CODE en az 1 artmalı (aynı sayı reddedilir);
+ * VERSION oyuncuya görünen sürüm adıdır. APK ve AAB ikisi de buradan okur.
+ */
+const VERSION = '0.1.0';
+const VERSION_CODE = 1;
+
 const config: ExpoConfig = {
   name: brand.name,
   slug: brand.slug,
   scheme: brand.scheme,
-  version: '0.1.0',
+  version: VERSION,
   // Oyun yatay oynanır (kullanıcı kararı, 2026-11-29).
   orientation: 'landscape',
   icon: './assets/icon.png',
@@ -24,6 +31,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: brand.androidPackage,
+    versionCode: VERSION_CODE,
     adaptiveIcon: {
       backgroundColor: BG,
       foregroundImage: './assets/android-icon-foreground.png',

@@ -171,7 +171,7 @@ kalır ve yalnızca gece konuşur. Hayaletler dinler, konuşamaz. Kurallar: `app
 
 Kasım 2023'ten sonra açılan **kişisel** hesaplar üretime çıkmadan önce kapalı test yapmalı: **en az 12 test kullanıcısı, 14 gün kesintisiz katılım.**
 
-1. `eas build -p android --profile production` → `.aab` üretir.
+1. `pnpm release:play` → imzalı `.aab` (`store/google-play/build/`). Mağaza metinleri, simge, öne çıkan görsel ve ekran görüntüleri de hazır: **[store/google-play/](../store/google-play/README.md)**. (EAS ile: `eas build -p android --profile production`.)
 2. `eas submit -p android --profile production` (ilk seferde Play Console'da bir hizmet hesabı JSON anahtarı ister; EAS yönlendirir) ya da `.aab`'yi Play Console → Test → **Dahili test**'e elle yükle.
 3. Dahili testte sorun yoksa **Kapalı test** kanalı oluştur, test kullanıcılarının Gmail adreslerini bir liste olarak ekle, katılım bağlantısını gönder.
 4. 12+ kişi katılsın ve **14 gün boyunca listede kalsın** (uygulamayı kaldırmaları sorun değil, test programından çıkmamaları gerekir). Bu sürede haftada bir güncelleme yayınlamak "etkileşim" sorularında işe yarar.
