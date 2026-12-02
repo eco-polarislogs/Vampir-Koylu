@@ -16,3 +16,7 @@ ios/
 *.aab
 *.jks
 *.keystore
+
+# Yayın paketi (scripts/release.sh çıktısı)
+apps/server/web/
+apps/mobile/dist-web/

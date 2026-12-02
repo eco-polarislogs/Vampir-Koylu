@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import * as Linking from 'expo-linking';
 import QRCode from 'react-native-qrcode-svg';
 import { useTranslation } from 'react-i18next';
+import { resolveServerUrl } from '../../net/config';
 import { colors, fonts, radius, space, type } from '../../theme/tokens';
 import { Icon, type IconName } from '../ui/Icon';
 import { Surface } from '../ui/Surface';
@@ -13,7 +14,7 @@ import { Surface } from '../ui/Surface';
 export function RoomCodeCard({ code }: { code: string }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
-  const joinUrl = Linking.createURL('/join', { queryParams: { code } });
+  const joinUrl = joinLink(code);
 
   useEffect(() => {
     if (!copied) return;
@@ -41,9 +42,7 @@ export function RoomCodeCard({ code }: { code: string }) {
           <SmallButton
             icon="share"
             label={t('lobby.share')}
-            onPress={() =>
-              void Share.share({ message: t('lobby.shareMessage', { code, url: joinUrl }) })
-            }
+            onPress={() => void shareInvite(t('lobby.shareMessage', { code, url: joinUrl }))}
           />
         </View>
       </View>
@@ -62,6 +61,30 @@ export function RoomCodeCard({ code }: { code: string }) {
       </View>
     </Surface>
   );
+}
+
+/**
+ * Davet bağlantısı. Yayın sürümünde web adresi: uygulaması olmayan da dokununca tarayıcıda
+ * doğrudan odaya katılır. Geliştirmede Expo'nun kendi bağlantısı (exp://…).
+ */
+function joinLink(code: string): string {
+  if (Platform.OS === 'web' || __DEV__)
+    return Linking.createURL('/join', { queryParams: { code } });
+  return `${resolveServerUrl()}/join?code=${encodeURIComponent(code)}`;
+}
+
+/** Web'de paylaşım menüsü yoksa (masaüstü tarayıcı) metni panoya kopyalar. */
+async function shareInvite(message: string) {
+  if (Platform.OS === 'web' && typeof navigator !== 'undefined' && !navigator.share) {
+    await Clipboard.setStringAsync(message);
+    window.alert(message);
+    return;
+  }
+  try {
+    await Share.share({ message });
+  } catch {
+    // Kullanıcı paylaşımı kapattı.
+  }
 }
 
 function SmallButton(props: { icon: IconName; label: string; onPress: () => void }) {

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import * as ScreenCapture from 'expo-screen-capture';
@@ -53,7 +53,7 @@ export function GameScreen({ view, game }: { view: AppRoomView; game: GameView }
   // Oyun boyunca ekran görüntüsü/kaydı engellenir (Android FLAG_SECURE) — rol sızmasın.
   // Geliştirmede kapalı: telefonda adb ile ekran görüntüsü alarak test ediyoruz.
   useEffect(() => {
-    if (__DEV__) return;
+    if (__DEV__ || Platform.OS === 'web') return; // web'de yok (çağrı hata fırlatır)
     void ScreenCapture.preventScreenCaptureAsync('game');
     return () => void ScreenCapture.allowScreenCaptureAsync('game');
   }, []);

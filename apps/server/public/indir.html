@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gece Yarısı — İndir</title>
+    <meta
+      name="description"
+      content="Gece Yarısı: arkadaşlarınla oynanan vampir-köylü oyunu. Tarayıcıda oyna ya da Android uygulamasını indir."
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a0b14;
+        --card: #161829;
+        --line: #2a2c45;
+        --fg: #ece9ff;
+        --muted: #a7a3c2;
+        --accent: #7c5cff;
+        --accent2: #b69cff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(1200px 600px at 70% -10%, #241c52 0%, var(--bg) 60%);
+        color: var(--fg);
+        font:
+          16px/1.6 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 40px 16px 64px;
+      }
+      h1 {
+        font:
+          700 40px/1.1 Georgia,
+          'Times New Roman',
+          serif;
+        letter-spacing: 0.06em;
+        margin: 0 0 8px;
+      }
+      .tag {
+        color: var(--muted);
+        margin: 0 0 32px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 20px;
+        margin-bottom: 16px;
+      }
+      .card h2 {
+        margin: 0 0 6px;
+        font-size: 19px;
+      }
+      .card p {
+        margin: 0 0 14px;
+        color: var(--muted);
+      }
+      .btn {
+        display: inline-block;
+        padding: 12px 20px;
+        border-radius: 14px;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .btn.ghost {
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--fg);
+      }
+      ol {
+        margin: 0;
+        padding-left: 20px;
+        color: var(--muted);
+      }
+      li {
+        margin-bottom: 4px;
+      }
+      footer {
+        margin-top: 32px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      a {
+        color: var(--accent2);
+      }
+      .hide {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>GECE YARISI</h1>
+      <p class="tag">Köy uyuyor. Ama herkes değil.</p>
+
+      <section class="card">
+        <h2>Tarayıcıda oyna</h2>
+        <p>Kurulum yok. iPhone, Android ve bilgisayarda çalışır. Telefonu yan çevir.</p>
+        <a class="btn" href="/">Hemen Oyna</a>
+      </section>
+
+      <section class="card" id="android">
+        <h2>Android uygulaması</h2>
+        <p>Tam ekran, titreşim ve online sesli oda için uygulamayı kur.</p>
+        <a class="btn" href="/gece-yarisi.apk" download>APK'yı İndir</a>
+        <p id="size" style="margin: 10px 0 0; font-size: 14px"></p>
+      </section>
+
+      <section class="card">
+        <h2>Nasıl kurulur?</h2>
+        <ol>
+          <li>APK'yı indir, bildirimden ya da “Dosyalar” uygulamasından aç.</li>
+          <li>“Bilinmeyen uygulamalara izin ver” sorulursa tarayıcına izin ver.</li>
+          <li>“Yükle”ye dokun. Play Koruma uyarı verirse “Yine de yükle”yi seç.</li>
+          <li>Yeni sürüm çıkınca bu sayfadan tekrar indirip üzerine kur — verilerin kalır.</li>
+        </ol>
+      </section>
+
+      <footer><a href="/gizlilik">Gizlilik Politikası</a></footer>
+    </main>
+    <script>
+      // APK henüz yüklenmediyse butonu gizle; varsa boyutunu göster.
+      fetch('/gece-yarisi.apk', { method: 'HEAD' })
+        .then((r) => {
+          if (!r.ok) return document.getElementById('android').classList.add('hide');
+          const mb = Number(r.headers.get('content-length')) / 1048576;
+          if (mb)
+            document.getElementById('size').textContent =
+              mb.toFixed(0) + ' MB · Android 7.0 ve üzeri';
+        })
+        .catch(() => {});
+    </script>
+  </body>
+</html>

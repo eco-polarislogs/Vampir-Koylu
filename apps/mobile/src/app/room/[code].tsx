@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, BackHandler, StyleSheet, Text, View } from 'react-native';
+import { Alert, BackHandler, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -46,7 +46,13 @@ export default function RoomScreen() {
   const inGame = view?.status === 'IN_GAME';
 
   // Android geri tuşu yanlışlıkla odadan atmasın: önce sor.
+  // Web'de yanlışlıkla sekme kapatma/yenileme için tarayıcının kendi uyarısı.
   useEffect(() => {
+    if (Platform.OS === 'web') {
+      const onUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+      window.addEventListener('beforeunload', onUnload);
+      return () => window.removeEventListener('beforeunload', onUnload);
+    }
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       confirmLeave(inGame);
       return true;

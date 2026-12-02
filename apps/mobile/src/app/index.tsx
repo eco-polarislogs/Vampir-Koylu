@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -112,6 +112,20 @@ export default function MainMenu() {
             >
               <Text style={styles.link}>{t('menu.privacy')}</Text>
             </Pressable>
+            {Platform.OS === 'web' && (
+              <>
+                <Text style={styles.sep}>·</Text>
+                {/* Web sürümünden Android uygulamasının indirme sayfasına (sunucudaki /indir). */}
+                <Pressable
+                  accessibilityRole="link"
+                  hitSlop={8}
+                  onPress={() => window.location.assign('/indir')}
+                  style={styles.linkHit}
+                >
+                  <Text style={styles.link}>{t('menu.androidApp')}</Text>
+                </Pressable>
+              </>
+            )}
           </View>
         </Animated.View>
       </SafeAreaView>

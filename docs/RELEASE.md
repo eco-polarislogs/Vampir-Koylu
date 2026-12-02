@@ -14,11 +14,28 @@ Bu doküman, kodun hazır olduğu noktadan Play Store'da yayına kadar **senin h
    ```
    fly auth login
    fly launch --no-deploy --copy-config   # uygulama adını sorar; "gece-yarisi" alınmışsa başka ad seç
+   pnpm release                           # web sürümü + imzalı APK → apps/server/web
    fly deploy
    ```
 4. Kontrol: `https://<uygulama-adı>.fly.dev/health` → `{"ok":true,...}` ve `/gizlilik` sayfası açılmalı.
 5. Uygulama adı `gece-yarisi` değilse şu iki yeri güncelle: `packages/shared/brand.json` → `serverUrl` ve `apps/mobile/eas.json` → `EXPO_PUBLIC_SERVER_URL`.
 6. `apps/server/public/gizlilik.html` içindeki `ILETISIM_EPOSTASI` yerine iletişim e-postanı yaz ve yeniden `fly deploy`.
+
+### Play Store olmadan herkese açık yayın (web + APK)
+
+`fly deploy` ile sunucu aynı adreste oyunun kendisini de sunar:
+
+| Adres                                 | Ne var                                                            |
+| ------------------------------------- | ----------------------------------------------------------------- |
+| `https://<ad>.fly.dev/`               | Oyunun tarayıcı sürümü — iPhone, Android, bilgisayar; kurulum yok |
+| `https://<ad>.fly.dev/indir`          | İndirme sayfası: "Hemen Oyna" + Android APK + kurulum adımları    |
+| `https://<ad>.fly.dev/join?code=ABCD` | Davet bağlantısı (lobideki "Paylaş" ve QR bunu verir)             |
+
+- `pnpm release` = `scripts/release.sh`: web derlemesi + Gradle ile sürüm APK'sı + kendi anahtarınla imza. `--web-only` yalnızca web'i derler.
+- Uygulama adı `gece-yarisi` değilse: `GY_PUBLIC_URL=https://<ad>.fly.dev pnpm release` (APK bu adrese bağlanır).
+- İmza anahtarı repo dışında: `%USERPROFILE%\.gece-yarisi\release.jks` + `signing.env` (şifre). **Yedekle.** Kaybolursa yeni APK eskisinin üzerine kurulamaz (oyuncular önce kaldırmak zorunda kalır).
+- Web sürümünde online ses yok (yalnızca Android uygulamasında). Yan yana mod tam çalışır.
+- Yeni sürüm: `app.config.ts` → `version` ve `android/app/build.gradle` → `versionCode`'u artır, `pnpm release`, `fly deploy`.
 
 **Bilinen sınır:** Oyun durumu bellekte. `fly deploy` sırasında süren oyunlar kapanır — dağıtımı oyun olmayan saatlerde yap. Tek makine ~1000 eşzamanlı bağlantı kaldırır; ölçek gerekince Redis + Socket.io adapter (mimari §1).
 

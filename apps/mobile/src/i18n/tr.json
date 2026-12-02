@@ -15,7 +15,8 @@
     "howToPlay": "Nasıl Oynanır",
     "settings": "Ayarlar",
     "comingSoon": "Yakında",
-    "privacy": "Gizlilik"
+    "privacy": "Gizlilik",
+    "androidApp": "Android Uygulaması"
   },
   "connection": {
     "connecting": "Sunucuya bağlanılıyor…",
@@ -485,5 +486,9 @@
     "permBody": "Online odada arkadaşlarınla konuşabilmen için mikrofon izni gerekiyor. Ses kaydedilmez, yalnızca canlı aktarılır.",
     "notifTitle": "Sesli odadasın",
     "notifBody": "Oyuna dönmek için dokun"
+  },
+  "rotate": {
+    "title": "Telefonu yan çevir",
+    "body": "Gece Yarısı yatay oynanır. Ekran döndürme kilidi açıksa kapat."
   }
 }

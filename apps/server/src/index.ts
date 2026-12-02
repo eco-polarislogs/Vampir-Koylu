@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { BRAND, type RoleId } from '@gece-yarisi/shared';
 import { createRng } from '@gece-yarisi/game-engine';
 import { createGameServer } from './app';
@@ -36,6 +37,8 @@ const { httpServer, io } = createGameServer({
   devHostRole,
   corsOrigin,
   voice,
+  // Oyunun web sürümü ve APK (Docker imajında apps/server/web). Yerelde yoksa atlanır.
+  webDir: process.env.WEB_DIR ?? fileURLToPath(new URL('../web', import.meta.url)),
   // Fly.io gerçek istemci IP'sini Fly-Client-IP başlığında verir (aynı Wi-Fi tespiti için).
   trustProxy: process.env.TRUST_PROXY === '1',
   // Bir insan saniyede birkaç dokunuş yapar; 30'luk patlama + 10/sn bolca yeter.
@@ -44,7 +47,9 @@ const { httpServer, io } = createGameServer({
 
 httpServer.listen(port, () => {
   console.log(`[${BRAND.slug}] oyun sunucusu http://localhost:${port} adresinde`);
-  console.log(voice ? `🎙  online ses: ${liveKit!.url}` : '🔇 online ses kapalı (LIVEKIT_* tanımlı değil)');
+  console.log(
+    voice ? `🎙  online ses: ${liveKit!.url}` : '🔇 online ses kapalı (LIVEKIT_* tanımlı değil)',
+  );
   if (rng) console.warn(`⚠ GY_DEV_SEED=${devSeed}: roller tahmin edilebilir (yalnızca test)`);
   if (devHostRole)
     console.warn(`⚠ GY_DEV_HOST_ROLE=${devHostRole}: host bu rolü alır (yalnızca test)`);

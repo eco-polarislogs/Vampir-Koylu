@@ -1,8 +1,8 @@
 # Fly.io yapılandırması — oyun sunucusu.
-# İlk kurulum (bir kez): `fly launch --no-deploy --copy-config` (uygulama adını sorar, bu dosyayı korur)
+# İlk kurulum (bir kez): `fly apps create gece-yarisi` · Yayın paketi: `pnpm release`
 # Dağıtım: `fly deploy`
 app = "gece-yarisi"
-primary_region = "otp" # Bükreş — Türkiye'ye en yakın Fly bölgesi; `fly platform regions` ile kontrol et
+primary_region = "fra" # Frankfurt — Türkiye’ye yakın; `fly platform regions` ile kontrol et
 
 [build]
   dockerfile = "Dockerfile"

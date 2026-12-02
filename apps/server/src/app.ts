@@ -25,6 +25,7 @@ import type { GameSettings, GameView, Rng, SpyGameSettings } from '@gece-yarisi/
 import { realClock, type Clock } from './clock';
 import { newSessionToken, playerIdFromToken } from './identity';
 import { networkKey } from './network';
+import { createStaticSite } from './static-site';
 import { createRateLimiter, type RateLimitOptions } from './rate-limit';
 import { RoomManager, type Result } from './rooms/room-manager';
 import type { VoiceService } from './voice/voice-service';
@@ -51,6 +52,8 @@ export interface GameServerOptions {
   devHostRole?: RoleId;
   /** Online sesli oda (LiveKit); verilmezse ses kapalı, oyun yine çalışır. */
   voice?: VoiceService;
+  /** Oyunun web sürümü + APK klasörü (expo export -p web çıktısı); yoksa yalnızca API. */
+  webDir?: string;
 }
 
 /** Zod şemasının burada ihtiyaç duyulan kısmı (sunucu zod'a doğrudan bağımlı olmasın). */
@@ -69,6 +72,8 @@ const PRIVACY_HTML = readFileSync(new URL('../public/gizlilik.html', import.meta
 
 export function createGameServer(opts: GameServerOptions = {}) {
   const clock = opts.clock ?? realClock;
+
+  const site = createStaticSite(opts.webDir);
 
   const httpServer = createServer((req, res) => {
     if (req.url === '/health') {
@@ -91,6 +96,7 @@ export function createGameServer(opts: GameServerOptions = {}) {
       res.end(PRIVACY_HTML);
       return;
     }
+    if (site.handle(req, res)) return;
     res.writeHead(404).end();
   });
 
@@ -251,7 +257,11 @@ export function createGameServer(opts: GameServerOptions = {}) {
       voice
         .token(who.data.code, parsed.data.channel, playerId, who.data.nickname)
         .then((token) =>
-          ack(token ? { ok: true, data: { url: voice.url, token } } : { ok: false, error: 'NOT_ALLOWED' }),
+          ack(
+            token
+              ? { ok: true, data: { url: voice.url, token } }
+              : { ok: false, error: 'NOT_ALLOWED' },
+          ),
         )
         .catch((e: unknown) => {
           console.error('[voice:ticket]', e);
