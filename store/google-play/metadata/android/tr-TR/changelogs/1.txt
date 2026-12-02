@@ -1,0 +1,1 @@
+İlk sürüm: Vampir-Köylü ve Ajan modları, Doktor/Gözcü/Avcı rolleri, yan yana ve online (sesli oda) oyun.

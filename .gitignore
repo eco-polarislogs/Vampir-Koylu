@@ -7,7 +7,7 @@ coverage/
 .DS_Store
 *.log
 .expo/
-android/
+apps/mobile/android/
 # Yerel Expo modüllerinin Android kaynakları (oluşturulmuş klasör değil) depoya girer.
 !apps/mobile/modules/*/android/
 apps/mobile/modules/*/android/build/
