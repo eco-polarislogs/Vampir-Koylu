@@ -20,3 +20,6 @@ ios/
 # Yayın paketi (scripts/release.sh çıktısı)
 apps/server/web/
 apps/mobile/dist-web/
+
+# Kişisel editör ayarları
+.vscode/
