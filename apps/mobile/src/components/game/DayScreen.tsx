@@ -188,7 +188,10 @@ function Announcement({ view, game }: GameProps) {
   // Gözcü gecenin son hamlesini yaptıysa gece anında biter: bakışının sonucunu sabah da göster.
   const vision = [...game.log]
     .reverse()
-    .find((l): l is Extract<typeof l, { type: 'INSPECT' }> => l.type === 'INSPECT' && l.round === game.round);
+    .find(
+      (l): l is Extract<typeof l, { type: 'INSPECT' }> =>
+        l.type === 'INSPECT' && l.round === game.round,
+    );
   // Sabah her zaman geceden geçişle gelir: kart, sinematik bitince açılır.
   const delay = useAfterTransitionDelay();
   useEffect(() => {
@@ -229,10 +232,9 @@ function Announcement({ view, game }: GameProps) {
           <View style={[styles.vision, vision.team === 'VAMPIRES' && styles.visionVamp]}>
             <RoleGlyph roleId="seer" size={22} />
             <Text style={styles.visionText}>
-              {t(
-                vision.team === 'VAMPIRES' ? 'game.night.seerVampire' : 'game.night.seerClean',
-                { name: nameOf(view, vision.target) },
-              )}
+              {t(vision.team === 'VAMPIRES' ? 'game.night.seerVampire' : 'game.night.seerClean', {
+                name: nameOf(view, vision.target),
+              })}
             </Text>
           </View>
         )}

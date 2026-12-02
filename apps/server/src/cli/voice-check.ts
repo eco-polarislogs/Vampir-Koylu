@@ -37,7 +37,8 @@ async function snapshot(room: string) {
   for (const p of ps) {
     const can = !!p.permission?.canPublish;
     const live = p.tracks.length > 0;
-    out[p.identity] = can && live ? 'T' : !can && !live ? '-' : can ? 'izinli-ama-kapalı' : 'YASAK-AMA-AÇIK';
+    out[p.identity] =
+      can && live ? 'T' : !can && !live ? '-' : can ? 'izinli-ama-kapalı' : 'YASAK-AMA-AÇIK';
   }
   return out;
 }

@@ -8,7 +8,9 @@ interface VoiceServiceNative {
 
 // Expo Go'da ve iOS'ta yerel modül yok: çağrılar sessizce boşa düşer.
 const native =
-  Platform.OS === 'android' ? requireOptionalNativeModule<VoiceServiceNative>('VoiceService') : null;
+  Platform.OS === 'android'
+    ? requireOptionalNativeModule<VoiceServiceNative>('VoiceService')
+    : null;
 
 /** Sesli oda bildirimini göster (Android ön plan hizmeti): arka planda ses kesilmesin. */
 export function startVoiceService(title: string, text: string) {

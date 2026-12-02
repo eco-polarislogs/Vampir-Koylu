@@ -37,9 +37,9 @@
 
 ## ⚡ 30 saniyede oyna
 
-| | | |
-|:---:|:---:|:---:|
-| **1 · Oda kur** | **2 · Davet et** | **3 · Oyna** |
+|                                                                                                                          |                                                                                                                            |                                                                                                        |
+| :----------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------: |
+|                                                     **1 · Oda kur**                                                      |                                                      **2 · Davet et**                                                      |                                              **3 · Oyna**                                              |
 | Bir kişi **[gece-yarisi.fly.dev](https://gece-yarisi.fly.dev)** adresini açar, takma adını yazar, **Oda Kur**'a dokunur. | Lobideki **Paylaş** butonuyla bağlantıyı WhatsApp'tan gönder ya da ekrandaki **QR kodu** okut. Kod yazmaya bile gerek yok. | 4 kişi toplanınca **Oyunu Başlat**. Herkes kendi telefonunda rolünü gizlice görür. Gerisi gece yarısı… |
 
 > 💡 Davet bağlantısına dokunan arkadaşının uygulaması olmasa da olur — oyun **tarayıcıda açılır**, doğrudan odaya girer.
@@ -77,13 +77,13 @@
 
 ## 🧛 Roller
 
-| | Rol | Ne yapar? |
-|:---:|---|---|
-| 🧛 | **Vampir** | Her gece bir kurban seçer. Gündüz şüpheyi üstünden atmaya çalışır. 4–6 kişide 1, 7–10 kişide 2, 11+ kişide 3 vampir. |
-| 🏡 | **Köylü** | Vampirleri bulur ve gündüz oylamasıyla köyden atar. Tek silahı: dikkat ve dil. |
-| 🩺 | **Doktor** | Her gece birini korur (kendini de). Aynı kişiyi iki gece üst üste koruyamaz. |
-| 👁️ | **Gözcü** | Her gece bir kişinin vampir olup olmadığını öğrenir. Bilgiyi ne zaman açıklayacağı onun kumarı. |
-| 🏹 | **Avcı** | Öldüğü an son bir atış hakkı olur: yanında birini götürür. |
+|     | Rol        | Ne yapar?                                                                                                            |
+| :-: | ---------- | -------------------------------------------------------------------------------------------------------------------- |
+| 🧛  | **Vampir** | Her gece bir kurban seçer. Gündüz şüpheyi üstünden atmaya çalışır. 4–6 kişide 1, 7–10 kişide 2, 11+ kişide 3 vampir. |
+| 🏡  | **Köylü**  | Vampirleri bulur ve gündüz oylamasıyla köyden atar. Tek silahı: dikkat ve dil.                                       |
+| 🩺  | **Doktor** | Her gece birini korur (kendini de). Aynı kişiyi iki gece üst üste koruyamaz.                                         |
+| 👁️  | **Gözcü**  | Her gece bir kişinin vampir olup olmadığını öğrenir. Bilgiyi ne zaman açıklayacağı onun kumarı.                      |
+| 🏹  | **Avcı**   | Öldüğü an son bir atış hakkı olur: yanında birini götürür.                                                           |
 
 > Özel rolleri (Doktor, Gözcü, Avcı) oda kurucusu lobi ayarlarından açar; her biri bir köylünün yerine geçer. Vampir sayısı da değiştirilebilir.
 
@@ -94,12 +94,14 @@
 <td width="50%" valign="top">
 
 ### 🧛 Vampir-Köylü
+
 Klasik gece/gündüz döngüsü. Vampirler gece avlanır, köy gündüz oylar. Doktor, Gözcü ve Avcı ile her oyun başka türlü akar.
 
 </td>
 <td width="50%" valign="top">
 
 ### 🕵️ Ajan
+
 Herkes aynı **mekânı** bilir — biri hariç: **ajan**. Sırayla mekânla ilgili sorular sorun, mekânı belli etmeden ajanı bulun. Ajan ise soruları dinleyip mekânı tahmin etmeye çalışır.
 
 </td>
@@ -108,12 +110,12 @@ Herkes aynı **mekânı** bilir — biri hariç: **ajan**. Sırayla mekânla ilg
 
 ## 🎙️ Yan yana mı, uzaktan mı?
 
-| | 👥 **Yan Yana** | 🌐 **Online** |
-|---|---|---|
-| **Ne zaman?** | Aynı odadasınız, yüz yüze konuşuyorsunuz | Herkes başka yerde |
-| **Konuşma** | Masada, sesli | Oyunun içinde **sesli oda** |
-| **Gece** | Herkes ekrana dokunur, kimse ele vermez | Ana kanal susar; **vampirler kendi gizli kanalında** fısıldaşır |
-| **Gündüz** | Masada tartışma | Yaşayanlar konuşur, hayaletler susar |
+|               | 👥 **Yan Yana**                          | 🌐 **Online**                                                   |
+| ------------- | ---------------------------------------- | --------------------------------------------------------------- |
+| **Ne zaman?** | Aynı odadasınız, yüz yüze konuşuyorsunuz | Herkes başka yerde                                              |
+| **Konuşma**   | Masada, sesli                            | Oyunun içinde **sesli oda**                                     |
+| **Gece**      | Herkes ekrana dokunur, kimse ele vermez  | Ana kanal susar; **vampirler kendi gizli kanalında** fısıldaşır |
+| **Gündüz**    | Masada tartışma                          | Yaşayanlar konuşur, hayaletler susar                            |
 
 > 🔒 Sesli odanın kuralları sunucuda uygulanır: gece köylünün mikrofonu açılsa bile sesi kimseye gitmez. Vampir kanalını vampir olmayan hiç kimse duyamaz.
 
@@ -124,15 +126,18 @@ Herkes aynı **mekânı** bilir — biri hariç: **ajan**. Sırayla mekânla ilg
 <td width="65%" valign="top">
 
 ### 🌐 Tarayıcıda (herkes — iPhone dahil)
+
 **[gece-yarisi.fly.dev](https://gece-yarisi.fly.dev)** adresini aç, oyna. Telefonu **yan çevir**; ilk dokunuşta oyun tam ekrana geçer.
 
 **Uygulama gibi kullanmak için:**
+
 - **iPhone (Safari):** Paylaş <kbd>⬆️</kbd> → **Ana Ekrana Ekle**
 - **Android (Chrome):** Menü <kbd>⋮</kbd> → **Uygulamayı yükle** / **Ana ekrana ekle**
 
 ### 🤖 Android uygulaması (APK)
+
 1. **[gece-yarisi.fly.dev/indir](https://gece-yarisi.fly.dev/indir)** → **APK'yı İndir**
-2. İndirilen dosyayı aç. *"Bilinmeyen uygulamalara izin ver"* sorulursa tarayıcına izin ver.
+2. İndirilen dosyayı aç. _"Bilinmeyen uygulamalara izin ver"_ sorulursa tarayıcına izin ver.
 3. **Yükle**'ye dokun. Play Koruma uyarı verirse **Yine de yükle**.
 4. Yeni sürüm çıkınca aynı sayfadan indirip üzerine kur — verilerin kalır.
 
@@ -204,12 +209,12 @@ Herkes aynı **mekânı** bilir — biri hariç: **ajan**. Sırayla mekânla ilg
 
 <br/>
 
-| Katman | Teknoloji |
-|---|---|
+| Katman      | Teknoloji                                                      |
+| ----------- | -------------------------------------------------------------- |
 | Mobil + web | Expo (React Native), Expo Router, Reanimated, react-native-web |
-| Sunucu | Node.js, Socket.IO, saf TypeScript oyun motoru |
-| Ses | LiveKit (WebRTC) — iki kanal: ana + vampir gece kanalı |
-| Yayın | Fly.io (sunucu + web + APK aynı adreste) |
+| Sunucu      | Node.js, Socket.IO, saf TypeScript oyun motoru                 |
+| Ses         | LiveKit (WebRTC) — iki kanal: ana + vampir gece kanalı         |
+| Yayın       | Fly.io (sunucu + web + APK aynı adreste)                       |
 
 ```
 apps/mobile          Expo uygulaması (Android + web)

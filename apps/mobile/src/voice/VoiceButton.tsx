@@ -44,7 +44,8 @@ export function VoiceButton() {
       onPress={() => {
         void Haptics.selectionAsync();
         if (denied) return Alert.alert(t('voice.denied'), t('voice.deniedBody'));
-        if (silenced && !connecting) return Alert.alert(t('voice.silenced'), t('voice.silencedBody'));
+        if (silenced && !connecting)
+          return Alert.alert(t('voice.silenced'), t('voice.silencedBody'));
         void toggleMic();
       }}
       style={({ pressed }) => [

@@ -72,8 +72,9 @@ export class VoiceBot {
     // Sunucunun izin güncellemesi LiveKit'e ulaşsın diye kısa bekle, sonra yeniden yayınla.
     setTimeout(() => {
       const pubs = [...c.room.localParticipant!.trackPublications.keys()];
-      void Promise.all(pubs.map((sid) => c.room.localParticipant!.unpublishTrack(sid, false).catch(() => {})))
-        .then(() => (c.pub = null));
+      void Promise.all(
+        pubs.map((sid) => c.room.localParticipant!.unpublishTrack(sid, false).catch(() => {})),
+      ).then(() => (c.pub = null));
     }, 600);
   }
 
@@ -93,10 +94,9 @@ export class VoiceBot {
     if (!res.ok) return this.log(`⚠ ${this.tag(ch)} bilet yok: ${res.error}`);
     const { url, token } = res.data as { url: string; token: string };
     const room = new Room();
-    room
-      .on(RoomEvent.TrackSubscribed, (_t, _p, who) => {
-        this.log(`👂 ${this.tag(ch)} ${who.name || who.identity} sesini duyuyor`);
-      });
+    room.on(RoomEvent.TrackSubscribed, (_t, _p, who) => {
+      this.log(`👂 ${this.tag(ch)} ${who.name || who.identity} sesini duyuyor`);
+    });
     try {
       await room.connect(url, token, { autoSubscribe: true, dynacast: false });
     } catch (e) {

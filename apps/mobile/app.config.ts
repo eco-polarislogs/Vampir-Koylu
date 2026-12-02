@@ -67,7 +67,8 @@ const config: ExpoConfig = {
     [
       '@config-plugins/react-native-webrtc',
       {
-        microphonePermission: 'Online odalarda arkadaşlarınla sesli konuşabilmen için mikrofon gerekir.',
+        microphonePermission:
+          'Online odalarda arkadaşlarınla sesli konuşabilmen için mikrofon gerekir.',
       },
     ],
     './plugins/with-windows-cmake',
