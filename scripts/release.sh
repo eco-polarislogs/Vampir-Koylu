@@ -38,6 +38,8 @@ export JAVA_HOME="${JAVA_HOME:-/c/Program Files/Android/Android Studio/jbr}"
 export ANDROID_HOME="${ANDROID_HOME:-$(cygpath -w "$LOCALAPPDATA")\Android\Sdk}"
 SDK=$(cygpath -u "$ANDROID_HOME")
 BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
+# Simge, izinler, eklentiler app.config.ts'den native projeye yeniden işlensin.
+(cd apps/mobile && CI=1 npx expo prebuild -p android --no-install)
 (cd apps/mobile/android && EXPO_PUBLIC_SERVER_URL="$PUBLIC_URL" NODE_ENV=production ./gradlew --console=plain -PreactNativeArchitectures=arm64-v8a,armeabi-v7a assembleRelease)
 UNSIGNED=apps/mobile/android/app/build/outputs/apk/release/app-release.apk
 "$BT/apksigner.bat" sign --ks "$GY_KEYSTORE" --ks-key-alias "$GY_KEY_ALIAS" \
