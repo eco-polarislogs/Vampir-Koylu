@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr" translate="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <!-- Ölçek sabit: telefon dönünce sayfa yakınlaşmış/kaymış kalmasın. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="google" content="notranslate" />
+    <meta name="theme-color" content="#0A0B14" />
+    <meta
+      name="description"
+      content="Arkadaşlarınla oynanan vampir-köylü oyunu. Kurulum yok: oda kur, kodu paylaş, oyna."
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Gece Yarısı" />
+    <meta property="og:title" content="Gece Yarısı" />
+    <meta
+      property="og:description"
+      content="Köy uyuyor. Ama herkes değil. Tarayıcıda hemen oyna."
+    />
+    <meta property="og:image" content="/icon-1024.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-1024.png" />
+    <title>Gece Yarısı</title>
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        /* Hiçbir şey sayfayı taşırmasın (taşma telefonda sayfayı uzaklaştırır). */
+        overflow: hidden;
+        overscroll-behavior: none;
+        background: #0a0b14;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>Gece Yarısı'nı oynamak için JavaScript'i aç.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

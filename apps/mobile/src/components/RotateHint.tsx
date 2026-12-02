@@ -60,6 +60,8 @@ function Overlay() {
 const styles = StyleSheet.create({
   root: {
     ...StyleSheet.absoluteFill,
+    // Web'de sayfaya sabit: alttaki içerik taşsa bile perde tüm ekranı kaplar.
+    position: Platform.OS === 'web' ? ('fixed' as 'absolute') : 'absolute',
     zIndex: 1000,
     backgroundColor: colors.bg.base,
     alignItems: 'center',

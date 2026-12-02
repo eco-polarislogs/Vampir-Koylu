@@ -1,0 +1,15 @@
+{
+  "name": "Gece Yarısı",
+  "short_name": "Gece Yarısı",
+  "description": "Arkadaşlarınla oynanan vampir-köylü oyunu.",
+  "lang": "tr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0A0B14",
+  "theme_color": "#0A0B14",
+  "icons": [
+    { "src": "/icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }
+  ]
+}

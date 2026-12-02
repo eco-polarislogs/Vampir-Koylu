@@ -19,7 +19,7 @@ Bu doküman, kodun hazır olduğu noktadan Play Store'da yayına kadar **senin h
    ```
 4. Kontrol: `https://<uygulama-adı>.fly.dev/health` → `{"ok":true,...}` ve `/gizlilik` sayfası açılmalı.
 5. Uygulama adı `gece-yarisi` değilse şu iki yeri güncelle: `packages/shared/brand.json` → `serverUrl` ve `apps/mobile/eas.json` → `EXPO_PUBLIC_SERVER_URL`.
-6. `apps/server/public/gizlilik.html` içindeki `ILETISIM_EPOSTASI` yerine iletişim e-postanı yaz ve yeniden `fly deploy`.
+6. ~~Gizlilik sayfası iletişim e-postası~~ — yazıldı (solmazgulecren@gmail.com).
 
 ### Play Store olmadan herkese açık yayın (web + APK)
 

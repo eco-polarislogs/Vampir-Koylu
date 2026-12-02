@@ -42,7 +42,8 @@ export default function MainMenu() {
             style={[styles.title, { textShadowColor: theme.glow }]}
             accessibilityRole="header"
           >
-            {BRAND.name}
+            {/* Her ekranda iki satır: geniş ekranda tek satır ayın üstüne biniyordu. */}
+            {BRAND.name.replace(' ', '\n')}
           </Animated.Text>
           <Animated.View entering={FadeIn.delay(900).duration(900)} style={styles.ornament}>
             <View style={styles.ornLine} />

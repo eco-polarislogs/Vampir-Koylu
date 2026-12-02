@@ -7,7 +7,7 @@
 #
 # Ortam:
 #   GY_PUBLIC_URL  APK'nın bağlanacağı sunucu (varsayılan https://gece-yarisi.fly.dev)
-#   İmza: ~/.gece-yarisi/signing.env (GY_KEYSTORE, GY_KEY_ALIAS, GY_KEYSTORE_PASSWORD).
+#   İmza: ~/.gece-yarisi/signing.env (GY_KEYSTORE=C:/… düz eğik çizgiyle, GY_KEY_ALIAS, GY_KEYSTORE_PASSWORD).
 #   Bu anahtarı KAYBETME: başka anahtarla imzalanan sürüm eskisinin üzerine kurulamaz.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -38,7 +38,7 @@ export JAVA_HOME="${JAVA_HOME:-/c/Program Files/Android/Android Studio/jbr}"
 export ANDROID_HOME="${ANDROID_HOME:-$(cygpath -w "$LOCALAPPDATA")\Android\Sdk}"
 SDK=$(cygpath -u "$ANDROID_HOME")
 BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
-(cd apps/mobile/android && EXPO_PUBLIC_SERVER_URL="$PUBLIC_URL" NODE_ENV=production ./gradlew --console=plain assembleRelease)
+(cd apps/mobile/android && EXPO_PUBLIC_SERVER_URL="$PUBLIC_URL" NODE_ENV=production ./gradlew --console=plain -PreactNativeArchitectures=arm64-v8a,armeabi-v7a assembleRelease)
 UNSIGNED=apps/mobile/android/app/build/outputs/apk/release/app-release.apk
 "$BT/apksigner.bat" sign --ks "$GY_KEYSTORE" --ks-key-alias "$GY_KEY_ALIAS" \
   --ks-pass "pass:$GY_KEYSTORE_PASSWORD" --key-pass "pass:$GY_KEYSTORE_PASSWORD" \

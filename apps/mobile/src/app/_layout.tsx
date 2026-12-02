@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useFonts, Cinzel_600SemiBold, Cinzel_700Bold } from '@expo-google-fonts/cinzel';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { installWebAlert } from '../platform/web-alert';
+import { installWebFullscreen } from '../platform/web-fullscreen';
 import { RotateHint } from '../components/RotateHint';
 import { UpdateGate } from '../components/UpdateGate';
 import { getSocket } from '../net/socket';
@@ -16,6 +17,7 @@ import { colors } from '../theme/tokens';
 import { initVoice } from '../voice/engine';
 
 installWebAlert();
+installWebFullscreen();
 void SplashScreen.preventAutoHideAsync();
 void SystemUI.setBackgroundColorAsync(colors.bg.base);
 
