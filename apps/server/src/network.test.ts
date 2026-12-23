@@ -34,6 +34,8 @@ describe('ağ anahtarı (aynı Wi-Fi)', () => {
     expect(k).not.toContain('85');
     const headers = { 'fly-client-ip': '88.1.1.1' };
     expect(networkKey('10.0.0.1', headers, true)).toBe(networkKey('88.1.1.1', {}, false));
+    const cf = { 'cf-connecting-ip': '88.1.1.1', 'x-forwarded-for': '1.2.3.4, 88.1.1.1' };
+    expect(networkKey('10.0.0.1', cf, true)).toBe(networkKey('88.1.1.1', {}, false));
     expect(networkKey('10.0.0.1', headers, false)).toBe(networkKey('127.0.0.1', {}, false));
   });
 });

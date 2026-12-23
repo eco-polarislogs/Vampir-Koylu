@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { LIMITS, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from './constants';
+import { REACTION_IDS, type ReactionId } from './reactions';
 import type { EngineError, Environment, GameModeId, PlayerId, RoomCode } from './domain';
 
 /**
@@ -76,9 +77,14 @@ export const VVSettingsPatch = z
       })
       .partial()
       .strict(),
-    /** Özel köylü rolleri (Doktor, Gözcü, Avcı) açık/kapalı */
+    /** Özel roller (Doktor, Gözcü, Avcı, Soytarı) açık/kapalı */
     roles: z
-      .object({ doctor: z.boolean(), seer: z.boolean(), hunter: z.boolean() })
+      .object({
+        doctor: z.boolean(),
+        seer: z.boolean(),
+        hunter: z.boolean(),
+        jester: z.boolean(),
+      })
       .partial()
       .strict(),
     tieRule: z.enum(['NO_ELIMINATION', 'REVOTE_TIED']),
@@ -133,6 +139,19 @@ export const BallotPayload = z.object({ targetId: z.union([z.literal('SKIP'), Pl
 export const RespondProposalPayload = z.object({ approve: z.boolean() });
 export const GuessLocationPayload = z.object({ locationId: z.string().min(1).max(40) });
 export const ExtendPayload = z.object({ seconds: z.number().int().min(1).max(300) });
+
+export const ReactPayload = z.object({
+  id: z.enum(REACTION_IDS),
+  targetId: PlayerIdSchema.optional(),
+});
+export type ReactPayload = z.infer<typeof ReactPayload>;
+
+/** Bir oyuncunun gönderdiği hazır tepki. */
+export interface ReactionMessage {
+  from: PlayerId;
+  id: ReactionId;
+  targetId?: PlayerId;
+}
 
 /* ───────────────────────── ses (online) ───────────────────────── */
 
@@ -246,6 +265,9 @@ export interface ClientToServerEvents {
   /** Avcı: ölünce son atış. */
   'game:hunterShoot': Cmd<{ targetId: PlayerId }>;
 
+  /** Hazır tepki ("Bence Ali!", 😂…). Gece kapalı; hayaletlerinkini yalnızca hayaletler görür. */
+  'game:react': Cmd<ReactPayload>;
+
   'mod:advance': Bare;
   'mod:openVote': Bare;
   'mod:extend': Cmd<{ seconds: number }>;
@@ -266,6 +288,7 @@ export interface ServerToClientEvents<G = unknown, S = unknown, SP = unknown> {
   'system:notice': (msg: { code: string }) => void;
   /** Tam oda görünümü — her değişiklikte yeniden gönderilir (≤16 oyuncu için birkaç KB). */
   'room:view': (view: RoomView<G, S, SP>) => void;
+  'game:reaction': (msg: ReactionMessage) => void;
   /** Bu cihaz artık odada değil (atıldı / oda kapandı). */
   'room:closed': (msg: { code: RoomCode; reason: 'KICKED' | 'LEFT' }) => void;
 }

@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import type { PlayerId } from '@gece-yarisi/shared';
 import { errorText } from '../../i18n/errors';
 import { api } from '../../net/api';
 import { colors, fonts, radius, space, type } from '../../theme/tokens';
-import { Avatar } from '../Avatar';
 import { Button } from '../ui/Button';
 import { type GameProps, nameOf, seatPlayers, useArmed } from './context';
+import { FallScene } from './FallScene';
 import { ModeratorPanel } from './ModeratorPanel';
 import { PhaseHeader } from './PhaseHeader';
 import { PlayerTile, TileGrid } from './PlayerTile';
@@ -51,7 +50,7 @@ export function HunterScreen({ view, game }: GameProps) {
         accent={ACCENT}
         endsAt={game.phaseEndsAt}
         pausedMs={game.pausedRemainingMs}
-        totalMs={(h.shot ? 4 : view.settings.vv.timers.hunterSec) * 1000}
+        totalMs={(h.shot ? 5 : view.settings.vv.timers.hunterSec) * 1000}
       />
       <View style={styles.body}>
         <TileGrid
@@ -124,19 +123,13 @@ function ShotResult({ view, game }: GameProps) {
   }, []);
   if (!victim) return null;
   return (
-    <Animated.View entering={FadeIn.duration(300)} pointerEvents="none" style={styles.overlay}>
-      <Animated.View entering={ZoomIn.delay(100).duration(400)} style={styles.card}>
-        <Avatar avatar={victim.avatar} nickname={victim.nickname} size={72} />
-        <Text style={styles.cardTitle}>
-          {t('game.hunter.result', { hunter: nameOf(view, h.id), name: victim.nickname })}
-        </Text>
-        {seat?.roleId && (
-          <Text style={styles.cardSub}>
-            {t('game.day.killedRole', { role: t(`game.roles.${seat.roleId}`) })}
-          </Text>
-        )}
-      </Animated.View>
-    </Animated.View>
+    <FallScene
+      kind="shot"
+      player={victim}
+      caption={t('game.hunter.lastArrow')}
+      title={t('game.hunter.result', { hunter: nameOf(view, h.id), name: victim.nickname })}
+      roleId={seat?.roleId}
+    />
   );
 }
 

@@ -18,6 +18,7 @@ import Animated, {
 import { createRng } from '@gece-yarisi/game-engine';
 import type { PhaseTheme } from '../../theme/phase';
 import { colors, fonts, motion, type } from '../../theme/tokens';
+import { Scene, SCENE_MS, type SceneKind } from './cinema';
 import { Glyph, type PhaseIcon } from './PhaseHeader';
 
 /** Ekranın tamamını (GameScreen iç boşluğu ve kamera çentiği dahil) kaplayan katman. */
@@ -26,20 +27,24 @@ const FULL = { position: 'absolute', top: -60, bottom: -60, left: -120, right: -
 export interface TransitionScene {
   key: string;
   title: string;
+  subtitle?: string;
   icon: PhaseIcon;
   theme: PhaseTheme;
+  /** Vampir-Köylü sahneleri (ay, gün doğumu, kalabalık…); yoksa sade ikonlu geçiş (Ajan modu). */
+  kind?: SceneKind;
+  round: number;
 }
 
 /**
- * Faz grubu değişince (gece → gündüz → oylama → gece) 1,2 sn'lik sinematik geçiş:
- * yeni fazın renkleri ekranı kaplar, ay/güneş yükselir, başlık belirir. Bu sırada dokunma
+ * Faz grubu değişince (gece → gündüz → oylama → gece) kısa sinematik geçiş: ay köyün üstüne
+ * yükselir ve pencereler söner, güneş doğar ya da meşaleli kalabalık toplanır (cinema.tsx). Bu sırada dokunma
  * kilitlidir — yanlışlıkla bir önceki fazın düğmesine basılmasın. İlk açılışta ve
  * "animasyonları azalt" açıkken gösterilmez.
  */
 /** Faz geçişinden sonra açılan kartların bekleme süresi (sinematik üstüne binmesin). */
 export function useAfterTransitionDelay(): number {
   const reduced = useReducedMotion();
-  return reduced ? 0 : motion.phaseCinematicMs - 100;
+  return reduced ? 0 : SCENE_MS.day - 100;
 }
 
 export function PhaseTransition({ scene }: { scene: TransitionScene }) {
@@ -51,7 +56,10 @@ export function PhaseTransition({ scene }: { scene: TransitionScene }) {
     if (scene.key === firstKey.current || reduced) return;
     firstKey.current = scene.key;
     setShown(scene);
-    const id = setTimeout(() => setShown(null), motion.phaseCinematicMs);
+    const id = setTimeout(
+      () => setShown(null),
+      scene.kind ? SCENE_MS[scene.kind] : motion.phaseCinematicMs,
+    );
     return () => clearTimeout(id);
     // Yalnızca sahne anahtarı değişince tetiklenir; başlık güncellemeleri geçişi yeniden başlatmaz.
   }, [scene.key, reduced]);
@@ -66,6 +74,24 @@ export function PhaseTransition({ scene }: { scene: TransitionScene }) {
       accessibilityLiveRegion="polite"
       accessibilityLabel={shown.title}
     >
+      {shown.kind ? (
+        <Scene
+          kind={shown.kind}
+          title={shown.title}
+          subtitle={shown.subtitle}
+          round={shown.round}
+        />
+      ) : (
+        <PlainScene shown={shown} />
+      )}
+    </Animated.View>
+  );
+}
+
+/** Ajan modunun sade geçişi: renk + ikon + başlık. */
+function PlainScene({ shown }: { shown: TransitionScene }) {
+  return (
+    <>
       <LinearGradient colors={shown.theme.gradient} style={StyleSheet.absoluteFill} />
       <Animated.View
         entering={FadeInDown.delay(120).duration(650).easing(Easing.out(Easing.cubic))}
@@ -81,7 +107,7 @@ export function PhaseTransition({ scene }: { scene: TransitionScene }) {
         </View>
         <Text style={[styles.title, { textShadowColor: shown.theme.glow }]}>{shown.title}</Text>
       </Animated.View>
-    </Animated.View>
+    </>
   );
 }
 

@@ -163,7 +163,8 @@
     "PLAYERS_OFFLINE": "{{count}} oyuncunun bağlantısı kopuk",
     "TWO_SPIES_NEED_PLAYERS": "2 ajan için en az {{min}} oyuncu gerekli",
     "SPY_NO_MODERATOR": "Ajan modunda oyuncu-moderatör olamaz",
-    "INVALID_SPY_COUNT": "Geçersiz ajan sayısı"
+    "INVALID_SPY_COUNT": "Geçersiz ajan sayısı",
+    "TOO_MANY_ROLES": "Bu kadar oyuncuya en fazla {{max}} özel rol"
   },
   "game": {
     "roles": {
@@ -171,18 +172,21 @@
       "villager": "Köylü",
       "doctor": "Doktor",
       "seer": "Gözcü",
-      "hunter": "Avcı"
+      "hunter": "Avcı",
+      "jester": "Soytarı"
     },
     "teams": {
       "VAMPIRES": "VAMPİRLER",
-      "VILLAGE": "KÖY"
+      "VILLAGE": "KÖY",
+      "JESTER": "TEK BAŞINA"
     },
     "roleDesc": {
       "vampire": "Her gece bir kurban seç. Gündüz şüpheyi üstünden at.",
       "villager": "Vampirleri bul ve gündüz oylamasıyla köyden at.",
       "doctor": "Her gece birini koru; vampirler ona dokunamaz. Aynı kişiyi iki gece üst üste koruyamazsın.",
       "seer": "Her gece bir kişiye bak ve vampir olup olmadığını öğren. Bilgiyi dikkatli kullan.",
-      "hunter": "Öldüğün an son bir atış hakkın olur: yanında birini götür."
+      "hunter": "Öldüğün an son bir atış hakkın olur: yanında birini götür.",
+      "jester": "Köyü kandır: oylamayla köyden atılırsan oyunu tek başına SEN kazanırsın. Gece ölürsen kaybedersin."
     },
     "allies": "MÜTTEFİKİN",
     "remaining": "Kalan süre {{time}}",
@@ -248,7 +252,9 @@
       "no": "Hayır",
       "responded": "Cevabın: {{answer}}",
       "ghostBanner": "Hayalet modundasın — izliyorsun",
-      "emptyHistory": "Henüz bir şey olmadı."
+      "emptyHistory": "Henüz bir şey olmadı.",
+      "noKillSub": "Köy derin bir nefes aldı.",
+      "foundCaption": "Sabah kapısı hiç açılmadı…"
     },
     "history": {
       "night": "Gece {{round}}",
@@ -276,7 +282,8 @@
       "waitHint": "{{name}} son atışını yapıyor…",
       "pick": "Bir oyuncu seç",
       "shoot": "{{name}} oyuncusunu vur",
-      "result": "{{hunter}}, {{name}} oyuncusunu vurdu!"
+      "result": "{{hunter}}, {{name}} oyuncusunu vurdu!",
+      "lastArrow": "Avcının son oku yayından çıktı"
     },
     "voting": {
       "title": "Oylama",
@@ -299,7 +306,9 @@
       "tie": "Eşitlik! Kimse elenmedi",
       "skipped": "Köy kimseyi atmadı",
       "revote": "Eşitlik — tekrar oylanıyor",
-      "wasRole": "{{role}} idi"
+      "wasRole": "{{role}} idi",
+      "decided": "Köy kararını verdi · {{count}} oy",
+      "vampireStill": "Vampirler hâlâ aranızda…"
     },
     "over": {
       "rounds": "{{count}} TUR",
@@ -310,11 +319,13 @@
       "roles": "ROLLER AÇIKLANDI",
       "firstDeath": "İLK ÖLEN",
       "mostVoted": "EN ÇOK OY",
-      "survivors": "HAYATTA KALAN",
+      "survivors": "HAYATTA",
       "playAgain": "Tekrar Oyna",
       "waitingHost": "Kurucu yeni oyunu başlatabilir",
       "menu": "Ana Menü",
-      "died": "öldü"
+      "died": "öldü",
+      "JESTER": "Soytarı Kazandı",
+      "jesterBody": "Köy onu suçlu sanıp kapı dışarı etti. Oysa tek istediği buydu."
     },
     "mod": {
       "panel": "MODERATÖR",
@@ -338,6 +349,25 @@
       "offline": "bağlı değil",
       "nightVotes": "Vampir seçimleri",
       "ballots": "Oylar"
+    },
+    "scene": {
+      "night": "Köy uyuyor. Ama herkes değil.",
+      "nightRed": "Kızıl ay yükseldi. Zaman daralıyor.",
+      "day": "Horozlar ötüyor, köy uyanıyor…",
+      "vote": "Köy meydanda toplandı.",
+      "hunter": "Son bir ok kaldı.",
+      "overVillage": "Güneş köyün üzerine yeniden doğdu.",
+      "overVampires": "Karanlık köyü yuttu.",
+      "overJester": "Bütün köy oyuna geldi!"
+    },
+    "fall": {
+      "hidden": "Rolünü yanında götürdü…",
+      "vampire": "Bir vampir eksildi!",
+      "vampire_exile": "Vampirdi! Köy haklı çıktı.",
+      "innocent": "Masumdu…",
+      "innocent_exile": "Masumdu… Köy yanıldı.",
+      "jester": "Soytarının oyunu burada bitti.",
+      "jester_exile": "Tam da bunu istiyordu! Köyü kandırdı."
     }
   },
   "errors": {
@@ -376,7 +406,7 @@
       },
       {
         "h": "Özel roller",
-        "b": "Kurucu ayarlardan açabilir; her biri bir köylünün yerine geçer. Doktor: her gece birini korur (kendini de), aynı kişiyi iki gece üst üste koruyamaz. Gözcü: her gece bir kişinin vampir olup olmadığını öğrenir. Avcı: öldüğü an son bir atışla yanında birini götürür."
+        "b": "Kurucu ayarlardan açabilir; her biri bir köylünün yerine geçer. Doktor: her gece birini korur (kendini de), aynı kişiyi iki gece üst üste koruyamaz. Gözcü: her gece bir kişinin vampir olup olmadığını öğrenir. Avcı: öldüğü an son bir atışla yanında birini götürür. Soytarı: ne köylü ne vampirdir; köy onu oylamayla atarsa oyunu tek başına kazanır."
       },
       {
         "h": "Gece",
@@ -384,7 +414,7 @@
       },
       {
         "h": "Gündüz",
-        "b": "Sabah kimin öldüğü açıklanır. Konuşun, şüphelerinizi tartışın. Biri “Oylamayı Başlat” der; yaşayanların çoğunluğu onaylarsa oylama açılır. Süre biterse oylama kendiliğinden açılır."
+        "b": "Sabah kimin öldüğü açıklanır. Konuşun, şüphelerinizi tartışın. Biri “Oylamayı Başlat” der; yaşayanların çoğunluğu onaylarsa oylama açılır. Süre biterse oylama kendiliğinden açılır. Konuşmak istemeyen, konuşma balonu düğmesinden hazır tepki gönderebilir."
       },
       {
         "h": "Oylama",
@@ -392,7 +422,7 @@
       },
       {
         "h": "İpuçları",
-        "b": "Rolünü unutursan gündüz “Rolüm” düğmesine basılı tut. Faz değişince telefon titrer — gözlerini açma vakti. Oyun bitince kurucu “Tekrar Oyna” ile aynı lobiye döner."
+        "b": "Rolünü unutursan gündüz “Rolüm” düğmesine basılı tut. Faz değişince telefon titrer — gözlerini açma vakti. Oyun bitince kurucu “Tekrar Oyna” ile aynı lobiye döner. Yan yana oynarken sahne sesleri yalnızca kurucunun telefonundan gelir; hoparlör düğmesiyle kendi telefonunda da açabilirsin."
       }
     ],
     "spyTitle": "Ajan modu"
@@ -490,5 +520,43 @@
   "rotate": {
     "title": "Telefonu yan çevir",
     "body": "Gece Yarısı yatay oynanır. Ekran döndürme kilidi açıksa kapat."
+  },
+  "react": {
+    "open": "Tepki gönder",
+    "title": "Mikrofonsuz da söyle",
+    "ghost": "Hayaletsin: tepkini yalnızca diğer hayaletler görür",
+    "pick": "“{{label}}” — kim?",
+    "label": {
+      "suspect": "Bence o!",
+      "trust": "O masum",
+      "quiet": "Çok sessiz…",
+      "innocent": "Yemin ederim masumum",
+      "agree": "Katılıyorum",
+      "disagree": "Hiç sanmıyorum",
+      "shock": "Yok artık!",
+      "think": "Bir işler dönüyor",
+      "laugh": "Güldürme beni",
+      "vote": "Hadi oylayalım",
+      "wait": "Durun, acele yok",
+      "rest": "Huzur içinde yat"
+    },
+    "say": {
+      "suspect": "Bence {{name}}!",
+      "trust": "Bence {{name}} masum",
+      "quiet": "{{name}} çok sessiz…",
+      "innocent": "Yemin ederim masumum!",
+      "agree": "Katılıyorum",
+      "disagree": "Hiç sanmıyorum",
+      "shock": "Yok artık!",
+      "think": "Bir işler dönüyor…",
+      "laugh": "Güldürme beni",
+      "vote": "Hadi oylayalım!",
+      "wait": "Durun, acele yok!",
+      "rest": "Huzur içinde yat"
+    }
+  },
+  "sound": {
+    "mute": "Sesleri kapat",
+    "unmute": "Sesleri aç"
   }
 }

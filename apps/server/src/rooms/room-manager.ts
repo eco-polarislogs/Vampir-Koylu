@@ -1,6 +1,8 @@
 import { randomInt } from 'node:crypto';
 import {
   LIMITS,
+  REACTION_COOLDOWN_MS,
+  reactionById,
   type AckResponse,
   type CreateRoomData,
   type Environment,
@@ -10,6 +12,8 @@ import {
   type JoinRoomData,
   type PlayerId,
   type NearbyRoom,
+  type ReactionMessage,
+  type ReactPayload,
   type RoleId,
   type RoomCode,
   type RoomView,
@@ -41,6 +45,8 @@ export type AppRoomView = RoomView<GameView, GameSettings, SpyGameSettings>;
 export interface Transport {
   view(playerId: PlayerId, view: AppRoomView): void;
   closed(playerId: PlayerId, msg: { code: RoomCode; reason: 'KICKED' | 'LEFT' }): void;
+  /** Hazır tepki: yalnızca görmeye hakkı olanlara gönderilir. */
+  reaction?(playerId: PlayerId, msg: ReactionMessage): void;
   /** Online odanın ses planı değişmiş olabilir; null = oda kapandı ya da sesli değil. */
   voice?(code: RoomCode, plan: VoicePlan | null): void;
 }
@@ -53,6 +59,8 @@ interface Member {
   connected: boolean;
   /** Oyun sırasında ayrıldı; isim geçmişte çözülsün diye lobiye dönene kadar tutulur. */
   left: boolean;
+  /** Son hazır tepkinin zamanı (bekleme süresi için) */
+  reactedAt?: number;
   cancelGrace?: () => void;
 }
 
@@ -349,6 +357,44 @@ export class RoomManager {
     if (!res.ok) return err(res.error);
     room.game = res.state;
     this.afterGameChange(room);
+    return ok(null);
+  }
+
+  /**
+   * Hazır tepki. Konuşma kurallarıyla aynı mantık: gece (ve rol açılışında) kimse "konuşamaz",
+   * hayaletlerin tepkisini yalnızca ölüler ve moderatör görür — ölen, bildiğini yaşayana sızdıramaz.
+   */
+  react(actor: PlayerId, p: ReactPayload): Result {
+    const room = this.roomOf(actor);
+    if (!room) return err('NOT_IN_ROOM');
+    const game = room.game;
+    if (!game || game.phase === 'NIGHT' || game.phase === 'ROLE_REVEAL') return err('WRONG_PHASE');
+
+    /** Oyunda söz hakkı olmayan: ölü, ayrılmış, yakalanmış ajan ya da izleyici. */
+    const inPlay = (id: PlayerId) => {
+      if (game.mode === 'SPY') return !!game.seats[id]?.active && !game.seats[id].caught;
+      return !!game.seats[id]?.alive;
+    };
+    const isOut = (id: PlayerId) =>
+      game.phase !== 'GAME_OVER' && id !== game.moderatorId && !inPlay(id);
+
+    if (reactionById(p.id).target) {
+      const t = p.targetId;
+      if (!t || t === actor || !game.seats[t] || isOut(t)) return err('INVALID_TARGET');
+    }
+    const m = room.members.get(actor)!;
+    const now = this.clock.now();
+    if (m.reactedAt !== undefined && now - m.reactedAt < REACTION_COOLDOWN_MS)
+      return err('RATE_LIMITED');
+    m.reactedAt = now;
+
+    const msg: ReactionMessage = { from: actor, id: p.id };
+    if (reactionById(p.id).target) msg.targetId = p.targetId;
+    const ghost = isOut(actor);
+    for (const other of activeMembers(room)) {
+      if (ghost && !isOut(other.id) && other.id !== game.moderatorId) continue;
+      this.transport.reaction?.(other.id, msg);
+    }
     return ok(null);
   }
 

@@ -6,7 +6,9 @@ import {
 } from '@gece-yarisi/shared';
 import type { GameSettings, GameView, SpyGameSettings } from '@gece-yarisi/game-engine';
 import { useConnection } from '../store/connection';
+import { pushReaction } from '../store/reactions';
 import { useRoom } from '../store/room';
+import { playSound } from '../sound/engine';
 import { resolveServerUrl } from './config';
 import { clearSessionToken, loadSessionToken, saveSessionToken } from './identity';
 import { resetProfile } from '../store/profile';
@@ -17,6 +19,7 @@ export type GameSocket = Socket<
 >;
 
 let socket: GameSocket | null = null;
+let lastPop = 0;
 
 /** Tekil bağlantı. Ekranlar doğrudan socket'e değil, store'lara bakar. */
 export function getSocket(): GameSocket {
@@ -53,6 +56,13 @@ export function getSocket(): GameSocket {
   s.on('connect_error', () => set({ status: 'offline' }));
 
   s.on('room:view', (view) => useRoom.setState({ view, closedReason: null }));
+  s.on('game:reaction', (msg) => {
+    pushReaction(msg);
+    // Herkes aynı anda basınca patlamış mısıra dönmesin.
+    const now = Date.now();
+    if (now - lastPop > 900) playSound('pop', 0.6);
+    lastPop = now;
+  });
   s.on('room:closed', (msg) => {
     const current = useRoom.getState().view;
     if (current && current.code !== msg.code) return;

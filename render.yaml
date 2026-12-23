@@ -1,0 +1,18 @@
+# Render: oyunun sunucusu + web sürümü tek serviste. main'e push → kendiliğinden yayınlanır.
+services:
+  - type: web
+    name: gece-yarisi
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    envVars:
+      - key: TRUST_PROXY
+        value: '1'
+      # Online sesli oda (LiveKit Cloud). Değerleri Render panelinden gir; boşsa oyun sessiz çalışır.
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false

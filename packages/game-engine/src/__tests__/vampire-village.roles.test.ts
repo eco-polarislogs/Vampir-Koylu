@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { VV } from '../index';
 import { createGame } from './harness';
 
-const ALL = { doctor: true, seer: true, hunter: true };
+const ALL = { doctor: true, seer: true, hunter: true, jester: false };
+const ONLY_JESTER = { doctor: false, seer: false, hunter: false, jester: true };
 
 describe('özel roller — kurulum', () => {
   it('açık roller birer kişiye dağıtılır, kalanlar köylü olur', () => {
@@ -180,5 +181,50 @@ describe('Avcı', () => {
     g.expire();
     expect(g.lastLog('HUNTER_SHOT')).toMatchObject({ victim: null });
     expect(g.state.phase).toBe('DAY_DISCUSSION');
+  });
+});
+
+describe('Soytarı', () => {
+  it('ne köy ne vampir takımındandır; bir köylünün yerine geçer', () => {
+    const g = createGame({ players: 6, settings: { roles: ONLY_JESTER } });
+    expect(g.state.seats[g.byRole('jester')]!.team).toBe('JESTER');
+    expect(g.villagers()).toHaveLength(4);
+  });
+
+  it('köy onu oylamayla atarsa sonuç ekranından sonra oyunu tek başına kazanır', () => {
+    const g = createGame({ players: 6, settings: { roles: ONLY_JESTER } });
+    const jester = g.byRole('jester');
+    g.ackAll().night(null).toDiscussion().expire().voteAll(jester);
+    expect(g.state.phase).toBe('VOTE_RESULT');
+    expect(g.state.winner).toBeNull(); // önce kim olduğu görünsün
+    g.expire();
+    expect(g.state.phase).toBe('GAME_OVER');
+    expect(g.state.winner).toBe('JESTER');
+  });
+
+  it('gece öldürülürse kazanamaz, oyun sürer', () => {
+    const g = createGame({ players: 7, settings: { vampireCount: 1, roles: ONLY_JESTER } });
+    g.ackAll().night(g.byRole('jester')).toDiscussion();
+    expect(g.state.winner).toBeNull();
+  });
+
+  it('gözcüye "vampir değil" görünür — soytarı olduğu sızmaz', () => {
+    const g = createGame({ players: 6, settings: { roles: { ...ONLY_JESTER, seer: true } } });
+    g.ackAll();
+    const seer = g.byRole('seer');
+    const jester = g.byRole('jester');
+    g.act({ type: 'NIGHT_ACTION', actor: seer, targetId: jester });
+    const view = VV.projectView(g.state, seer);
+    expect(view.me.inspections).toEqual({ [jester]: 'VILLAGE' });
+    expect(view.log.find((l) => l.type === 'INSPECT')).toMatchObject({ team: 'VILLAGE' });
+    expect(view.players.find((p) => p.id === jester)!.roleId).toBeUndefined();
+  });
+
+  it('4 kişide dört özel rol birden açılamaz', () => {
+    const issues = VV.validateSettings(
+      { ...VV.defaultSettings(4), roles: { ...ALL, jester: true } },
+      ['a', 'b', 'c', 'd'],
+    );
+    expect(issues).toEqual([{ code: 'TOO_MANY_ROLES', params: { max: 3 } }]);
   });
 });

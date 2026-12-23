@@ -9,7 +9,7 @@
  * Seçenekler: --url <adres>  --players <n>  --seed <n>  --env LOCAL|ONLINE  --mode VAMPIRE_VILLAGE|SPY
  *             --spare <takma ad>  (vampir botlar bu oyuncuyu gece hedef almaz; tekrarlanabilir)
  *             --passive  (botlar öneri yapmaz/oy vermez — moderatör ve süre testleri için)
- *             --roles doctor,seer,hunter  (kendi kurduğu odada özel rolleri açar)
+ *             --roles doctor,seer,hunter,jester  (kendi kurduğu odada özel rolleri açar)
  *             --lobby  (oda kurup lobide bekler; telefondan yakındaki odalarla katılmayı denemek için)
  *             --hunt <takma ad>  (vampir botlar gece önce bu oyuncuyu hedef alır)
  *             --voice  (online odada botlar sesli kanala girer; yayınları SESSİZ)
@@ -74,6 +74,7 @@ const PHASE_TR: Record<VV.VVPhase | SPY.SpyPhase, string> = {
 const WINNER_TR: Record<string, string> = {
   VAMPIRES: 'VAMPİRLER 🧛',
   VILLAGE: 'KÖYLÜLER 🌾',
+  JESTER: 'SOYTARI 🃏',
   SPY: 'AJAN 🕵️',
   AGENTS: 'SAKİNLER 🏘️',
 };
@@ -184,6 +185,7 @@ function createNarrator() {
             doctor: 'Doktor 🩺',
             seer: 'Gözcü 👁️',
             hunter: 'Avcı 🏹',
+            jester: 'Soytarı 🃏',
             spy: 'Ajan 🕵️',
             agent: 'Sakin',
           }) as Record<string, string>

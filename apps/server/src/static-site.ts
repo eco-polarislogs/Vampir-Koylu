@@ -14,6 +14,7 @@ const TYPES: Record<string, string> = {
   '.ico': 'image/x-icon',
   '.ttf': 'font/ttf',
   '.woff2': 'font/woff2',
+  '.mp3': 'audio/mpeg',
   '.apk': 'application/vnd.android.package-archive',
 };
 

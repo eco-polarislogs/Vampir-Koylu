@@ -6,7 +6,9 @@ import { colors, fonts, space, type } from '../../theme/tokens';
 import { confirmLeave } from '../../net/leave';
 import { IconButton } from '../ui/IconButton';
 import { VoiceButton } from '../../voice/VoiceButton';
+import { SoundButton } from '../../sound/SoundButton';
 import { CountdownRing } from './CountdownRing';
+import { ReactionButton } from './Reactions';
 
 export type PhaseIcon = 'moon' | 'sun' | 'scales' | 'spy' | 'target';
 
@@ -90,6 +92,8 @@ export function PhaseHeader(props: {
     <View style={styles.row}>
       <IconButton icon="exit" label={t('lobby.leave')} onPress={() => confirmLeave(true)} />
       <VoiceButton />
+      <SoundButton />
+      <ReactionButton />
       <Glyph icon={props.icon} color={props.onLight ? '#B45309' : props.accent} />
       <View style={styles.titles}>
         <Text style={[styles.title, props.onLight && styles.titleLight]} accessibilityRole="header">
@@ -115,7 +119,7 @@ export function PhaseHeader(props: {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 2, minHeight: 52 },
   titles: { flexShrink: 1 },
   title: { fontFamily: fonts.display, fontSize: type.lg + 2, color: colors.text.primary },
   titleLight: {

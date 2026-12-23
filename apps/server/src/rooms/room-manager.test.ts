@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ROOM_CODE_ALPHABET, type PlayerId } from '@gece-yarisi/shared';
+import { ROOM_CODE_ALPHABET, type PlayerId, type ReactionMessage } from '@gece-yarisi/shared';
 import { createRng, type VV } from '@gece-yarisi/game-engine';
 import { ManualClock } from '../clock';
 import { RoomManager, type AppRoomView } from './room-manager';
@@ -11,6 +11,7 @@ function setup() {
   const views = new Map<PlayerId, AppRoomView>();
   const sent: { to: PlayerId; view: AppRoomView }[] = [];
   const closed: { to: PlayerId; reason: string }[] = [];
+  const reactions: { to: PlayerId; msg: ReactionMessage }[] = [];
   const m = new RoomManager({
     clock,
     rng: createRng(7),
@@ -20,6 +21,7 @@ function setup() {
         views.set(to, view);
         sent.push({ to, view });
       },
+      reaction: (to, msg) => reactions.push({ to, msg }),
       closed: (to, msg) => {
         views.delete(to);
         closed.push({ to, reason: msg.reason });
@@ -42,7 +44,7 @@ function setup() {
     }
     return { code, ids };
   };
-  return { clock, m, views, sent, closed, expectOk, room };
+  return { clock, m, views, sent, closed, reactions, expectOk, room };
 }
 
 let t: ReturnType<typeof setup>;
@@ -363,5 +365,54 @@ describe('Ajan modu', () => {
       if (game.seats[to]!.roleId === 'spy') expect(json).not.toContain(`"${game.locationId}"`);
       else expect(json).not.toContain('"roleId":"spy"');
     }
+  });
+});
+
+describe('hazır tepkiler', () => {
+  const game = (code: string) => t.m.peekGame(code) as VV.VVState;
+
+  /** Oyunu başlatır, gece 1'de `victim` ölür ve tartışmaya gelinir. */
+  function toDay(n = 6) {
+    const { code, ids } = t.room(n);
+    t.expectOk(t.m.start('p1'));
+    for (const id of ids) t.m.act(id, (actor) => ({ type: 'ACK_REVEAL', actor }));
+    const vamp = ids.find((id) => game(code).seats[id]!.team === 'VAMPIRES')!;
+    const victim = ids.find((id) => id !== vamp)!;
+    expect(t.m.react(vamp, { id: 'laugh' })).toEqual({ ok: false, error: 'WRONG_PHASE' });
+    t.m.act(vamp, (actor) => ({ type: 'NIGHT_ACTION', actor, targetId: victim }));
+    t.clock.advanceToNext();
+    expect(game(code).phase).toBe('DAY_DISCUSSION');
+    return { code, ids, vamp, victim, living: ids.filter((id) => id !== victim) };
+  }
+
+  it('yaşayanın tepkisi herkese gider; hayaletinki yaşayanlara GİTMEZ', () => {
+    const { ids, living, victim } = toDay();
+    const [a, b] = living as [string, string];
+    t.expectOk(t.m.react(a, { id: 'suspect', targetId: b }));
+    expect(t.reactions.map((r) => r.to).sort()).toEqual([...ids].sort());
+    expect(t.reactions[0]!.msg).toEqual({ from: a, id: 'suspect', targetId: b });
+
+    t.reactions.length = 0;
+    t.expectOk(t.m.react(victim, { id: 'suspect', targetId: a }));
+    expect(t.reactions.map((r) => r.to)).toEqual([victim]);
+  });
+
+  it('hedefli tepki geçerli bir hedef ister; hızlı tekrar engellenir', () => {
+    const { living, victim } = toDay();
+    const [a] = living as [string];
+    for (const targetId of [undefined, a, victim, 'yok'])
+      expect(t.m.react(a, { id: 'suspect', targetId })).toEqual({
+        ok: false,
+        error: 'INVALID_TARGET',
+      });
+    t.expectOk(t.m.react(a, { id: 'laugh' }));
+    expect(t.m.react(a, { id: 'laugh' })).toEqual({ ok: false, error: 'RATE_LIMITED' });
+    t.clock.advance(1_500);
+    t.expectOk(t.m.react(a, { id: 'laugh' }));
+  });
+
+  it('lobide tepki yok', () => {
+    t.room(4);
+    expect(t.m.react('p1', { id: 'laugh' })).toEqual({ ok: false, error: 'WRONG_PHASE' });
   });
 });

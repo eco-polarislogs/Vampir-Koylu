@@ -13,16 +13,19 @@ import { colors } from '../../theme/tokens';
 import { Atmosphere } from '../Atmosphere';
 import { DaySky } from '../DaySky';
 import { DayScreen } from './DayScreen';
+import type { SceneKind } from './cinema';
 import { PhaseTransition, type TransitionScene } from './effects';
 import { GameOverScreen } from './GameOverScreen';
 import { HunterScreen } from './HunterScreen';
 import { NightScreen } from './NightScreen';
+import { ReactionTray } from './Reactions';
 import { RevealScreen } from './RevealScreen';
 import { VotingScreen } from './VotingScreen';
 import { SpyGameOverScreen } from '../spy/SpyGameOverScreen';
 import { SpyQuestioningScreen } from '../spy/SpyQuestioningScreen';
 import { SpyRevealScreen } from '../spy/SpyRevealScreen';
 import { SpyVoteScreen } from '../spy/SpyVoteScreen';
+import { useGameSounds } from '../../sound/useGameSounds';
 
 const THEMES: Record<string, PhaseTheme> = {
   night: { gradient: ['#10164a', '#05060E'], accent: colors.night.accent, glow: colors.night.glow },
@@ -34,7 +37,8 @@ const THEMES: Record<string, PhaseTheme> = {
     glow: colors.day.glow,
   },
   overVampires: { gradient: ['#3a0812', '#05060E'], accent: colors.blood.base, glow: '#FF6B81' },
-  hunter: { gradient: ['#3a1a08', colors.bg.base], accent: '#FB923C', glow: '#FDC08F' },
+  overJester: { gradient: ['#4A0F4E', '#0B0618'], accent: '#F25CC3', glow: '#FFB3E6' },
+  hunter: { gradient: ['#0E3B2C', colors.bg.base], accent: '#FB923C', glow: '#FDC08F' },
   spy: {
     gradient: [colors.spy.bg, colors.bg.base],
     accent: colors.spy.accent,
@@ -57,6 +61,7 @@ export function GameScreen({ view, game }: { view: AppRoomView; game: GameView }
     void ScreenCapture.preventScreenCaptureAsync('game');
     return () => void ScreenCapture.allowScreenCaptureAsync('game');
   }, []);
+  useGameSounds(game);
   const phase = game.phase;
   const prev = useRef(phase);
   useEffect(() => {
@@ -104,6 +109,7 @@ export function GameScreen({ view, game }: { view: AppRoomView; game: GameView }
             </>
           )}
         </Animated.View>
+        <ReactionTray view={view} game={game} />
         <PhaseTransition scene={scene} />
       </SafeAreaView>
     </View>
@@ -146,7 +152,9 @@ function sceneFor(game: GameView, t: T): { group: string; scene: TransitionScene
               ? 'hunter'
               : game.winner === 'VAMPIRES'
                 ? 'overVampires'
-                : 'overVillage';
+                : game.winner === 'JESTER'
+                  ? 'overJester'
+                  : 'overVillage';
     title =
       group === 'night'
         ? t('game.night.title', { round: game.round })
@@ -170,7 +178,21 @@ function sceneFor(game: GameView, t: T): { group: string; scene: TransitionScene
           : group === 'hunter'
             ? 'target'
             : 'sun';
-  return { group, scene: { key: `${group}:${game.round}`, theme: THEMES[group]!, icon, title } };
+  const cinematic = game.mode === 'VAMPIRE_VILLAGE';
+  return {
+    group,
+    scene: {
+      key: `${group}:${game.round}`,
+      theme: THEMES[group]!,
+      icon,
+      title,
+      round: game.round,
+      kind: cinematic ? (group as SceneKind) : undefined,
+      subtitle: cinematic
+        ? t(`game.scene.${group === 'night' && game.round >= 3 ? 'nightRed' : group}`)
+        : undefined,
+    },
+  };
 }
 
 const styles = StyleSheet.create({

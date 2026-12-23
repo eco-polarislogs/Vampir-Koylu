@@ -12,7 +12,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import type { RoleId } from '@gece-yarisi/shared';
+import { playSound } from '../../sound/engine';
 import { colors, fonts, motion, radius, space, type } from '../../theme/tokens';
+import { JesterHat } from './cinema';
 
 const W = 190;
 const H = 270;
@@ -29,9 +31,10 @@ export const ROLE_ACCENT = {
   doctor: '#4ADE80',
   seer: '#B69CFF',
   hunter: '#FB923C',
+  jester: '#F25CC3',
 } as const;
 
-/** Rol renkleri: vampir kan kırmızısı, köylü kehribar, doktor yeşil, gözcü mor, avcı turuncu. */
+/** Rol renkleri: vampir kan kırmızısı, köylü kehribar, doktor yeşil, gözcü mor, avcı turuncu, soytarı pembe. */
 export function roleTone(roleId: RoleId | undefined): RoleTone {
   switch (roleId) {
     case 'vampire':
@@ -61,6 +64,13 @@ export function roleTone(roleId: RoleId | undefined): RoleTone {
         border: ROLE_ACCENT.hunter,
         fg: '#FDC08F',
         glow: 'rgba(251,146,60,0.35)',
+      };
+    case 'jester':
+      return {
+        grad: ['#5A1250', '#2A0B33', '#120617'] as const,
+        border: ROLE_ACCENT.jester,
+        fg: '#FFB3E6',
+        glow: 'rgba(242,92,195,0.4)',
       };
     default:
       return {
@@ -120,6 +130,7 @@ export function RoleGlyph({ roleId, size = 80 }: { roleId: RoleId | undefined; s
       </Svg>
     );
   }
+  if (roleId === 'jester') return <JesterHat size={size} />;
   if (roleId === 'hunter') {
     // Nişangâh + ok
     return (
@@ -176,6 +187,7 @@ export function RoleCard({
 
   const set = (open: boolean) => {
     rot.value = withTiming(open ? 180 : 0, { duration: reduced ? 0 : motion.cardFlipMs });
+    playSound('card', open ? 0.8 : 0.4);
     if (open) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     onReveal?.(open);
   };
@@ -229,7 +241,9 @@ export function RoleCard({
             {customFront ?? (
               <>
                 <Text style={[styles.team, { color: tone.fg }]}>
-                  {roleId === 'vampire' ? t('game.teams.VAMPIRES') : t('game.teams.VILLAGE')}
+                  {t(
+                    `game.teams.${roleId === 'vampire' ? 'VAMPIRES' : roleId === 'jester' ? 'JESTER' : 'VILLAGE'}`,
+                  )}
                 </Text>
                 <RoleGlyph roleId={roleId} size={72 * scale} />
                 <Text style={[styles.role, { fontSize: 26 * scale }]}>

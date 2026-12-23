@@ -3,13 +3,14 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import { api } from '../../net/api';
 import { colors, fonts, HIT, radius, space, type } from '../../theme/tokens';
-import { Avatar } from '../Avatar';
 import { Button } from '../ui/Button';
 import { type GameProps, nameOf, seatPlayers, useRemaining } from './context';
 import { historyLines } from './history';
-import { BloodFlash, useAfterTransitionDelay } from './effects';
+import { useAfterTransitionDelay } from './effects';
+import { FallScene } from './FallScene';
 import { ModeratorPanel } from './ModeratorPanel';
 import { PhaseHeader } from './PhaseHeader';
 import { ProposalBanner } from './ProposalBanner';
@@ -202,6 +203,32 @@ function Announcement({ view, game }: GameProps) {
     }, delay);
     return () => clearTimeout(id);
   }, [victim, delay]);
+  const visionCard = vision && (
+    <Animated.View
+      entering={FadeIn.delay(delay + 900).duration(400)}
+      style={[styles.vision, vision.team === 'VAMPIRES' && styles.visionVamp]}
+    >
+      <RoleGlyph roleId="seer" size={22} />
+      <Text style={styles.visionText}>
+        {t(vision.team === 'VAMPIRES' ? 'game.night.seerVampire' : 'game.night.seerClean', {
+          name: nameOf(view, vision.target),
+        })}
+      </Text>
+    </Animated.View>
+  );
+  if (victim && rp) {
+    return (
+      <FallScene
+        kind="claw"
+        player={rp}
+        caption={t('game.day.foundCaption')}
+        title={t('game.day.killed', { name: rp.nickname })}
+        roleId={seat?.roleId}
+        delay={delay}
+        extra={visionCard}
+      />
+    );
+  }
   return (
     <Animated.View
       // Salt gösterim: moderatörün paneline (Duraklat vb.) dokunulabilsin.
@@ -210,34 +237,24 @@ function Announcement({ view, game }: GameProps) {
       exiting={FadeOut.duration(300)}
       style={styles.overlay}
     >
-      {victim && <BloodFlash delay={delay} />}
       <Animated.View
         entering={ZoomIn.delay(delay + 150).duration(450)}
-        style={[styles.announce, victim && styles.announceKill]}
+        style={[styles.announce, styles.announceSafe]}
       >
-        {victim && rp ? (
-          <>
-            <Avatar avatar={rp.avatar} nickname={rp.nickname} size={72} />
-            <Text style={styles.announceTitle}>{t('game.day.killed', { name: rp.nickname })}</Text>
-            {seat?.roleId && (
-              <Text style={styles.announceSub}>
-                {t('game.day.killedRole', { role: t(`game.roles.${seat.roleId}`) })}
-              </Text>
-            )}
-          </>
-        ) : (
-          <Text style={styles.announceTitle}>{t('game.day.noKill')}</Text>
-        )}
-        {vision && (
-          <View style={[styles.vision, vision.team === 'VAMPIRES' && styles.visionVamp]}>
-            <RoleGlyph roleId="seer" size={22} />
-            <Text style={styles.visionText}>
-              {t(vision.team === 'VAMPIRES' ? 'game.night.seerVampire' : 'game.night.seerClean', {
-                name: nameOf(view, vision.target),
-              })}
-            </Text>
-          </View>
-        )}
+        <Svg width={64} height={64} viewBox="0 0 64 64">
+          <Path d="M32 4l22 8v17c0 15-9 26-22 31C19 55 10 44 10 29V12z" fill="#2FBF8A" />
+          <Path
+            d="M21 32l8 8 15-17"
+            stroke="#F4FFF9"
+            strokeWidth={6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+        </Svg>
+        <Text style={styles.announceTitle}>{t('game.day.noKill')}</Text>
+        <Text style={styles.announceSub}>{t('game.day.noKillSub')}</Text>
+        {visionCard}
       </Animated.View>
     </Animated.View>
   );
@@ -298,7 +315,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: space.sm },
   peekBtn: {
     minHeight: HIT + 8,
-    paddingHorizontal: space.md,
+    paddingHorizontal: space.sm + 1,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border.strong,
@@ -356,7 +373,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.day.accent,
   },
-  announceKill: { borderColor: colors.blood.base, backgroundColor: '#2A0710' },
+  announceSafe: { borderColor: '#2FBF8A', backgroundColor: '#0B2A20' },
   announceTitle: {
     fontFamily: fonts.display,
     fontSize: type.lg + 2,
@@ -377,7 +394,7 @@ const styles = StyleSheet.create({
   },
   visionVamp: { borderColor: '#FF8A9B', backgroundColor: 'rgba(110,10,26,0.7)' },
   visionText: { fontFamily: fonts.bodySemi, fontSize: type.sm, color: colors.text.primary },
-  announceSub: { fontFamily: fonts.bodyMedium, fontSize: type.sm, color: '#FF8A9B' },
+  announceSub: { fontFamily: fonts.bodyMedium, fontSize: type.sm, color: '#A9EBD0' },
   peekCard: {
     width: 200,
     alignItems: 'center',

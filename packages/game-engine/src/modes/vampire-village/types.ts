@@ -32,6 +32,7 @@ export interface VVRoleToggles {
   doctor: boolean;
   seer: boolean;
   hunter: boolean;
+  jester: boolean;
 }
 
 export interface VVSettings {
@@ -130,7 +131,7 @@ export interface VVState {
   lastProtects: Record<PlayerId, PlayerId>;
   /** Gözcü → bu gece baktığı kişi (seçim kilitlenir) */
   inspections: Record<PlayerId, PlayerId>;
-  /** Gözcü → baktığı herkesin takımı (yalnızca gözcüye görünür) */
+  /** Gözcü → baktığı kişi vampir mi (VAMPIRES) değil mi (VILLAGE); yalnızca gözcüye görünür */
   inspectResults: Record<PlayerId, Record<PlayerId, Team>>;
   /** Öldü, son atışı DAY_ANNOUNCE / VOTE_RESULT bitince başlayacak avcı */
   pendingHunter: PlayerId | null;

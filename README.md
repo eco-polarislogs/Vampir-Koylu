@@ -70,22 +70,42 @@
 <b>⚖️ Oylama</b><br/>Birini seç ve oyunu kilitle — ya da pas geç. <b>En çok oyu alan köyden atılır</b>, eşitlikte kimse elenmez.<br/><br/>
 <b>🏆 Kim kazanır?</b><br/>
 🏡 <b>Köylüler</b>, bütün vampirleri köyden atarsa.<br/>
-🧛 <b>Vampirler</b>, sayıca köylülere yetişirse.
+🧛 <b>Vampirler</b>, sayıca köylülere yetişirse.<br/>
+🃏 <b>Soytarı</b>, köy onu oylamayla atarsa.
 </td>
 </tr>
 </table>
 
 ## 🧛 Roller
 
-|     | Rol        | Ne yapar?                                                                                                            |
-| :-: | ---------- | -------------------------------------------------------------------------------------------------------------------- |
-| 🧛  | **Vampir** | Her gece bir kurban seçer. Gündüz şüpheyi üstünden atmaya çalışır. 4–6 kişide 1, 7–10 kişide 2, 11+ kişide 3 vampir. |
-| 🏡  | **Köylü**  | Vampirleri bulur ve gündüz oylamasıyla köyden atar. Tek silahı: dikkat ve dil.                                       |
-| 🩺  | **Doktor** | Her gece birini korur (kendini de). Aynı kişiyi iki gece üst üste koruyamaz.                                         |
-| 👁️  | **Gözcü**  | Her gece bir kişinin vampir olup olmadığını öğrenir. Bilgiyi ne zaman açıklayacağı onun kumarı.                      |
-| 🏹  | **Avcı**   | Öldüğü an son bir atış hakkı olur: yanında birini götürür.                                                           |
+|     | Rol         | Ne yapar?                                                                                                            |
+| :-: | ----------- | -------------------------------------------------------------------------------------------------------------------- |
+| 🧛  | **Vampir**  | Her gece bir kurban seçer. Gündüz şüpheyi üstünden atmaya çalışır. 4–6 kişide 1, 7–10 kişide 2, 11+ kişide 3 vampir. |
+| 🏡  | **Köylü**   | Vampirleri bulur ve gündüz oylamasıyla köyden atar. Tek silahı: dikkat ve dil.                                       |
+| 🩺  | **Doktor**  | Her gece birini korur (kendini de). Aynı kişiyi iki gece üst üste koruyamaz.                                         |
+| 👁️  | **Gözcü**   | Her gece bir kişinin vampir olup olmadığını öğrenir. Bilgiyi ne zaman açıklayacağı onun kumarı.                      |
+| 🏹  | **Avcı**    | Öldüğü an son bir atış hakkı olur: yanında birini götürür.                                                           |
+| 🃏  | **Soytarı** | Ne köylü ne vampir. Köyü kandırıp **oylamayla köyden atılırsa** oyunu tek başına kazanır. Gece ölürse kaybeder.      |
 
-> Özel rolleri (Doktor, Gözcü, Avcı) oda kurucusu lobi ayarlarından açar; her biri bir köylünün yerine geçer. Vampir sayısı da değiştirilebilir.
+> Özel rolleri (Doktor, Gözcü, Avcı, Soytarı) oda kurucusu lobi ayarlarından açar; her biri bir köylünün yerine geçer. Vampir sayısı da değiştirilebilir.
+
+## 🎬 Her tur bir sahne
+
+<table>
+<tr>
+<td width="33%"><img src="docs/images/sahne-gece.png" alt="Gece sahnesi" /></td>
+<td width="33%"><img src="docs/images/sahne-olum.png" alt="Gece saldırısı" /></td>
+<td width="33%"><img src="docs/images/sahne-surgun.png" alt="Köyden atılma" /></td>
+</tr>
+<tr>
+<td>Pencereler söner, ay yükselir. Geceler ilerledikçe <b>ay kızarır</b>.</td>
+<td>Sabah kimin gittiğini, sonra <b>dönen kartla rolünü</b> görürsünüz.</td>
+<td>Köyün kapısı çarparak kapanır. Masum muydu, yoksa… <b>Soytarı mıydı?</b></td>
+</tr>
+</table>
+
+- 🔊 **Sesler:** kurt uluması, sabah çanı, oylamanın son saniyelerinde hızlanan kalp atışı. Online odada **biri konuşurken kendiliğinden kısılır**; yan yana oynarken yalnızca kurucunun telefonundan çıkar. Hoparlör düğmesiyle kapatılır.
+- 💬 **Hazır tepkiler:** mikrofonunu açmak istemeyen de katılır — “Bence Ali!”, “Yemin ederim masumum 😇”. Gece kapalıdır; hayaletlerin tepkisini yalnızca hayaletler görür.
 
 ## 🕵️ İki oyun modu
 
@@ -214,7 +234,7 @@ Herkes aynı **mekânı** bilir — biri hariç: **ajan**. Sırayla mekânla ilg
 | Mobil + web | Expo (React Native), Expo Router, Reanimated, react-native-web |
 | Sunucu      | Node.js, Socket.IO, saf TypeScript oyun motoru                 |
 | Ses         | LiveKit (WebRTC) — iki kanal: ana + vampir gece kanalı         |
-| Yayın       | Fly.io (sunucu + web + APK aynı adreste)                       |
+| Yayın       | Docker: Render (`render.yaml`) ya da Fly.io (`fly.toml`)       |
 
 ```
 apps/mobile          Expo uygulaması (Android + web)
@@ -230,7 +250,7 @@ pnpm dev:server          # oyun sunucusu  → http://localhost:3001
 pnpm dev:mobile          # Expo (telefon / web)
 pnpm test                # motor + sunucu testleri
 pnpm release             # web derlemesi + imzalı APK → apps/server/web
-fly deploy               # canlıya al
+fly deploy               # Fly.io'ya al (Render: main'e push yeter)
 ```
 
 Ayrıntılar: [Mimari](docs/ARCHITECTURE.md) · [Yayın rehberi](docs/RELEASE.md) · [Oyun testi](docs/PLAYTEST.md)

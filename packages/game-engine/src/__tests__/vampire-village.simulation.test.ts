@@ -77,7 +77,7 @@ function assertInvariants(s: VV.VVState, rng: Rng) {
 
 describe('bot simülasyonu', () => {
   it('300 rastgele oyun: hepsi biter, değişmezler her adımda korunur', () => {
-    const winners = { VILLAGE: 0, VAMPIRES: 0 } as Record<string, number>;
+    const winners = { VILLAGE: 0, VAMPIRES: 0, JESTER: 0 } as Record<string, number>;
     for (let seed = 1; seed <= 300; seed++) {
       const rng = createRng(seed);
       const checkRng = createRng(seed + 10_000); // kontrol seçimi oyunun akışını etkilemesin
@@ -88,7 +88,13 @@ describe('bot simülasyonu', () => {
         tieRule: rng.next() < 0.5 ? 'NO_ELIMINATION' : 'REVOTE_TIED',
         revealRoleOnDeath: rng.next() < 0.7,
         openBallots: rng.next() < 0.5,
-        roles: { doctor: rng.next() < 0.5, seer: rng.next() < 0.5, hunter: rng.next() < 0.5 },
+        roles: {
+          doctor: rng.next() < 0.5,
+          seer: rng.next() < 0.5,
+          hunter: rng.next() < 0.5,
+          // 4 kişide 1 vampir + 3 özel rol dolar: soytarıya yer kalmaz.
+          jester: n > 4 && rng.next() < 0.5,
+        },
       };
       expect(VV.validateSettings(settings, ids)).toEqual([]);
       let now = 0;

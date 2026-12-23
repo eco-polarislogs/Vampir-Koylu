@@ -12,6 +12,7 @@ import { installWebFullscreen } from '../platform/web-fullscreen';
 import { RotateHint } from '../components/RotateHint';
 import { UpdateGate } from '../components/UpdateGate';
 import { getSocket } from '../net/socket';
+import { loadSoundPref } from '../sound/engine';
 import { loadProfile } from '../store/profile';
 import { colors } from '../theme/tokens';
 import { initVoice } from '../voice/engine';
@@ -34,6 +35,7 @@ export default function RootLayout() {
     getSocket();
     initVoice();
     void loadProfile();
+    void loadSoundPref();
   }, []);
 
   useEffect(() => {

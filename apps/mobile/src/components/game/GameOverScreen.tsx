@@ -5,14 +5,19 @@ import { colors, fonts, radius, space, type } from '../../theme/tokens';
 import { Avatar } from '../Avatar';
 import { Button } from '../ui/Button';
 import { type GameProps, nameOf, seatPlayers } from './context';
+import { Bats, Confetti } from './cinema';
 import { Embers } from './effects';
+import { ReactionBubble, ReactionButton } from './Reactions';
 
 /** GAME_OVER: kazanan, açılan roller, kısa istatistik, Tekrar Oyna / Ana Menü. */
 export function GameOverScreen({ view, game }: GameProps) {
   const { t } = useTranslation();
   const vampiresWon = game.winner === 'VAMPIRES';
-  const accent = vampiresWon ? '#FF6B81' : colors.day.accent;
+  const jesterWon = game.winner === 'JESTER';
+  const accent = vampiresWon ? '#FF6B81' : jesterWon ? '#F25CC3' : colors.day.accent;
   const players = seatPlayers(view, game);
+  // Kalabalık oda: kartlar yatık ve küçük, 16 kişi + istatistikler küçük telefona sığsın.
+  const dense = players.length > 8;
   const amHost = view.hostId === view.me;
 
   // İstatistikler log'dan: ilk ölen, toplamda en çok oy alan.
@@ -35,7 +40,9 @@ export function GameOverScreen({ view, game }: GameProps) {
 
   return (
     <View style={styles.root}>
-      <Embers color={vampiresWon ? '#FF6B81' : colors.day.glow} />
+      <Embers color={vampiresWon ? '#FF6B81' : jesterWon ? '#FFB3E6' : colors.day.glow} />
+      {vampiresWon && <Bats count={7} delay={2600} spread={5000} color="#1B0710" />}
+      {jesterWon && <Confetti delay={2200} />}
       <View style={styles.left}>
         <Text style={[styles.caption, { color: accent }]}>
           {t('game.over.rounds', { count: game.round })}
@@ -44,7 +51,9 @@ export function GameOverScreen({ view, game }: GameProps) {
           {game.winner ? t(`game.over.${game.winner}`) : ''}
         </Text>
         <Text style={styles.body}>
-          {vampiresWon ? t('game.over.vampiresBody') : t('game.over.villageBody')}
+          {t(
+            `game.over.${vampiresWon ? 'vampiresBody' : jesterWon ? 'jesterBody' : 'villageBody'}`,
+          )}
         </Text>
         <View style={styles.buttons}>
           <View style={styles.flex}>
@@ -63,30 +72,55 @@ export function GameOverScreen({ view, game }: GameProps) {
             variant="secondary"
             onPress={() => void api.leaveRoom()}
           />
+          <ReactionButton />
         </View>
       </View>
 
       <View style={styles.right}>
         <Text style={styles.section}>{t('game.over.roles')}</Text>
-        <View style={styles.grid}>
+        <View style={[styles.grid, dense && { gap: 5 }]}>
           {players.map((p) => {
             const vamp = p.roleId === 'vampire';
+            const jester = p.roleId === 'jester';
             return (
               <View
                 key={p.id}
-                style={[styles.card, vamp && styles.cardVamp, !p.alive && styles.dead]}
+                style={[
+                  styles.card,
+                  vamp && styles.cardVamp,
+                  jester && styles.cardJester,
+                  dense && styles.cardDense,
+                ]}
               >
-                <Avatar avatar={p.avatar} nickname={p.nickname} size={30} />
-                <Text style={styles.name} numberOfLines={1}>
-                  {p.nickname}
-                </Text>
-                <Text
-                  style={[styles.role, { color: vamp ? '#FF8A9B' : colors.day.glow }]}
-                  numberOfLines={1}
-                >
-                  {p.roleId ? t(`game.roles.${p.roleId}`) : ''}
-                  {p.alive ? '' : ` · ${t('game.over.died')}`}
-                </Text>
+                <Avatar
+                  avatar={p.avatar}
+                  nickname={p.nickname}
+                  size={dense ? 24 : 30}
+                  dimmed={!p.alive}
+                />
+                <View style={dense ? styles.textDense : styles.textCol}>
+                  <Text
+                    style={[
+                      styles.name,
+                      dense && styles.nameDense,
+                      dense && !p.alive && styles.nameDead,
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {p.nickname}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.role,
+                      { color: vamp ? '#FF8A9B' : jester ? '#FFB3E6' : colors.day.glow },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {p.roleId ? t(`game.roles.${p.roleId}`) : ''}
+                    {p.alive || dense ? '' : ` · ${t('game.over.died')}`}
+                  </Text>
+                </View>
+                <ReactionBubble id={p.id} compact />
               </View>
             );
           })}
@@ -150,7 +184,18 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(20,22,38,0.6)',
   },
   cardVamp: { borderColor: 'rgba(200,16,46,0.6)', backgroundColor: 'rgba(110,10,26,0.35)' },
-  dead: { opacity: 0.6 },
+  cardDense: {
+    width: '31.5%',
+    flexDirection: 'row',
+    gap: 6,
+    paddingVertical: 5,
+    paddingHorizontal: 6,
+  },
+  textCol: { alignItems: 'center', maxWidth: '100%' },
+  textDense: { flex: 1, minWidth: 0 },
+  nameDense: { fontSize: 11 },
+  nameDead: { textDecorationLine: 'line-through', color: colors.text.secondary },
+  cardJester: { borderColor: 'rgba(242,92,195,0.65)', backgroundColor: 'rgba(90,18,80,0.4)' },
   name: { fontFamily: fonts.bodySemi, fontSize: type.xs, color: colors.text.primary },
   role: { fontFamily: fonts.bodySemi, fontSize: 10 },
   stats: { flexDirection: 'row', gap: space.sm, marginTop: space.sm },

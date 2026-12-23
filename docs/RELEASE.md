@@ -191,3 +191,13 @@ Kasım 2023'ten sonra açılan **kişisel** hesaplar üretime çıkmadan önce k
 - [ ] Protokol değiştiyse `PROTOCOL_VERSION` artırıldı mı? (eski uygulamalar "güncelle" uyarısı alır — sunucu ve uygulama birlikte dağıtılmalı)
 - [ ] Önce sunucu (`fly deploy`), sonra uygulama
 - [ ] Telefonda bir tam oyun (her iki mod)
+
+## Render ile yayın
+
+`render.yaml` hazır: Render panelinde **New → Blueprint** ile bu depo seçilir, sonra `main`e her push
+kendiliğinden yayınlanır (web sürümü Docker içinde derlenir, önceden paket hazırlamak gerekmez).
+
+- `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` panelden girilir (yoksa oyun sessiz çalışır).
+- Ücretsiz planda 15 dakika kimse bağlanmazsa sunucu uyur; ilk açılış ~1 dakika sürer ve odalar silinir.
+- Adres değişince `packages/shared/brand.json` (`serverUrl`), `apps/mobile/eas.json` ve README güncellenmeli;
+  Android uygulaması eski adresi içinde taşıdığı için yeniden derlenmelidir.

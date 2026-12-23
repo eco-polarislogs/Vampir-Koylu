@@ -8,8 +8,8 @@ const BG = '#0A0B14';
  * Sürüm. Google Play'e her yüklemede VERSION_CODE en az 1 artmalı (aynı sayı reddedilir);
  * VERSION oyuncuya görünen sürüm adıdır. APK ve AAB ikisi de buradan okur.
  */
-const VERSION = '0.1.0';
-const VERSION_CODE = 1;
+const VERSION = '0.2.0';
+const VERSION_CODE = 2;
 
 const config: ExpoConfig = {
   name: brand.name,
@@ -58,6 +58,7 @@ const config: ExpoConfig = {
       'android.permission.READ_MEDIA_IMAGES',
       'android.permission.READ_MEDIA_VIDEO',
       'android.permission.READ_MEDIA_AUDIO',
+      'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
     ],
   },
   web: { favicon: './assets/favicon.png' },
@@ -70,6 +71,17 @@ const config: ExpoConfig = {
     ],
     'expo-secure-store',
     'expo-localization',
+    // Ses efektleri. Arka planda çalma ve kayıt kapalı: ek izin/hizmet eklenmesin
+    // (FOREGROUND_SERVICE_MEDIA_PLAYBACK, Play Console'da ayrıca beyan ister).
+    [
+      'expo-audio',
+      {
+        enableBackgroundPlayback: false,
+        recordAudioAndroid: false,
+        microphonePermission:
+          'Online odalarda arkadaşlarınla sesli konuşabilmen için mikrofon gerekir.',
+      },
+    ],
     // Online sesli oda (LiveKit) — development build gerektirir, Expo Go'da ses yok.
     ['@livekit/react-native-expo-plugin', { android: { audioType: 'communication' } }],
     [

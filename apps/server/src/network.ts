@@ -15,9 +15,10 @@ export function networkKey(
 ): string | null {
   let ip = socketAddress;
   if (trustProxy) {
-    const fly = first(headers['fly-client-ip']);
+    // Fly.io ve Cloudflare (Render onun arkasında) gerçek istemci IP'sini kendileri yazar.
+    const edge = first(headers['fly-client-ip']) ?? first(headers['cf-connecting-ip']);
     const xff = first(headers['x-forwarded-for'])?.split(',')[0]?.trim();
-    ip = fly ?? xff ?? ip;
+    ip = edge ?? xff ?? ip;
   }
   if (!ip) return null;
   return hash(networkPart(ip));

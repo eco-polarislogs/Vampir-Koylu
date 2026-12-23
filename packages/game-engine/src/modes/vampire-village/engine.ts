@@ -3,7 +3,7 @@ import { clone } from '../../core/clone';
 import { pick, shuffle } from '../../core/rng';
 import type { EngineContext, EngineError, GameMode, ReduceResult } from '../../core/types';
 import { majorityOf, SKIP, tally } from '../../core/voting';
-import { doctor, hunter, seer, villager, vampire } from '../../roles';
+import { doctor, hunter, jester, seer, villager, vampire } from '../../roles';
 import { validateSettings } from './settings';
 import type {
   GameLogEntry,
@@ -89,6 +89,11 @@ const revealedRole = (s: VVState, id: PlayerId) =>
   s.settings.revealRoleOnDeath ? { roleId: s.seats[id]!.roleId } : {};
 
 export function checkWin(s: VVState): Team | null {
+  // Soytarı oylamayla atıldıysa amacına ulaştı: her şeyden önce o kazanır.
+  const fooled = Object.values(s.seats).some(
+    (x) => x.roleId === 'jester' && x.deathCause === 'VOTED_OUT',
+  );
+  if (fooled) return 'JESTER';
   const alive = alivePlayers(s);
   const vamps = alive.filter((id) => s.seats[id]!.team === 'VAMPIRES').length;
   if (vamps === 0) return 'VILLAGE';
@@ -340,7 +345,8 @@ function apply(s: VVState, a: VVAction, ctx: EngineContext): EngineError | null 
       } else if (seat.roleId === 'seer') {
         // Gözcünün bakışı kilitlenir: sonucu hemen öğrenir, geri alamaz.
         if (a.actor in s.inspections) return 'ALREADY_ACTED';
-        const team = s.seats[a.targetId]!.team;
+        // Gözcü yalnızca "vampir mi" sorusunun cevabını alır: soytarı da "vampir değil" çıkar.
+        const team = s.seats[a.targetId]!.team === 'VAMPIRES' ? 'VAMPIRES' : 'VILLAGE';
         s.inspections[a.actor] = a.targetId;
         (s.inspectResults[a.actor] ??= {})[a.targetId] = team;
         log(
@@ -420,7 +426,7 @@ function apply(s: VVState, a: VVAction, ctx: EngineContext): EngineError | null 
         now,
       );
       // Sonucu herkes birkaç saniye görsün, sonra akış devam eder.
-      s.phaseEndsAt = now + Math.min(4, s.settings.timers.voteResultSec) * 1000;
+      s.phaseEndsAt = now + Math.min(5, s.settings.timers.voteResultSec) * 1000;
       s.pausedAt = null;
       return null;
     }
@@ -523,7 +529,7 @@ export const vampireVillage: GameMode<VVState, VVSettings, VVAction> = {
     const order = [...playerIds];
     const shuffled = shuffle(order, ctx.rng);
     // Karışık sıradan: önce vampirler, sonra açık özel roller, kalanı köylü.
-    const specials = [doctor, seer, hunter].filter(
+    const specials = [doctor, seer, hunter, jester].filter(
       (r) => settings.roles?.[r.id as keyof typeof settings.roles],
     );
     const deck = [...Array.from({ length: settings.vampireCount }, () => vampire), ...specials];

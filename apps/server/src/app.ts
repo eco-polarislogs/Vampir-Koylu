@@ -11,6 +11,7 @@ import {
   JoinRoomPayload,
   KickPayload,
   PROTOCOL_VERSION,
+  ReactPayload,
   RespondProposalPayload,
   TargetPayload,
   UpdateSettingsPayload,
@@ -116,6 +117,7 @@ export function createGameServer(opts: GameServerOptions = {}) {
       // Kişiye özel kanal: aynı oyuncunun birden fazla soketi (yeniden bağlanma anı) hepsi alır.
       view: (playerId, view) => io.to(channel(playerId)).emit('room:view', view),
       closed: (playerId, msg) => io.to(channel(playerId)).emit('room:closed', msg),
+      reaction: (playerId, msg) => io.to(channel(playerId)).emit('game:reaction', msg),
       voice: (code, plan) => opts.voice?.sync(code, plan),
     },
   });
@@ -230,6 +232,7 @@ export function createGameServer(opts: GameServerOptions = {}) {
     on('game:castVote', BallotPayload, (id, p) =>
       manager.act(id, (actor) => ({ type: 'CAST_VOTE', actor, targetId: p.targetId })),
     );
+    on('game:react', ReactPayload, (id, p) => manager.react(id, p));
     on('mod:advance', null, (id) => manager.act(id, (actor) => ({ type: 'MOD_ADVANCE', actor })));
     on('mod:openVote', null, (id) =>
       manager.act(id, (actor) => ({ type: 'MOD_OPEN_VOTE', actor })),

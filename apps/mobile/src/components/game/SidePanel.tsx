@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { colors, fonts, space } from '../../theme/tokens';
 import { Surface } from '../ui/Surface';
 
@@ -15,8 +15,12 @@ export function SidePanel({
   children?: ReactNode;
   footer?: ReactNode;
 }) {
+  const { width } = useWindowDimensions();
   return (
-    <Surface style={styles.panel} border={border === colors.border.subtle ? undefined : border}>
+    <Surface
+      style={[styles.panel, width < 720 && styles.narrow]}
+      border={border === colors.border.subtle ? undefined : border}
+    >
       {title ? <Text style={styles.title}>{title}</Text> : null}
       <View style={styles.body}>{children}</View>
       {footer ? <View style={styles.footer}>{footer}</View> : null}
@@ -30,6 +34,7 @@ const styles = StyleSheet.create({
     padding: space.md,
     gap: space.sm,
   },
+  narrow: { width: 214 },
   title: {
     fontFamily: fonts.bodySemi,
     fontSize: 11,

@@ -7,13 +7,15 @@ import type { PlayerId } from '@gece-yarisi/shared';
 import type { VV } from '@gece-yarisi/game-engine';
 import { errorText } from '../../i18n/errors';
 import { api } from '../../net/api';
+import { playSound } from '../../sound/engine';
 import { colors, fonts, radius, space, type } from '../../theme/tokens';
 import { Avatar } from '../Avatar';
 import { Button } from '../ui/Button';
 import { type GameProps, type GamePlayer, nameOf, seatPlayers } from './context';
-import { BloodFlash } from './effects';
+import { FallScene } from './FallScene';
 import { ModeratorPanel } from './ModeratorPanel';
-import { PhaseHeader } from './PhaseHeader';
+import { Glyph, PhaseHeader } from './PhaseHeader';
+import { ReactionBubble } from './Reactions';
 import { SidePanel } from './SidePanel';
 
 const RED = colors.blood.base;
@@ -47,8 +49,10 @@ export function VotingScreen({ view, game }: GameProps) {
     setError(null);
     const res = await api.castVote(target);
     setBusy(false);
-    if (res.ok) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    else setError(errorText(res.error));
+    if (res.ok) {
+      playSound('lock', 0.8);
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } else setError(errorText(res.error));
   }
 
   return (
@@ -101,6 +105,7 @@ export function VotingScreen({ view, game }: GameProps) {
                 {count !== undefined && (
                   <Text style={styles.count}>{t('game.voting.votes', { count })}</Text>
                 )}
+                <ReactionBubble id={p.id} compact />
               </Pressable>
             );
           })}
@@ -188,20 +193,23 @@ function VoteResult({ view, game }: GameProps) {
     : t(
         `game.result.${last.outcome === 'TIE' ? 'tie' : last.outcome === 'REVOTE' ? 'revote' : 'skipped'}`,
       );
+  if (out && rp) {
+    return (
+      <FallScene
+        kind="exile"
+        player={rp}
+        caption={t('game.result.decided', { count: last.counts[out] ?? 0 })}
+        title={title}
+        roleId={last.roleId}
+      />
+    );
+  }
   return (
-    <Animated.View entering={FadeIn.duration(300)} style={styles.overlay}>
-      {out && <BloodFlash />}
-      <Animated.View
-        entering={ZoomIn.delay(120).duration(420)}
-        style={[styles.result, out && styles.resultOut]}
-      >
-        {rp && <Avatar avatar={rp.avatar} nickname={rp.nickname} size={64} />}
+    <Animated.View entering={FadeIn.duration(300)} pointerEvents="none" style={styles.overlay}>
+      <Animated.View entering={ZoomIn.delay(120).duration(420)} style={styles.result}>
+        <Glyph icon="scales" color={PINK} size={56} />
         <Text style={styles.resultTitle}>{title}</Text>
-        {last.roleId && (
-          <Text style={styles.resultSub}>
-            {t('game.result.wasRole', { role: t(`game.roles.${last.roleId}`) })}
-          </Text>
-        )}
+        <Text style={styles.resultSub}>{t('game.result.vampireStill')}</Text>
       </Animated.View>
     </Animated.View>
   );
@@ -276,7 +284,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border.strong,
     backgroundColor: colors.bg.surface,
   },
-  resultOut: { borderColor: RED, backgroundColor: '#2A0710' },
   resultTitle: {
     fontFamily: fonts.display,
     fontSize: type.lg + 2,

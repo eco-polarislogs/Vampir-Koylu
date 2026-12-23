@@ -301,7 +301,7 @@ describe('kazanma koşulları', () => {
 
   it('kaçırılan zamanlayıcılar sırayla telafi edilir', () => {
     const g = createGame({ players: 5 });
-    g.tick(20_000 + 30_000 + 5_000 + 1);
+    g.tick(20_000 + 30_000 + 8_000 + 1);
     expect(g.state.phase).toBe('DAY_DISCUSSION');
     expect(g.state.round).toBe(1);
   });

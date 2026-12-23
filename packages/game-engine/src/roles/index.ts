@@ -33,6 +33,12 @@ export const seer: RoleDefinition = {
 /** Öldüğünde (gece ya da oylamayla) son bir atışla yanında birini götürür. */
 export const hunter: RoleDefinition = { id: 'hunter', team: 'VILLAGE', knowsAllies: false };
 
+/**
+ * Tek başına oynar: köy onu oylamayla atarsa oyunu O kazanır. Gece ölürse ya da avcı vurursa
+ * kaybeder. Vampirler için sıradan bir hedeftir; gözcüye "vampir değil" görünür.
+ */
+export const jester: RoleDefinition = { id: 'jester', team: 'JESTER', knowsAllies: false };
+
 export const spy: RoleDefinition = { id: 'spy', team: 'SPY', knowsAllies: false };
 export const agent: RoleDefinition = { id: 'agent', team: 'AGENTS', knowsAllies: false };
 
@@ -42,12 +48,13 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
   doctor,
   seer,
   hunter,
+  jester,
   spy,
   agent,
 };
 
-/** Lobide açılıp kapanabilen özel köylü rolleri (her biri en fazla bir kişi). */
-export const SPECIAL_ROLES = ['doctor', 'seer', 'hunter'] as const;
+/** Lobide açılıp kapanabilen özel roller (her biri en fazla bir kişi, bir köylünün yerine). */
+export const SPECIAL_ROLES = ['doctor', 'seer', 'hunter', 'jester'] as const;
 export type SpecialRoleId = (typeof SPECIAL_ROLES)[number];
 
 /** Onaylanan varsayılan: 4–6 oyuncu → 1, 7–10 → 2, 11+ → 3 vampir. */

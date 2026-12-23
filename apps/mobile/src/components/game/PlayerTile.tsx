@@ -7,6 +7,7 @@ import { SpeakingRing } from '../../voice/SpeakingRing';
 import { Avatar } from '../Avatar';
 import { Surface } from '../ui/Surface';
 import type { GamePlayer } from './context';
+import { ReactionBubble } from './Reactions';
 
 const GAP = space.sm;
 
@@ -70,7 +71,7 @@ export function PlayerTile({
   const compact = size.height < 80;
   const avatar = compact
     ? Math.max(28, size.height - 18)
-    : Math.max(30, Math.min(64, size.height * 0.52));
+    : Math.max(30, Math.min(64, size.height * 0.52, size.width - 12));
   const tint = selected
     ? alpha(accent, 0.3)
     : state === 'ally'
@@ -118,7 +119,7 @@ export function PlayerTile({
           />
         </SpeakingRing>
         <View style={compact ? styles.textCompact : styles.text}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={[styles.name, size.width < 70 && styles.nameSmall]} numberOfLines={1}>
             {player.nickname}
           </Text>
           {tag ? (
@@ -127,6 +128,7 @@ export function PlayerTile({
             </Text>
           ) : null}
         </View>
+        <ReactionBubble id={player.id} compact={compact} />
       </Surface>
     </Pressable>
   );
@@ -147,7 +149,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    paddingHorizontal: 4,
+    paddingHorizontal: 2,
   },
   compact: {
     flexDirection: 'row',
@@ -160,6 +162,8 @@ const styles = StyleSheet.create({
   text: { alignItems: 'center', maxWidth: '100%' },
   textCompact: { flex: 1, minWidth: 0 },
   name: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text.primary },
+  // Küçük telefonda kalabalık oda: isim kesilmesin.
+  nameSmall: { fontSize: 11 },
   tag: {
     fontFamily: fonts.bodySemi,
     fontSize: 11,

@@ -6,10 +6,12 @@ export type PlayerId = string;
 export type GameModeId = 'VAMPIRE_VILLAGE' | 'SPY';
 export type Environment = 'LOCAL' | 'ONLINE';
 
-export type Team = 'VAMPIRES' | 'VILLAGE' | 'SPY' | 'AGENTS';
+/** JESTER: Soytarı tek başına bir taraftır (ne köy ne vampir). */
+export type Team = 'VAMPIRES' | 'VILLAGE' | 'JESTER' | 'SPY' | 'AGENTS';
 
 /** Genişletilebilir: yeni rol = buraya bir kimlik + game-engine/roles altında tanım. */
-export type RoleId = 'vampire' | 'villager' | 'doctor' | 'seer' | 'hunter' | 'spy' | 'agent';
+export type RoleId =
+  'vampire' | 'villager' | 'doctor' | 'seer' | 'hunter' | 'jester' | 'spy' | 'agent';
 
 export type Phase =
   | 'LOBBY'

@@ -4,6 +4,7 @@ import type {
   ErrorCode,
   JoinRoomPayload,
   PlayerId,
+  ReactPayload,
   UpdateSettingsPayload,
   VoiceChannel,
 } from '@gece-yarisi/shared';
@@ -52,6 +53,7 @@ export const api = {
   castVote: (targetId: PlayerId | 'SKIP') =>
     call((s) => s.emitWithAck('game:castVote', { targetId })),
   hunterShoot: (targetId: PlayerId) => call((s) => s.emitWithAck('game:hunterShoot', { targetId })),
+  react: (p: ReactPayload) => call((s) => s.emitWithAck('game:react', p)),
   modAdvance: () => call((s) => s.emitWithAck('mod:advance')),
   modOpenVote: () => call((s) => s.emitWithAck('mod:openVote')),
   modExtend: (seconds: number) => call((s) => s.emitWithAck('mod:extend', { seconds })),

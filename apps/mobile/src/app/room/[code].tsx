@@ -16,6 +16,7 @@ import { errorText, issueText } from '../../i18n/errors';
 import { api } from '../../net/api';
 import { confirmLeave } from '../../net/leave';
 import { useVoiceRoom } from '../../voice/useVoiceRoom';
+import { SoundButton } from '../../sound/SoundButton';
 import { VoiceButton } from '../../voice/VoiceButton';
 import { useConnection } from '../../store/connection';
 import { useRoom, type AppRoomView } from '../../store/room';
@@ -74,6 +75,7 @@ export default function RoomScreen() {
               {t('lobby.title')}
             </Text>
             <VoiceButton />
+            <SoundButton />
             <IconButton
               icon="sliders"
               label={t('lobby.settings')}
@@ -99,7 +101,7 @@ function SettingsChips({ view }: { view: AppRoomView }) {
   const s = view.settings;
   const rolePlayers = view.players.filter((p) => !p.left && p.id !== s.moderatorId).length;
   const vampires = s.vv.vampireCount;
-  const specials = (['doctor', 'seer', 'hunter'] as const).filter((r) => s.vv.roles[r]);
+  const specials = (['doctor', 'seer', 'hunter', 'jester'] as const).filter((r) => s.vv.roles[r]);
   return (
     <View style={styles.chips}>
       <Chip tone="night" label={t(`chips.${s.gameMode}`)} />

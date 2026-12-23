@@ -6,10 +6,11 @@ import type { VVSettings, VVTimers } from './types';
 export const DEFAULT_TIMERS: VVTimers = {
   revealSec: 20,
   nightSec: 30,
-  announceSec: 5,
+  // Sinematik (gün doğumu + ölüm sahnesi) sığsın.
+  announceSec: 8,
   discussionSec: 120,
   votingSec: 20,
-  voteResultSec: 6,
+  voteResultSec: 8,
   proposalSec: 15,
   proposalCooldownSec: 30,
   hunterSec: 20,
@@ -21,7 +22,7 @@ export function defaultSettings(
 ): VVSettings {
   return {
     vampireCount: defaultVampireCount(playerCount),
-    roles: { doctor: false, seer: false, hunter: false },
+    roles: { doctor: false, seer: false, hunter: false, jester: false },
     timers: { ...DEFAULT_TIMERS },
     tieRule: 'NO_ELIMINATION',
     revealRoleOnDeath: true,

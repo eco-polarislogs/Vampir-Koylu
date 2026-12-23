@@ -156,7 +156,7 @@ export function SettingsSheet({
                 </Section>
 
                 <Section title={t('settings.specialRoles')}>
-                  {(['doctor', 'seer', 'hunter'] as const).map((r) => (
+                  {(['doctor', 'seer', 'hunter', 'jester'] as const).map((r) => (
                     <ToggleRow
                       key={r}
                       label={t(`game.roles.${r}`)}
