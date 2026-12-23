@@ -4,7 +4,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useTranslation } from 'react-i18next';
+import { LIMITS } from '@gece-yarisi/shared';
 import { Atmosphere } from '../../components/Atmosphere';
+import { useRemaining } from '../../components/game/context';
 import { GameScreen } from '../../components/game/GameScreen';
 import { PlayerGrid } from '../../components/lobby/PlayerGrid';
 import { RoomCodeCard } from '../../components/lobby/RoomCodeCard';
@@ -61,6 +63,7 @@ export default function RoomScreen() {
   });
 
   if (!view) return <View style={styles.root} />;
+  if (view.show?.waiting) return <WaitingNext />;
   if (view.status === 'IN_GAME' && view.game) return <GameScreen view={view} game={view.game} />;
 
   return (
@@ -140,11 +143,41 @@ function SettingsChips({ view }: { view: AppRoomView }) {
   );
 }
 
+/** Sergi: oyun sürerken katılan, sıradaki oyunu bekler. */
+function WaitingNext() {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.root}>
+      <Atmosphere theme={themeForPhase('NIGHT')} moonLeft={0.5} />
+      <SafeAreaView style={styles.waitingNext}>
+        <Text style={styles.waitingTitle}>{t('show.waitingTitle')}</Text>
+        <Text style={styles.waitingBody}>{t('show.waitingBody')}</Text>
+        <Button label={t('lobby.leave')} variant="secondary" onPress={() => void api.leaveRoom()} />
+      </SafeAreaView>
+    </View>
+  );
+}
+
+/** Sergi: oyunu ekran başlatır; telefonda yalnızca geri sayım görünür. */
+function ShowStart({ view }: { view: AppRoomView }) {
+  const { t } = useTranslation();
+  const remaining = useRemaining(view.show?.nextAt ?? null);
+  const missing = LIMITS.minPlayers - view.players.filter((p) => !p.left).length;
+  return (
+    <Text style={styles.waitingHost}>
+      {remaining === null || missing > 0
+        ? t('show.need', { count: Math.max(1, missing) })
+        : t('show.starting', { sec: Math.ceil(remaining / 1000) })}
+    </Text>
+  );
+}
+
 function StartArea({ view }: { view: AppRoomView }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  if (view.show) return <ShowStart view={view} />;
   if (view.hostId !== view.me) {
     return <Text style={styles.waitingHost}>{t('lobby.waitingHost')}</Text>;
   }
@@ -172,6 +205,16 @@ function StartArea({ view }: { view: AppRoomView }) {
 }
 
 const styles = StyleSheet.create({
+  waitingNext: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
+  waitingTitle: { fontFamily: fonts.display, fontSize: type.xl, color: colors.text.primary },
+  waitingBody: {
+    fontFamily: fonts.body,
+    fontSize: type.md,
+    lineHeight: 24,
+    color: colors.text.primary,
+    textAlign: 'center',
+    maxWidth: 460,
+  },
   root: { flex: 1, backgroundColor: colors.bg.base },
   safe: {
     flex: 1,

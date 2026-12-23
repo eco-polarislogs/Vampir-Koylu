@@ -52,8 +52,10 @@ Sesli oda 23 Aralık 2026'da kaldırıldı (harici hizmet ve gizli anahtar gerek
 içinde yazışma geldi. Kurulum gerekmez. Kurallar `apps/server/src/rooms/chat.ts` içindedir.
 Denemek için: `pnpm --filter @gece-yarisi/server bots -- --join KOD --players 6 --chat`.
 
-> Google Play'e çıkmadan önce: yazışma "kullanıcı içeriği" sayılır. Susturma var; mağaza için ayrıca
-> **uygulama içi bildirme (şikâyet)** ve kısa kullanım kuralları eklenmeli.
+Google Play'in "kullanıcı içeriği" şartları karşılandı: ilk oyundan önce kuralların onayı
+(`RulesGate`, `/kurallar`), oyuncuyu engelleme, nedenli şikâyet, küfür süzgeci (`rude.ts`).
+Şikâyetler Render → **Logs** içinde `[ŞİKÂYET]` diye aranır. Odanın üçte biri (en az 2 kişi) aynı
+kişiyi bildirirse yazması o odada kapanır.
 
 ## Faz 9 — Mağaza uyumluluğu (kontrol listesi)
 
@@ -62,7 +64,7 @@ Denemek için: `pnpm --filter @gece-yarisi/server bots -- --join KOD --players 6
 - [x] Ekran görüntüsü engeli yalnızca oyun sırasında (geliştirmede kapalı)
 - [x] Sürüm kodu: EAS `autoIncrement` + `appVersionSource: remote`
 - [x] Sunucu: mesaj boyutu sınırı (16 KB), soket başına hız sınırı, `/health`
-- [ ] `app.config.ts` → `version`'u yayında `1.0.0` yap
+- [x] `app.config.ts` → sürüm `1.0.0`, kod `3`
 - [ ] Play Console "Ön lansman raporu"nu (pre-launch report) incele, çökme varsa düzelt
 - [ ] En az 3 farklı Android cihazda (biri eski/düşük RAM) bir tam oyun
 - [x] Zorunlu güncelleme: sunucu `PROTOCOL_MISMATCH` dönünce tam ekran "Play Store'da Güncelle" perdesi (`components/UpdateGate.tsx`)
@@ -75,25 +77,25 @@ Denemek için: `pnpm --filter @gece-yarisi/server bots -- --join KOD --players 6
 2. Uygulama oluştur: ad **Gece Yarısı**, dil Türkçe, tür **Oyun**, ücretsiz.
 3. "Uygulama içeriği" bölümü — aşağıdaki yanıtlar:
 
-| Bölüm                    | Yanıt                                                                                                                                                                                                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gizlilik politikası      | `https://<uygulama-adı>.fly.dev/gizlilik`                                                                                                                                                                                                                        |
-| Reklamlar                | Uygulamada reklam **yok**                                                                                                                                                                                                                                        |
-| Uygulama erişimi         | Tüm işlevler kısıtlamasız (giriş yok)                                                                                                                                                                                                                            |
-| İçerik derecelendirmesi  | IARC anketi: Oyun; şiddet → **fantastik, gerçekçi olmayan** (vampir hikâyesi, kan görseli yok denecek kadar az); kullanıcı etkileşimi → **evet** (oyuncular takma adlarla aynı odada; online odalarda **yazılı sohbet** var); kumar/uyuşturucu/cinsellik **yok** |
-| Hedef kitle              | **13+** (13–15, 16–17, 18+). 13 altını seçme — "Aileler" politikası ek şartlar getirir                                                                                                                                                                           |
-| Veri güvenliği           | Aşağıdaki tablo                                                                                                                                                                                                                                                  |
-| Kamu sağlığı / haber vb. | Değil                                                                                                                                                                                                                                                            |
+| Bölüm                    | Yanıt                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gizlilik politikası      | `https://gece-yarisi.onrender.com/gizlilik`                                                                                                                                                                                                                                                                                                          |
+| Reklamlar                | Uygulamada reklam **yok**                                                                                                                                                                                                                                                                                                                            |
+| Uygulama erişimi         | Tüm işlevler kısıtlamasız (giriş yok)                                                                                                                                                                                                                                                                                                                |
+| İçerik derecelendirmesi  | IARC anketi: Oyun; şiddet → **fantastik, gerçekçi olmayan** (vampir hikâyesi, kan görseli yok denecek kadar az); kullanıcı etkileşimi → **evet** (oyuncular takma adlarla aynı odada; online odalarda **yazılı sohbet** var; engelleme, şikâyet ve küfür süzgeci **var**; konum/kişisel bilgi paylaşımı **yok**); kumar/uyuşturucu/cinsellik **yok** |
+| Hedef kitle              | **13+** (13–15, 16–17, 18+). 13 altını seçme — "Aileler" politikası ek şartlar getirir                                                                                                                                                                                                                                                               |
+| Veri güvenliği           | Aşağıdaki tablo                                                                                                                                                                                                                                                                                                                                      |
+| Kamu sağlığı / haber vb. | Değil                                                                                                                                                                                                                                                                                                                                                |
 
 **Veri güvenliği (Data Safety) yanıtları** — formdaki soru sırasıyla:
 
 - Veri topluyor ya da paylaşıyor musun? → **Evet** (takma ad ve rastgele oturum anahtarı sunucuya gider).
 - Aktarım şifreli mi? → **Evet** (HTTPS/WSS).
 - Kullanıcı veri silme talep edebilir mi? → **Evet**: hesap yok; sunucudaki veriler oyun bitince bellekten silinir, cihazdakiler uygulamada _Gizlilik → Verilerimi Sil_ ile silinir.
-- Toplanan veri türleri:
+- Toplanan veri türleri (şikâyet edilen oyuncunun son mesajları sunucu günlüğüne yazılır; bu yüzden mesajlarda "yalnızca geçici işlenir" kutusunu **işaretleme**):
   - **Kişisel bilgiler → Ad** (takma ad): Toplanır · Paylaşılmaz (diğer oyunculara gösterilmesi "paylaşım" sayılmaz) · Geçici işlenir · Zorunlu · Amaç: **Uygulama işlevselliği**
   - **Cihaz veya diğer kimlikler** (uygulamanın ürettiği rastgele anahtar): Toplanır · Paylaşılmaz · Zorunlu · Amaç: **Uygulama işlevselliği**
-  - **Mesajlar → Diğer uygulama içi mesajlar** (online odada yazışma): Toplanır · Paylaşılmaz · **Geçici işlenir** (oda kapanınca silinir) · **İsteğe bağlı** · Amaç: **Uygulama işlevselliği**
+  - **Mesajlar → Diğer uygulama içi mesajlar** (online odada yazışma): Toplanır · Paylaşılmaz · Geçici işlenir: **Hayır** (oda kapanınca silinir, yalnızca şikâyet edilenler günlükte kalır) · **İsteğe bağlı** · Amaç: **Uygulama işlevselliği** ve **Dolandırıcılığı önleme, güvenlik ve uyumluluk**
   - Konum, kişiler, fotoğraf, finans, sağlık, uygulama etkinliği/analitik: **Toplanmaz**
 - Sentry eklenirse: "Uygulama etkinliği → Çökme günlükleri / Tanılama" eklenmeli.
 
@@ -158,7 +160,7 @@ Kasım 2023'ten sonra açılan **kişisel** hesaplar üretime çıkmadan önce k
 
 - [ ] `pnpm typecheck && pnpm test && pnpm format:check`
 - [ ] Protokol değiştiyse `PROTOCOL_VERSION` artırıldı mı? (eski uygulamalar "güncelle" uyarısı alır — sunucu ve uygulama birlikte dağıtılmalı)
-- [ ] Önce sunucu (`fly deploy`), sonra uygulama
+- [ ] Önce sunucu (`main`e push → Render), sonra uygulama
 - [ ] Telefonda bir tam oyun (her iki mod)
 
 ## Render ile yayın

@@ -13,6 +13,7 @@ import { ChatOverlay } from '../../chat/ChatPanel';
 import { Avatar } from '../Avatar';
 import { Button } from '../ui/Button';
 import { type GameProps, type GamePlayer, nameOf, seatPlayers } from './context';
+import { useSceneScale } from './cinema';
 import { FallScene } from './FallScene';
 import { ModeratorPanel } from './ModeratorPanel';
 import { Glyph, PhaseHeader } from './PhaseHeader';
@@ -177,8 +178,9 @@ function MyChoice({ player, skip }: { player?: GamePlayer; skip: boolean }) {
 }
 
 /** Son oylamanın sonucu: elenen + rolü, eşitlik ya da pas. */
-function VoteResult({ view, game }: GameProps) {
+export function VoteResult({ view, game }: GameProps) {
   const { t } = useTranslation();
+  const scale = useSceneScale();
   const last = [...game.log]
     .reverse()
     .find((l): l is Extract<VV.LogRecord, { type: 'VOTE_RESULT' }> => l.type === 'VOTE_RESULT');
@@ -208,11 +210,13 @@ function VoteResult({ view, game }: GameProps) {
   }
   return (
     <Animated.View entering={FadeIn.duration(300)} pointerEvents="none" style={styles.overlay}>
-      <Animated.View entering={ZoomIn.delay(120).duration(420)} style={styles.result}>
-        <Glyph icon="scales" color={PINK} size={56} />
-        <Text style={styles.resultTitle}>{title}</Text>
-        <Text style={styles.resultSub}>{t('game.result.vampireStill')}</Text>
-      </Animated.View>
+      <View style={{ transform: [{ scale }] }}>
+        <Animated.View entering={ZoomIn.delay(120).duration(420)} style={styles.result}>
+          <Glyph icon="scales" color={PINK} size={56} />
+          <Text style={styles.resultTitle}>{title}</Text>
+          <Text style={styles.resultSub}>{t('game.result.vampireStill')}</Text>
+        </Animated.View>
+      </View>
     </Animated.View>
   );
 }

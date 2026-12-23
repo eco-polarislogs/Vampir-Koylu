@@ -59,7 +59,14 @@ export function GameOverScreen({ view, game }: GameProps) {
         </Text>
         <View style={styles.buttons}>
           <View style={styles.flex}>
-            {amHost ? (
+            {view.show ? (
+              <Button
+                label={t(view.show.again ? 'show.againDone' : 'show.again')}
+                accent={accent}
+                disabled={view.show.again}
+                onPress={() => void api.showAgain()}
+              />
+            ) : amHost ? (
               <Button
                 label={t('game.over.playAgain')}
                 accent={accent}

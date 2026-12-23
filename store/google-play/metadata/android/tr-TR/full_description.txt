@@ -7,6 +7,7 @@ Her gece vampirler bir kurban seçer. Gündüz köy tartışır ve şüpheliyi o
 • Doktor: her gece birini korur
 • Gözcü: her gece bir kişinin gerçek yüzünü öğrenir
 • Avcı: ölürken yanında birini götürür
+• Soytarı: köy onu atarsa oyunu tek başına kazanır
 
 🕵️ AJAN
 Herkes aynı mekândadır — biri hariç. Ajan mekânı bilmez; sorularla kendini ele vermeden mekânı tahmin etmeye çalışır. Diğerleri ise ajanı bulmalıdır.
@@ -21,7 +22,8 @@ Uzaktaysanız oda kodunu paylaşın, oyunun içinde yazışın. Gece yalnızca v
 Odayı kuran da herkes gibi oynar. Geceyi, sabahı, oylamayı ve sayaçları oyun kendisi yönetir.
 
 • 4–16 oyuncu · oda kodu ya da QR ile hızlı katılım
-• Hesap yok, reklam yok
+• Hesap yok, reklam yok, mikrofon izni yok
+• Yazışmada engelleme ve şikâyet, otomatik küfür süzgeci
 • Roller sunucuda saklanır: kimse hile yapıp başkasının rolünü göremez
 
 🌐 Uygulaman yoksa arkadaşların tarayıcıdan da katılabilir: davet bağlantısına dokunmaları yeterli.

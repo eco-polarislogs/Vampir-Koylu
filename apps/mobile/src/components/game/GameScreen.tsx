@@ -29,7 +29,7 @@ import { ChatDock } from '../../chat/ChatPanel';
 import { useChatFlow } from '../../chat/useChatFlow';
 import { useGameSounds } from '../../sound/useGameSounds';
 
-const THEMES: Record<string, PhaseTheme> = {
+export const THEMES: Record<string, PhaseTheme> = {
   night: { gradient: ['#10164a', '#05060E'], accent: colors.night.accent, glow: colors.night.glow },
   day: { gradient: ['#2a1e0c', colors.bg.base], accent: colors.day.accent, glow: colors.day.glow },
   vote: { gradient: ['#3a0812', colors.bg.base], accent: colors.blood.base, glow: '#FF6B81' },
@@ -125,7 +125,7 @@ export function GameScreen({ view, game }: { view: AppRoomView; game: GameView }
 type T = TFunction;
 
 /** Faz → sahne grubu (arka plan + geçiş sinematiği). Grup değişince sinematik oynar. */
-function sceneFor(game: GameView, t: T): { group: string; scene: TransitionScene } {
+export function sceneFor(game: GameView, t: T): { group: string; scene: TransitionScene } {
   const p = game.phase;
   let group: string;
   let title = '';

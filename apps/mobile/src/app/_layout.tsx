@@ -13,7 +13,9 @@ import { RotateHint } from '../components/RotateHint';
 import { UpdateGate } from '../components/UpdateGate';
 import { getSocket } from '../net/socket';
 import { loadSoundPref } from '../sound/engine';
+import { loadBlocked } from '../chat/store';
 import { loadProfile } from '../store/profile';
+import { loadRules } from '../store/rules';
 import { colors } from '../theme/tokens';
 
 installWebAlert();
@@ -33,6 +35,8 @@ export default function RootLayout() {
   useEffect(() => {
     getSocket();
     void loadProfile();
+    void loadRules();
+    void loadBlocked();
     void loadSoundPref();
   }, []);
 

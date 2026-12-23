@@ -13,6 +13,7 @@ import {
   KickPayload,
   PROTOCOL_VERSION,
   ReactPayload,
+  ReportPayload,
   RespondProposalPayload,
   TargetPayload,
   UpdateSettingsPayload,
@@ -67,6 +68,8 @@ const channel = (playerId: PlayerId) => `p:${playerId}`;
  */
 /** Mağaza kaydının istediği gizlilik politikası, sunucunun kendisinden yayınlanır. */
 const PRIVACY_HTML = readFileSync(new URL('../public/gizlilik.html', import.meta.url), 'utf8');
+/** Kullanım kuralları (yazışma ve takma adlar için; uygulama ilk oyundan önce onaylatır). */
+const RULES_HTML = readFileSync(new URL('../public/kurallar.html', import.meta.url), 'utf8');
 
 export function createGameServer(opts: GameServerOptions = {}) {
   const clock = opts.clock ?? realClock;
@@ -94,6 +97,14 @@ export function createGameServer(opts: GameServerOptions = {}) {
       res.end(PRIVACY_HTML);
       return;
     }
+    if (req.url === '/kurallar') {
+      res.writeHead(200, {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'public, max-age=3600',
+      });
+      res.end(RULES_HTML);
+      return;
+    }
     if (site.handle(req, res)) return;
     res.writeHead(404).end();
   });
@@ -110,6 +121,8 @@ export function createGameServer(opts: GameServerOptions = {}) {
     rng: opts.rng,
     graceMs: opts.graceMs,
     devHostRole: opts.devHostRole,
+    // Hesap ve veritabanı yok: şikâyetler sunucu günlüğünden (Render → Logs) incelenir.
+    onReport: (r) => console.warn(`[ŞİKÂYET] ${JSON.stringify(r)}`),
     transport: {
       // Kişiye özel kanal: aynı oyuncunun birden fazla soketi (yeniden bağlanma anı) hepsi alır.
       view: (playerId, view) => io.to(channel(playerId)).emit('room:view', view),
@@ -206,6 +219,8 @@ export function createGameServer(opts: GameServerOptions = {}) {
     }
 
     on('room:create', CreateRoomPayload, (id, p) => manager.create(id, p));
+    on('show:create', null, (id) => manager.createShow(id));
+    on('show:again', null, (id) => manager.again(id));
     on('room:nearby', null, (id) => manager.nearby(id));
     on('room:join', JoinRoomPayload, (id, p) => manager.join(id, p));
     on('room:leave', null, (id) => manager.leave(id));
@@ -232,6 +247,7 @@ export function createGameServer(opts: GameServerOptions = {}) {
     );
     on('game:react', ReactPayload, (id, p) => manager.react(id, p));
     on('chat:send', ChatPayload, (id, p) => manager.chat(id, p));
+    on('chat:report', ReportPayload, (id, p) => manager.report(id, p));
     on('mod:advance', null, (id) => manager.act(id, (actor) => ({ type: 'MOD_ADVANCE', actor })));
     on('mod:openVote', null, (id) =>
       manager.act(id, (actor) => ({ type: 'MOD_OPEN_VOTE', actor })),

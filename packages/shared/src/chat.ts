@@ -49,6 +49,14 @@ export interface ChatMessage {
   text: string;
 }
 
+export const REPORT_REASONS = ['insult', 'harassment', 'sexual', 'other'] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+export const ReportPayload = z.object({
+  playerId: z.string().min(1).max(64),
+  reason: z.enum(REPORT_REASONS),
+});
+export type ReportPayload = z.infer<typeof ReportPayload>;
+
 export interface ChatHistory {
   code: RoomCode;
   messages: ChatMessage[];

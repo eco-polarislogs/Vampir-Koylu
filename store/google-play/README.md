@@ -5,16 +5,17 @@ Hesap açıldığında aşağıdaki adımları sırayla izlemen yeterli.
 
 ```
 store/google-play/
+├── PAKETI-HAZIRLA.bat                  ← çift tıkla, .aab üretir
 ├── build/                              ← pnpm release:play çıktısı (.aab) — GitHub'a gitmez
 └── metadata/android/tr-TR/
     ├── title.txt                       Uygulama adı (≤30)
     ├── short_description.txt           Kısa açıklama (≤80)
     ├── full_description.txt            Tam açıklama (≤4000)
-    ├── changelogs/1.txt                "Bu sürümdeki yenilikler" (sürüm koduna göre)
+    ├── changelogs/3.txt                "Bu sürümdeki yenilikler" (sürüm koduna göre)
     └── images/
         ├── icon.png                    512×512 uygulama simgesi
         ├── featureGraphic.png          1024×500 öne çıkan görsel
-        └── phoneScreenshots/1–7.png    1600×900 (16:9) telefon ekran görüntüleri
+        └── phoneScreenshots/1–8.png    1600×900 (16:9) telefon ekran görüntüleri
 ```
 
 Klasör düzeni [fastlane supply](https://docs.fastlane.tools/actions/supply/) biçimindedir. Elle yüklemek yerine
@@ -37,6 +38,9 @@ Gizlilik politikası, reklam, içerik derecelendirmesi (IARC), hedef kitle, **Ve
 formlarının hazır yanıtları: [docs/RELEASE.md → Faz 10](../../docs/RELEASE.md#faz-10--play-console-hesabı-ve-mağaza-içeriği).
 
 - Gizlilik politikası adresi: `https://gece-yarisi.onrender.com/gizlilik`
+- Kullanım kuralları adresi: `https://gece-yarisi.onrender.com/kurallar`
+- Sorulursa: yazışma yalnızca oda koduyla girilen arkadaş odalarında; ilk oyundan önce kurallar onaylatılır,
+  yazışmada oyuncunun adına dokununca **Engelle** ve **Şikâyet et** çıkar.
 
 ## 4 · Mağaza girişi
 
@@ -49,7 +53,7 @@ Play Console → **Büyüme → Mağaza varlığı → Ana mağaza girişi**:
 | Tam açıklama              | `full_description.txt`                            |
 | Uygulama simgesi          | `images/icon.png`                                 |
 | Öne çıkan görsel          | `images/featureGraphic.png`                       |
-| Telefon ekran görüntüleri | `images/phoneScreenshots/1.png … 7.png` (sırayla) |
+| Telefon ekran görüntüleri | `images/phoneScreenshots/1.png … 8.png` (sırayla) |
 
 ## 5 · Uygulama imzalama — önemli, bir kez seçilir
 
@@ -71,18 +75,16 @@ Anahtarın yedeği OneDrive → Belgeler → _Gece Yarisi - APK imza anahtari_ k
 
 ## 6 · AAB'yi derle ve yükle
 
-```bash
-# 1) apps/mobile/app.config.ts → VERSION_CODE'u bir artır (ilk yüklemede 1 kalabilir)
-# 2) (isteğe bağlı) changelogs/<VERSION_CODE>.txt dosyasına yenilikleri yaz
-pnpm release:play
-# → store/google-play/build/gece-yarisi-<sürüm>-<kod>.aab
-```
+**Kolay yol:** bu klasördeki **`PAKETI-HAZIRLA.bat`** dosyasına çift tıkla. 10–20 dakika sürer, bitince
+`build` klasörü kendiliğinden açılır. (Komutla: depo kökünde `pnpm install && pnpm release:play`.)
+
+→ `store/google-play/build/gece-yarisi-1.0.0-3.aab`
 
 Play Console → **Test ve yayınlama → Test → Dahili test → Yeni sürüm oluştur** → `.aab` dosyasını sürükle →
-sürüm notuna `changelogs/<kod>.txt` içeriğini yapıştır → Kaydet → İncelemeye gönder.
+sürüm notuna `changelogs/3.txt` içeriğini yapıştır → Kaydet → İncelemeye gönder.
 
-> Aynı `VERSION_CODE` ikinci kez yüklenemez. APK ve AAB aynı sayıyı kullanır; APK'yı da güncelliyorsan
-> önce `pnpm release` + `fly deploy`, sonra `pnpm release:play`.
+> `build` klasöründeki eski `0.1.0-1.aab` dosyasını **yükleme**: eski adrese bağlanır ve mikrofon izni ister.
+> Aynı `VERSION_CODE` ikinci kez yüklenemez; sonraki sürümde `apps/mobile/app.config.ts` içinde bir artır.
 
 ## 7 · Kapalı test (kişisel hesaplarda zorunlu)
 

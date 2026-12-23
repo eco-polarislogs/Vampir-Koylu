@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { themeForPhase } from '../theme/phase';
 import { colors, fonts, space, type } from '../theme/tokens';
 import { Atmosphere } from './Atmosphere';
+import { RulesGate } from './RulesGate';
 import { ConnectionPill } from './ConnectionPill';
 import { IconButton } from './ui/IconButton';
 
@@ -50,6 +51,7 @@ export function FormScreen({
           {children}
         </ScrollView>
       </SafeAreaView>
+      <RulesGate />
     </View>
   );
 }

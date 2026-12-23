@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   cancelAnimation,
@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 import type { RoleId } from '@gece-yarisi/shared';
 import { colors, fonts, radius, space, type } from '../../theme/tokens';
 import { Avatar } from '../Avatar';
-import { Bats, Confetti } from './cinema';
+import { Bats, Confetti, useSceneScale } from './cinema';
 import { BloodFlash } from './effects';
 import { RoleGlyph, roleTone } from './RoleCard';
 
@@ -59,8 +59,7 @@ export function FallScene({
 }) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
-  const { height } = useWindowDimensions();
-  const scale = Math.max(1, Math.min(1.8, height / 420));
+  const scale = useSceneScale();
   const hit = delay + (reduced ? 0 : HIT[kind]);
   const reveal = hit + (reduced ? 0 : 900);
   const tone = roleTone(roleId);

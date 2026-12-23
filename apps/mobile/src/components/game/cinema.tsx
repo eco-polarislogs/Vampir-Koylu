@@ -436,6 +436,17 @@ export const SCENE_MS: Record<SceneKind, number> = {
   overJester: 2300,
 };
 
+/** Sahne yazıları büyük ekranda (bilgisayar, sergi televizyonu) orantılı büyür. */
+export function useSceneScale() {
+  const { height } = useWindowDimensions();
+  return Math.max(1, Math.min(2.5, height / 420));
+}
+
+const scaled = (s: { fontSize: number; lineHeight?: number }, k: number) => ({
+  fontSize: s.fontSize * k,
+  ...(s.lineHeight ? { lineHeight: s.lineHeight * k } : {}),
+});
+
 export function Scene({
   kind,
   title,
@@ -448,6 +459,7 @@ export function Scene({
   round: number;
 }) {
   const { height } = useWindowDimensions();
+  const scale = useSceneScale();
   const light = kind === 'day' || kind === 'overVillage';
   return (
     <View style={[StyleSheet.absoluteFill, styles.center]}>
@@ -470,6 +482,7 @@ export function Scene({
         <Text
           style={[
             styles.title,
+            scaled(styles.title, scale),
             light
               ? { color: '#2B1608', textShadowColor: 'rgba(255,255,255,0.75)' }
               : { textShadowColor: kind === 'night' ? '#000' : 'rgba(0,0,0,0.8)' },
@@ -480,7 +493,7 @@ export function Scene({
         {subtitle ? (
           <Animated.Text
             entering={FadeIn.delay(900).duration(500)}
-            style={[styles.subtitle, light && { color: '#4A2E12' }]}
+            style={[styles.subtitle, scaled(styles.subtitle, scale), light && { color: '#4A2E12' }]}
           >
             {subtitle}
           </Animated.Text>

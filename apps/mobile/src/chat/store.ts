@@ -1,6 +1,7 @@
 import { useWindowDimensions } from 'react-native';
 import { create } from 'zustand';
 import type { ChatChannel, ChatMessage, Phase, PlayerId } from '@gece-yarisi/shared';
+import { loadItem, removeItem, saveItem } from '../net/storage';
 import { useRoom } from '../store/room';
 
 /** Cihazda tutulan mesaj sayısı üst sınırı. */
@@ -16,7 +17,7 @@ interface ChatState {
   unread: number;
   /** Tartışma başlayınca pencere kendiliğinden açılsın mı (kullanıcı kapatırsa bir daha açılmaz) */
   autoOpen: boolean;
-  /** Bu cihazda susturulan oyuncular */
+  /** Bu cihazda engellenen oyuncular (sonraki odalarda da geçerli) */
   muted: ReadonlySet<PlayerId>;
   /** Yazılmakta olan mesaj ve hangi kanal için yazıldığı */
   draft: { text: string; channel: ChatChannel | null };
@@ -74,12 +75,26 @@ export function toggleChat() {
 export const showChat = (open: boolean) =>
   useChat.setState((s) => ({ open, unread: open ? 0 : s.unread }));
 
-export function toggleMute(id: PlayerId) {
-  useChat.setState((s) => {
-    const muted = new Set(s.muted);
-    if (!muted.delete(id)) muted.add(id);
-    return { muted };
-  });
+const BLOCKED_KEY = 'gy.blocked';
+const BLOCKED_MAX = 200;
+
+export async function loadBlocked() {
+  const saved = await loadItem(BLOCKED_KEY);
+  if (saved) useChat.setState({ muted: new Set(saved.split(',')) });
+}
+
+export async function resetBlocked() {
+  await removeItem(BLOCKED_KEY);
+  useChat.setState({ muted: new Set() });
+}
+
+export function setBlocked(id: PlayerId, blocked: boolean) {
+  const muted = new Set(useChat.getState().muted);
+  if (blocked) muted.add(id);
+  else muted.delete(id);
+  useChat.setState({ muted });
+  const list = [...muted].slice(-BLOCKED_MAX);
+  void (list.length ? saveItem(BLOCKED_KEY, list.join(',')) : removeItem(BLOCKED_KEY));
 }
 
 // Başka odaya geçince (ya da odadan çıkınca) önceki odanın yazışması görünmesin.
@@ -90,7 +105,6 @@ useRoom.subscribe((s, prev) => {
       open: false,
       unread: 0,
       autoOpen: true,
-      muted: new Set(),
       draft: EMPTY,
     });
 });

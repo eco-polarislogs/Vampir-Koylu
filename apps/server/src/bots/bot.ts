@@ -301,6 +301,11 @@ export class Bot {
 
   private think() {
     if (!this.view || this.pending > 0) return;
+    // Sergi: botlar hep bir daha oynar.
+    if (this.view.show && this.view.game?.phase === 'GAME_OVER' && !this.view.show.again) {
+      void this.raw('show:again');
+      return;
+    }
     const move = decide(this.view, this.rng, this.opts.spare, this.opts.passive, this.opts.hunt);
     if (!move || this.tried.has(move.key)) return;
     this.tried.add(move.key);

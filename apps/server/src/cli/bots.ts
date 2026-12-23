@@ -12,6 +12,7 @@
  *             --roles doctor,seer,hunter,jester  (kendi kurduğu odada özel rolleri açar)
  *             --lobby  (oda kurup lobide bekler; telefondan yakındaki odalarla katılmayı denemek için)
  *             --hunt <takma ad>  (vampir botlar gece önce bu oyuncuyu hedef alır)
+ *             --names Ali,Zeynep  (bot adları; mağaza ekran görüntüleri için)
  *             --chat   (online odada botlar ara sıra yazar; gece yalnızca vampir botlar)
  */
 import type { AddressInfo } from 'node:net';
@@ -36,6 +37,7 @@ const { values: args } = parseArgs({
     roles: { type: 'string', default: '' },
     hunt: { type: 'string', multiple: true },
     chat: { type: 'boolean', default: false },
+    names: { type: 'string', default: '' },
   },
 });
 
@@ -107,7 +109,7 @@ async function main() {
     bots.push(
       await Bot.connect({
         url,
-        nickname: `Bot${i + 1}`,
+        nickname: args.names.split(',')[i]?.trim() || `Bot${i + 1}`,
         avatar: BOT_AVATARS[i % BOT_AVATARS.length]!,
         seed: seed * 100 + i,
         onView: i === 0 ? narrator.onView : undefined,

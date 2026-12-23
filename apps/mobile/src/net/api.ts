@@ -6,6 +6,7 @@ import type {
   JoinRoomPayload,
   PlayerId,
   ReactPayload,
+  ReportPayload,
   UpdateSettingsPayload,
 } from '@gece-yarisi/shared';
 import { useConnection } from '../store/connection';
@@ -52,6 +53,9 @@ export const api = {
     call((s) => s.emitWithAck('game:castVote', { targetId })),
   hunterShoot: (targetId: PlayerId) => call((s) => s.emitWithAck('game:hunterShoot', { targetId })),
   react: (p: ReactPayload) => call((s) => s.emitWithAck('game:react', p)),
+  report: (p: ReportPayload) => call((s) => s.emitWithAck('chat:report', p)),
+  createShow: () => call((s) => s.emitWithAck('show:create')),
+  showAgain: () => call((s) => s.emitWithAck('show:again')),
   chat: (p: ChatPayload) => call((s) => s.emitWithAck('chat:send', p)),
   modAdvance: () => call((s) => s.emitWithAck('mod:advance')),
   modOpenVote: () => call((s) => s.emitWithAck('mod:openVote')),

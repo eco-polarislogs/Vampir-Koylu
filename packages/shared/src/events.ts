@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LIMITS, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from './constants';
-import type { ChatChannel, ChatHistory, ChatMessage, ChatPayload } from './chat';
+import type { ChatChannel, ChatHistory, ChatMessage, ChatPayload, ReportPayload } from './chat';
 import { REACTION_IDS, type ReactionId } from './reactions';
 import type { EngineError, Environment, GameModeId, PlayerId, RoomCode } from './domain';
 
@@ -194,7 +194,23 @@ export interface RoomView<G = unknown, S = unknown, SP = unknown> {
   game: G | null;
   /** Bu oyuncu şu an hangi kanala yazabilir; null = yazamaz. Yan yana odada hep null. */
   chat: ChatChannel | null;
+  /** Şikâyetler üzerine bu odada yazması kapatıldı. */
+  chatBlocked: boolean;
+  /** Sergi ekranının yönettiği oda; değilse null. */
+  show: ShowView | null;
   serverTime: number;
+}
+
+/** Sergi modu: odayı büyük ekran kurar, oyunlar kendiliğinden başlar ve art arda sürer. */
+export interface ShowView {
+  /** Bu cihaz büyük ekranın kendisi mi */
+  isScreen: boolean;
+  /** Sıradaki kendiliğinden adım: lobide oyunun başlaması, oyun sonunda lobiye dönüş */
+  nextAt: number | null;
+  /** Oyun sürerken katıldı: sıradaki oyunu bekliyor */
+  waiting: boolean;
+  /** Oyun sonunda "Bir daha" dedi */
+  again: boolean;
 }
 
 /* ───────────────────────── sözleşme ───────────────────────── */
@@ -212,6 +228,8 @@ export type ErrorCode =
   | 'GAME_IN_PROGRESS'
   | 'START_BLOCKED'
   | 'RATE_LIMITED'
+  /** Takma ad uygunsuz */
+  | 'NICKNAME_BLOCKED'
   | 'INTERNAL'
   | EngineError;
 
@@ -236,6 +254,10 @@ export interface ClientToServerEvents {
   'system:ping': (clientTime: number, ack: Ack<{ clientTime: number; serverTime: number }>) => void;
 
   'room:create': (payload: CreateRoomPayload, ack: Ack<{ code: RoomCode }>) => void;
+  /** Sergi: büyük ekran oyuncu olmadan oda kurar (zaten kurduysa aynı odaya döner). */
+  'show:create': (ack: Ack<{ code: RoomCode }>) => void;
+  /** Sergi: oyun sonunda "Bir daha oyna". */
+  'show:again': Bare;
   'room:join': (payload: JoinRoomPayload, ack: Ack<{ code: RoomCode }>) => void;
   'room:leave': Bare;
   /** Aynı Wi-Fi'daki, lobide bekleyen odalar (kod yazmadan katılmak için). */
@@ -259,6 +281,8 @@ export interface ClientToServerEvents {
 
   /** Online odada yazışma. Kanal o an geçerli değilse WRONG_PHASE. */
   'chat:send': Cmd<ChatPayload>;
+  /** Oyuncuyu yazdıkları yüzünden bildir. Yeterli kişi bildirirse o odada yazması kapanır. */
+  'chat:report': Cmd<ReportPayload>;
 
   'mod:advance': Bare;
   'mod:openVote': Bare;

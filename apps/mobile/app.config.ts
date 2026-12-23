@@ -8,7 +8,7 @@ const BG = '#0A0B14';
  * Sürüm. Google Play'e her yüklemede VERSION_CODE en az 1 artmalı (aynı sayı reddedilir);
  * VERSION oyuncuya görünen sürüm adıdır. APK ve AAB ikisi de buradan okur.
  */
-const VERSION = '0.3.0';
+const VERSION = '1.0.0';
 const VERSION_CODE = 3;
 
 const config: ExpoConfig = {

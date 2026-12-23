@@ -16,7 +16,8 @@
     "settings": "Ayarlar",
     "comingSoon": "Yakında",
     "privacy": "Gizlilik",
-    "androidApp": "Telefona Kur"
+    "androidApp": "Telefona Kur",
+    "show": "Sergi Ekranı"
   },
   "connection": {
     "connecting": "Sunucuya bağlanılıyor…",
@@ -386,7 +387,8 @@
     "GAME_IN_PROGRESS": "Bu odada oyun sürüyor.",
     "START_BLOCKED": "Oyun henüz başlatılamaz.",
     "INTERNAL": "Sunucuda bir hata oldu.",
-    "default": "Bir şeyler ters gitti."
+    "default": "Bir şeyler ters gitti.",
+    "NICKNAME_BLOCKED": "Bu takma ad uygun değil, başka bir ad seç."
   },
   "howTo": {
     "title": "Nasıl Oynanır",
@@ -568,9 +570,63 @@
     },
     "empty": "Henüz kimse yazmadı. İlk sözü sen söyle.",
     "asleep": "Köy uyuyor. Sabah olunca yazabilirsin.",
-    "mute": "Sustur",
-    "muteTitle": "{{name}} susturulsun mu?",
-    "muteBody": "Yazdıklarını yalnızca sen görmezsin; ona haber gitmez.",
-    "muted": "{{name}} susturuldu · Geri aç"
+    "actions": "Engelle ya da şikâyet et",
+    "actionsTitle": "{{name}}",
+    "block": "Engelle",
+    "report": "Şikâyet et",
+    "reasonTitle": "{{name}} neden şikâyet ediliyor?",
+    "reason": {
+      "insult": "Hakaret / küfür",
+      "harassment": "Zorbalık / taciz",
+      "sexual": "Cinsel içerik",
+      "other": "Başka"
+    },
+    "sent": "Şikâyetin alındı, {{name}} engellendi. Yazdıklarını artık görmeyeceksin.",
+    "blocked": "{{name}} engellendi · Kaldır",
+    "silenced": "Şikâyetler nedeniyle bu odada yazman kapatıldı."
+  },
+  "rules": {
+    "title": "Oynamadan önce",
+    "points": [
+      "Hakaret, küfür, tehdit ve taciz yok.",
+      "Cinsel içerik ve nefret söylemi yok.",
+      "Kimsenin telefon, adres gibi bilgilerini paylaşma.",
+      "Rahatsız eden birinin adına dokunup engelleyebilir ya da şikâyet edebilirsin."
+    ],
+    "full": "Kuralların tamamı",
+    "accept": "Kabul ediyorum"
+  },
+  "show": {
+    "title": "Sergi Ekranı",
+    "begin": "Ekranı Başlat",
+    "steps": [
+      "Bu sayfayı büyük ekranda aç ve sesi aç.",
+      "Ziyaretçiler ekrandaki QR kodu telefonlarıyla okutup katılır.",
+      "4 kişi olunca oyun kendiliğinden başlar, bitince sıradakilere geçer."
+    ],
+    "scan": "Telefonunla okut, oyuna katıl",
+    "orCode": "ya da {{host}} · Kod: {{code}}",
+    "pitch": "Aranızda bir vampir var. Bulabilir misiniz?",
+    "need": "Başlamak için {{count}} kişi daha gerekiyor",
+    "starting": "Oyun {{sec}} saniye sonra başlıyor",
+    "startNow": "Şimdi Başlat",
+    "revealTitle": "Rolün telefonunda",
+    "nextGame": "Sıradaki oyuna katıl",
+    "aliveCount": "{{count}} kişi hayatta",
+    "overHint": "Oynayanlar: “Bir daha oyna”ya dokun",
+    "hint": {
+      "reveal": "Karta gizlice bak, kimseye gösterme · {{ready}} / {{total}} hazır",
+      "NIGHT": "Konuşmak yok! Herkes telefonundan birini seçsin",
+      "DAY_ANNOUNCE": "Köy uyanıyor…",
+      "DAY_DISCUSSION": "Konuşun! Kim yalan söylüyor?",
+      "voting": "Telefonundan oyunu ver · {{voted}} / {{total}} oy",
+      "VOTE_RESULT": "Köy kararını verdi",
+      "HUNTER_SHOT": "Avcı son okunu atıyor",
+      "GAME_OVER": "Roller açıklandı"
+    },
+    "again": "Bir Daha Oyna",
+    "againDone": "Tamam, sıradasın!",
+    "waitingTitle": "Sıradaki oyundasın",
+    "waitingBody": "Şu an bir oyun sürüyor. Bitince kendiliğinden başlayacaksın; bu sırada büyük ekranı izle."
   }
 }

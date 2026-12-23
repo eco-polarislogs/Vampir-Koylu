@@ -9,6 +9,7 @@ import { colors, fonts, HIT, radius, space, type } from '../../theme/tokens';
 import { Button } from '../ui/Button';
 import { type GameProps, nameOf, seatPlayers, useRemaining } from './context';
 import { historyLines } from './history';
+import { useSceneScale } from './cinema';
 import { useAfterTransitionDelay } from './effects';
 import { FallScene } from './FallScene';
 import { ModeratorPanel } from './ModeratorPanel';
@@ -181,8 +182,9 @@ function DayActions({ game, onPeek }: GameProps & { onPeek: (v: boolean) => void
 }
 
 /** Sabah duyurusu: kurban kartı ya da "kimse ölmedi". */
-function Announcement({ view, game }: GameProps) {
+export function Announcement({ view, game }: GameProps) {
   const { t } = useTranslation();
+  const scale = useSceneScale();
   const victim = game.lastNightVictim;
   const seat = game.players.find((p) => p.id === victim);
   const rp = view.players.find((p) => p.id === victim);
@@ -237,25 +239,27 @@ function Announcement({ view, game }: GameProps) {
       exiting={FadeOut.duration(300)}
       style={styles.overlay}
     >
-      <Animated.View
-        entering={ZoomIn.delay(delay + 150).duration(450)}
-        style={[styles.announce, styles.announceSafe]}
-      >
-        <Svg width={64} height={64} viewBox="0 0 64 64">
-          <Path d="M32 4l22 8v17c0 15-9 26-22 31C19 55 10 44 10 29V12z" fill="#2FBF8A" />
-          <Path
-            d="M21 32l8 8 15-17"
-            stroke="#F4FFF9"
-            strokeWidth={6}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
-        </Svg>
-        <Text style={styles.announceTitle}>{t('game.day.noKill')}</Text>
-        <Text style={styles.announceSub}>{t('game.day.noKillSub')}</Text>
-        {visionCard}
-      </Animated.View>
+      <View style={{ transform: [{ scale }] }}>
+        <Animated.View
+          entering={ZoomIn.delay(delay + 150).duration(450)}
+          style={[styles.announce, styles.announceSafe]}
+        >
+          <Svg width={64} height={64} viewBox="0 0 64 64">
+            <Path d="M32 4l22 8v17c0 15-9 26-22 31C19 55 10 44 10 29V12z" fill="#2FBF8A" />
+            <Path
+              d="M21 32l8 8 15-17"
+              stroke="#F4FFF9"
+              strokeWidth={6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+          </Svg>
+          <Text style={styles.announceTitle}>{t('game.day.noKill')}</Text>
+          <Text style={styles.announceSub}>{t('game.day.noKillSub')}</Text>
+          {visionCard}
+        </Animated.View>
+      </View>
     </Animated.View>
   );
 }

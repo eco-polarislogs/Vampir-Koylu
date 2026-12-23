@@ -9,7 +9,7 @@ import {
 } from '@gece-yarisi/shared';
 import { createRng, type VV } from '@gece-yarisi/game-engine';
 import { ManualClock } from '../clock';
-import { RoomManager, type AppRoomView } from './room-manager';
+import { RoomManager, type AppRoomView, type ChatReport } from './room-manager';
 
 const GRACE = 60_000;
 
@@ -21,8 +21,10 @@ function setup() {
   const reactions: { to: PlayerId; msg: ReactionMessage }[] = [];
   const chats: { to: PlayerId; msg: ChatMessage }[] = [];
   const histories = new Map<PlayerId, ChatMessage[]>();
+  const logged: ChatReport[] = [];
   const m = new RoomManager({
     clock,
+    onReport: (r) => logged.push(r),
     rng: createRng(7),
     graceMs: GRACE,
     transport: {
@@ -55,7 +57,7 @@ function setup() {
     }
     return { code, ids };
   };
-  return { clock, m, views, sent, closed, reactions, chats, histories, expectOk, room };
+  return { clock, m, views, sent, closed, reactions, chats, histories, logged, expectOk, room };
 }
 
 let t: ReturnType<typeof setup>;
@@ -521,5 +523,99 @@ describe('yazışma', () => {
     expect(parse('  bence\n\n Ali\u202e  👨‍👩‍👧 ').data?.text).toBe('bence Ali 👨‍👩‍👧');
     expect(parse(' \n\u200b ').success).toBe(false);
     expect(parse('a'.repeat(161)).success).toBe(false);
+  });
+});
+
+describe('şikâyet ve süzgeç', () => {
+  it('küfürlü takma ad reddedilir, yazıdaki küfür yıldızlanır, masum kelimeler kalır', () => {
+    const { code } = t.room(2);
+    const bad = { code, nickname: 'S1ktir Git', avatar: 'bat' };
+    expect(t.m.join('x', bad)).toEqual({ ok: false, error: 'NICKNAME_BLOCKED' });
+    const text = 'oynayarak sıkıştım tamamına eksiktir şikayet akşamki piç';
+    t.expectOk(t.m.chat('p1', { channel: 'all', text }));
+    expect(t.chats[0]!.msg.text).toBe('oynayarak sıkıştım tamamına eksiktir şikayet akşamki ***');
+  });
+
+  it('yeterli kişi bildirince yazması kapanır; aynı kişi iki kez sayılmaz', () => {
+    t.room(6);
+    t.expectOk(t.m.chat('p2', { channel: 'all', text: 'kötü söz' }));
+    for (let i = 0; i < 2; i++) t.expectOk(t.m.report('p1', { playerId: 'p2', reason: 'insult' }));
+    expect(t.logged).toHaveLength(1);
+    expect(t.logged[0]).toMatchObject({ messages: ['kötü söz'], reports: 1, blocked: false });
+    expect(JSON.stringify(t.logged[0])).not.toContain('p1');
+    expect(t.views.get('p2')!.chatBlocked).toBe(false);
+    t.expectOk(t.m.report('p3', { playerId: 'p2', reason: 'harassment' }));
+    expect(t.views.get('p2')!.chatBlocked).toBe(true);
+    t.clock.advance(2_000);
+    expect(t.m.chat('p2', { channel: 'all', text: 'selam' }).ok).toBe(false);
+    expect(t.m.report('p1', { playerId: 'p1', reason: 'other' }).ok).toBe(false);
+  });
+});
+
+describe('sergi modu', () => {
+  const screen = () => t.views.get('tv')!;
+  const enter = (code: string, id: string) =>
+    t.m.join(id, { code, nickname: `Ad${id}`, avatar: 'bat' });
+  function open(n: number) {
+    const { code } = t.expectOk(t.m.createShow('tv'));
+    const ids = Array.from({ length: n }, (_, i) => `v${i + 1}`);
+    for (const id of ids) t.expectOk(enter(code, id));
+    return { code, ids };
+  }
+
+  it('ekran oyuncu sayılmaz, 4 kişi olunca oyun kendiliğinden başlar', () => {
+    const { code } = open(3);
+    expect(screen().players.map((p) => p.id)).toEqual(['v1', 'v2', 'v3']);
+    expect(screen().show).toMatchObject({ isScreen: true, nextAt: null });
+    t.clock.advance(60_000);
+    expect(screen().status).toBe('LOBBY');
+    t.expectOk(enter(code, 'v4'));
+    t.clock.advance(25_000);
+    t.expectOk(enter(code, 'v5')); // son anda gelene en az 10 sn
+    t.clock.advance(6_000);
+    expect(screen().status).toBe('LOBBY');
+    t.clock.advance(5_000);
+    expect(screen().status).toBe('IN_GAME');
+    expect(Object.keys(t.m.peekGame(code)!.seats)).toHaveLength(5);
+    // Ekran kimsenin rolünü bilmez.
+    const g = screen().game as VV.VVPlayerView;
+    expect(g.me.kind).toBe('SPECTATOR');
+    expect(g.players.every((p) => p.roleId === undefined)).toBe(true);
+  });
+
+  it('oyun sürerken gelen sırada bekler; bitince "Bir daha" diyenler ve bekleyenler kalır', () => {
+    const { code, ids } = open(4);
+    t.clock.advance(31_000);
+    t.expectOk(enter(code, 'w1'));
+    expect(t.views.get('w1')!.show).toMatchObject({ waiting: true });
+    for (let i = 0; i < 3_000 && screen().game!.phase !== 'GAME_OVER'; i++) {
+      const g = t.m.peekGame(code) as VV.VVState;
+      const vamp = ids.find((id) => g.seats[id]!.team === 'VAMPIRES')!;
+      const prey = ids.find((id) => id !== vamp && g.seats[id]!.alive);
+      if (g.phase === 'NIGHT' && prey && !g.nightVotes[vamp])
+        t.m.act(vamp, (actor) => ({ type: 'NIGHT_ACTION', actor, targetId: prey }));
+      t.clock.advance(1_000);
+    }
+    expect(screen().game!.phase).toBe('GAME_OVER');
+    t.expectOk(t.m.again('v2'));
+    t.clock.advance(26_000);
+    expect(screen().status).toBe('LOBBY');
+    expect(
+      screen()
+        .players.map((p) => p.id)
+        .sort(),
+    ).toEqual(['v2', 'w1']);
+    expect(t.views.has('v1')).toBe(false);
+  });
+
+  it('telefonu kapanıp giden lobide 15 sn içinde yerini bırakır; ekran yenilenince oda durur', () => {
+    const { code } = open(3);
+    t.m.disconnected('v1');
+    t.clock.advance(16_000);
+    expect(screen().players).toHaveLength(2);
+    t.m.disconnected('tv');
+    t.clock.advance(20_000);
+    expect(t.expectOk(t.m.createShow('tv')).code).toBe(code);
+    expect(screen().players).toHaveLength(2);
   });
 });

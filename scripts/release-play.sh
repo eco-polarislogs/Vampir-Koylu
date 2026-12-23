@@ -16,8 +16,9 @@ source "$HOME/.gece-yarisi/signing.env"
 export JAVA_HOME="${JAVA_HOME:-/c/Program Files/Android/Android Studio/jbr}"
 export ANDROID_HOME="${ANDROID_HOME:-$(cygpath -w "$LOCALAPPDATA")\Android\Sdk}"
 
+# --clean: kaldırılan eklentilerin (ör. eski sesli oda) kalıntısı ve izinleri pakete girmesin.
 echo "▸ Native proje güncelleniyor (simge, izinler, sürüm)…"
-(cd apps/mobile && CI=1 npx expo prebuild -p android --no-install)
+(cd apps/mobile && CI=1 npx expo prebuild -p android --clean --no-install)
 
 echo "▸ App Bundle derleniyor (sunucu: $PUBLIC_URL)…"
 # Play cihaza göre böler: tüm işlemci türleri pakete girer (Chromebook/emülatör dahil).

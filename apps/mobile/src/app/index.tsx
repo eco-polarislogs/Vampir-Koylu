@@ -1,4 +1,4 @@
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +31,8 @@ export default function MainMenu() {
   const roomCode = useRoom((s) => s.view?.code ?? null);
   // Aynı Wi-Fi'da açık oda varsa "Odaya Katıl" üzerinde rozet: kod sormadan katılınabilir.
   const nearby = useNearbyRooms(!roomCode);
+  // Sergi ekranı yalnızca bilgisayar/televizyon tarayıcısında anlamlı.
+  const big = useWindowDimensions().width >= 1000 && Platform.OS === 'web';
 
   return (
     <View style={styles.root}>
@@ -113,6 +115,19 @@ export default function MainMenu() {
             >
               <Text style={styles.link}>{t('menu.privacy')}</Text>
             </Pressable>
+            {big && (
+              <>
+                <Text style={styles.sep}>·</Text>
+                <Pressable
+                  accessibilityRole="link"
+                  hitSlop={8}
+                  onPress={() => router.push('/sergi')}
+                  style={styles.linkHit}
+                >
+                  <Text style={styles.link}>{t('menu.show')}</Text>
+                </Pressable>
+              </>
+            )}
             {Platform.OS === 'web' && (
               <>
                 <Text style={styles.sep}>·</Text>
@@ -177,7 +192,7 @@ const styles = StyleSheet.create({
     fontSize: type.md,
     color: colors.text.secondary,
   },
-  actions: { width: 300, gap: space.md },
+  actions: { width: 340, gap: space.md },
   pill: { alignSelf: 'flex-end', marginBottom: space.sm },
   footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.xs },
   sep: { fontFamily: fonts.body, fontSize: type.sm, color: colors.text.secondary },

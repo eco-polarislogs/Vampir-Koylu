@@ -6,13 +6,14 @@ import {
 } from '@gece-yarisi/shared';
 import type { GameSettings, GameView, SpyGameSettings } from '@gece-yarisi/game-engine';
 import { useConnection } from '../store/connection';
-import { pushMessage, setHistory, useChat } from '../chat/store';
+import { pushMessage, resetBlocked, setHistory, useChat } from '../chat/store';
 import { pushBubble } from '../store/reactions';
 import { useRoom } from '../store/room';
 import { playSound } from '../sound/engine';
 import { resolveServerUrl } from './config';
 import { clearSessionToken, loadSessionToken, saveSessionToken } from './identity';
 import { resetProfile } from '../store/profile';
+import { resetRules } from '../store/rules';
 
 export type GameSocket = Socket<
   ServerToClientEvents<GameView, GameSettings, SpyGameSettings>,
@@ -111,7 +112,7 @@ async function syncClock(s: GameSocket) {
  * Odadayken çağrılmamalı (ekran bunu engeller) — koltuk eski kimliğe bağlı.
  */
 export async function resetIdentity() {
-  await Promise.all([clearSessionToken(), resetProfile()]);
+  await Promise.all([clearSessionToken(), resetProfile(), resetRules(), resetBlocked()]);
   useRoom.setState({ view: null });
   const s = getSocket();
   s.disconnect();

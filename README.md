@@ -105,6 +105,7 @@
 - 🔊 **Sesler:** kurt uluması, sabah çanı, oylamanın son saniyelerinde hızlanan kalp atışı. Online odada kısık çalar; yan yana oynarken yalnızca kurucunun telefonundan çıkar. Hoparlör düğmesiyle kapatılır.
 - 💬 **Hazır tepkiler:** yazmadan, tek dokunuşla katıl — “Bence Ali!”, “Yemin ederim masumum 😇”. Gece kapalıdır; hayaletlerin tepkisini yalnızca hayaletler görür.
 - ✍️ **Yazışma:** online odada oyunun içinde yazışırsınız. Gece yalnızca vampirler fısıldaşır, ölenler kendi aralarında yazar.
+- 📺 **Sergi ekranı:** büyük ekranda `/sergi` aç; ziyaretçiler QR ile katılır, oyunlar kendiliğinden başlayıp biter. [Kılavuz](docs/SERGI.md)
 
 ## 🕵️ İki oyun modu
 

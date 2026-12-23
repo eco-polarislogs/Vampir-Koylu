@@ -113,7 +113,7 @@ export function HunterScreen({ view, game }: GameProps) {
   );
 }
 
-function ShotResult({ view, game }: GameProps) {
+export function ShotResult({ view, game }: GameProps) {
   const { t } = useTranslation();
   const h = game.hunter!;
   const victim = view.players.find((p) => p.id === h.shot);

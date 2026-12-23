@@ -13,7 +13,13 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CHAT_MAX_LENGTH, type ChatChannel, type ChatMessage } from '@gece-yarisi/shared';
+import {
+  CHAT_MAX_LENGTH,
+  REPORT_REASONS,
+  type ChatChannel,
+  type ChatMessage,
+  type ReportReason,
+} from '@gece-yarisi/shared';
 import { Icon } from '../components/ui/Icon';
 import { errorText } from '../i18n/errors';
 import { api } from '../net/api';
@@ -23,7 +29,7 @@ import { colors, fonts, radius, space } from '../theme/tokens';
 import {
   clearDraft,
   toggleChat,
-  toggleMute,
+  setBlocked,
   useChat,
   useChatDocked,
   useChatEnabled,
@@ -142,15 +148,11 @@ function Messages() {
   const atEnd = useRef(true);
   const last = useRef({ y: 0, box: '' });
   const shown = all.filter((m) => !muted.has(m.from));
+  /** Adına dokunulan mesajın sahibi: engelle / şikâyet et */
+  const [picked, setPicked] = useState<ChatMessage | null>(null);
   if (!view) return null;
 
-  const askMute = (m: ChatMessage) => {
-    if (m.from === view.me) return;
-    Alert.alert(t('chat.muteTitle', { name: m.nickname }), t('chat.muteBody'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('chat.mute'), onPress: () => toggleMute(m.from) },
-    ]);
-  };
+  if (picked) return <PlayerActions message={picked} onDone={() => setPicked(null)} />;
 
   return (
     <ScrollView
@@ -186,8 +188,8 @@ function Messages() {
             <Text style={styles.text}>
               <Text
                 style={[styles.name, { color }]}
-                onPress={mine ? undefined : () => askMute(m)}
-                accessibilityHint={mine ? undefined : t('chat.mute')}
+                onPress={mine ? undefined : () => setPicked(m)}
+                accessibilityHint={mine ? undefined : t('chat.actions')}
               >
                 {mine ? t('chat.me') : m.nickname}
               </Text>
@@ -203,13 +205,77 @@ function Messages() {
           </View>
         );
       })}
-      {[...muted].map((id) => (
-        <Pressable key={id} accessibilityRole="button" onPress={() => toggleMute(id)}>
-          <Text style={styles.muted}>
-            {t('chat.muted', { name: view.players.find((p) => p.id === id)?.nickname ?? '?' })}
-          </Text>
-        </Pressable>
-      ))}
+      {view.players
+        .filter((p) => muted.has(p.id))
+        .map((p) => (
+          <Pressable key={p.id} accessibilityRole="button" onPress={() => setBlocked(p.id, false)}>
+            <Text style={styles.muted}>{t('chat.blocked', { name: p.nickname })}</Text>
+          </Pressable>
+        ))}
+    </ScrollView>
+  );
+}
+
+/** Bir oyuncuyu engelle ya da nedenini seçerek şikâyet et (şikâyet edilen de engellenir). */
+function PlayerActions({ message, onDone }: { message: ChatMessage; onDone: () => void }) {
+  const { t } = useTranslation();
+  const [step, setStep] = useState<'menu' | 'reason' | 'sent'>('menu');
+  const name = message.nickname;
+
+  async function send(reason: ReportReason) {
+    const res = await api.report({ playerId: message.from, reason });
+    if (!res.ok) return Alert.alert(errorText(res.error));
+    setBlocked(message.from, true);
+    setStep('sent');
+  }
+
+  const items: { label: string; onPress: () => void }[] =
+    step === 'menu'
+      ? [
+          {
+            label: t('chat.block'),
+            onPress: () => {
+              setBlocked(message.from, true);
+              onDone();
+            },
+          },
+          { label: t('chat.report'), onPress: () => setStep('reason') },
+          { label: t('common.cancel'), onPress: onDone },
+        ]
+      : step === 'reason'
+        ? [
+            ...REPORT_REASONS.map((r) => ({
+              label: t(`chat.reason.${r}`),
+              onPress: () => void send(r),
+            })),
+            { label: t('common.cancel'), onPress: onDone },
+          ]
+        : [{ label: t('common.ok'), onPress: onDone }];
+
+  return (
+    <ScrollView style={styles.list} contentContainerStyle={styles.actions}>
+      <Text style={styles.actionTitle}>
+        {t(
+          step === 'menu'
+            ? 'chat.actionsTitle'
+            : step === 'reason'
+              ? 'chat.reasonTitle'
+              : 'chat.sent',
+          { name },
+        )}
+      </Text>
+      <View style={styles.actionGrid}>
+        {items.map((a) => (
+          <Pressable
+            key={a.label}
+            accessibilityRole="button"
+            onPress={a.onPress}
+            style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+          >
+            <Text style={styles.actionText}>{a.label}</Text>
+          </Pressable>
+        ))}
+      </View>
     </ScrollView>
   );
 }
@@ -224,6 +290,7 @@ function Composer({
   const { t } = useTranslation();
   const draft = useChat((s) => s.draft);
   const inLobby = useRoom((s) => s.view?.status === 'LOBBY');
+  const blocked = useRoom((s) => !!s.view?.chatBlocked);
   const [error, setError] = useState<string | null>(null);
 
   // Gizli kanala yazılan yarım cümle, faz değişince herkese açık kutuda kalmasın.
@@ -232,6 +299,7 @@ function Composer({
     if (written && written !== 'all' && written !== channel) clearDraft();
   }, [channel]);
 
+  if (blocked) return <Text style={styles.closed}>{t('chat.silenced')}</Text>;
   if (!channel) return <Text style={styles.closed}>{t('chat.asleep')}</Text>;
 
   async function send() {
@@ -346,6 +414,25 @@ const styles = StyleSheet.create({
   text: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.text.primary },
   name: { fontFamily: fonts.bodySemi, fontSize: 13 },
   tag: { fontFamily: fonts.bodySemi, fontSize: 11 },
+  actions: { flexGrow: 1, justifyContent: 'center', gap: space.md },
+  actionTitle: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 15,
+    lineHeight: 21,
+    color: colors.text.primary,
+    textAlign: 'center',
+  },
+  actionGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm },
+  action: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: space.lg,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border.strong,
+    backgroundColor: colors.bg.elevated,
+  },
+  actionText: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.text.primary },
   muted: {
     fontFamily: fonts.body,
     fontSize: 12,
