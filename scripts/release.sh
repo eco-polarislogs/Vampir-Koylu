@@ -6,14 +6,14 @@
 # Sonra: fly deploy
 #
 # Ortam:
-#   GY_PUBLIC_URL  APK'nın bağlanacağı sunucu (varsayılan https://gece-yarisi.fly.dev)
+#   GY_PUBLIC_URL  APK'nın bağlanacağı sunucu (varsayılan https://gece-yarisi.onrender.com)
 #   İmza: ~/.gece-yarisi/signing.env (GY_KEYSTORE=C:/… düz eğik çizgiyle, GY_KEY_ALIAS, GY_KEYSTORE_PASSWORD).
 #   Bu anahtarı KAYBETME: başka anahtarla imzalanan sürüm eskisinin üzerine kurulamaz.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 OUT="$ROOT/apps/server/web"
-PUBLIC_URL="${GY_PUBLIC_URL:-https://gece-yarisi.fly.dev}"
+PUBLIC_URL="${GY_PUBLIC_URL:-https://gece-yarisi.onrender.com}"
 WEB_ONLY=0
 [[ "${1:-}" == "--web-only" ]] && WEB_ONLY=1
 

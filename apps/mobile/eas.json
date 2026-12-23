@@ -12,12 +12,12 @@
     "preview": {
       "distribution": "internal",
       "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_SERVER_URL": "https://gece-yarisi.fly.dev" }
+      "env": { "EXPO_PUBLIC_SERVER_URL": "https://gece-yarisi.onrender.com" }
     },
     "production": {
       "autoIncrement": true,
       "android": { "buildType": "app-bundle" },
-      "env": { "EXPO_PUBLIC_SERVER_URL": "https://gece-yarisi.fly.dev" }
+      "env": { "EXPO_PUBLIC_SERVER_URL": "https://gece-yarisi.onrender.com" }
     }
   },
   "submit": {

@@ -4,5 +4,5 @@
   "scheme": "geceyarisi",
   "androidPackage": "com.geceyarisi.app",
   "iosBundleId": "com.geceyarisi.app",
-  "serverUrl": "https://gece-yarisi.fly.dev"
+  "serverUrl": "https://gece-yarisi.onrender.com"
 }

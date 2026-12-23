@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Gece Yarısı — İndir</title>
+    <title>Gece Yarısı — Telefona kur</title>
     <link rel="icon" href="/favicon.ico" />
     <meta property="og:title" content="Gece Yarısı" />
     <meta property="og:image" content="/icon-1024.png" />
@@ -132,7 +132,18 @@
       </section>
 
       <section class="card">
-        <h2>Nasıl kurulur?</h2>
+        <h2>Uygulama gibi kur</h2>
+        <p>Oyun ana ekranında kendi simgesiyle durur, tam ekran açılır.</p>
+        <ol>
+          <li>
+            <b>Android (Chrome):</b> oyunu aç → menü ⋮ → “Uygulamayı yükle” ya da “Ana ekrana ekle”.
+          </li>
+          <li><b>iPhone (Safari):</b> oyunu aç → Paylaş → “Ana Ekrana Ekle”.</li>
+        </ol>
+      </section>
+
+      <section class="card" id="kurulum">
+        <h2>APK nasıl kurulur?</h2>
         <ol>
           <li>APK'yı indir, bildirimden ya da “Dosyalar” uygulamasından aç.</li>
           <li>“Bilinmeyen uygulamalara izin ver” sorulursa tarayıcına izin ver.</li>
@@ -144,10 +155,14 @@
       <footer><a href="/gizlilik">Gizlilik Politikası</a></footer>
     </main>
     <script>
-      // APK henüz yüklenmediyse butonu gizle; varsa boyutunu göster.
+      // Sunucuda APK yoksa onunla ilgili kartları gizle; varsa boyutunu göster.
       fetch('/gece-yarisi.apk', { method: 'HEAD' })
         .then((r) => {
-          if (!r.ok) return document.getElementById('android').classList.add('hide');
+          if (!r.ok) {
+            for (const id of ['android', 'kurulum'])
+              document.getElementById(id).classList.add('hide');
+            return;
+          }
           const mb = Number(r.headers.get('content-length')) / 1048576;
           if (mb)
             document.getElementById('size').textContent =

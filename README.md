@@ -8,9 +8,7 @@
 
 <br />
 
-<a href="https://gece-yarisi.fly.dev"><img src="https://img.shields.io/badge/%E2%96%B6%20%20HEMEN%20OYNA-tarayıcıda%2C%20kurulumsuz-7C5CFF?style=for-the-badge&labelColor=16123A" alt="Hemen oyna" height="44" /></a>
-&nbsp;
-<a href="https://gece-yarisi.fly.dev/indir"><img src="https://img.shields.io/badge/%E2%AC%87%20%20ANDROID-APK%20indir-F5B33D?style=for-the-badge&labelColor=16123A" alt="Android APK indir" height="44" /></a>
+<a href="https://gece-yarisi.onrender.com"><img src="https://img.shields.io/badge/%E2%96%B6%20%20HEMEN%20OYNA-tarayıcıda%2C%20kurulumsuz-7C5CFF?style=for-the-badge&labelColor=16123A" alt="Hemen oyna" height="44" /></a>
 
 <br />
 
@@ -37,10 +35,10 @@
 
 ## ⚡ 30 saniyede oyna
 
-|                                                                                                                          |                                                                                                                            |                                                                                                        |
-| :----------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------: |
-|                                                     **1 · Oda kur**                                                      |                                                      **2 · Davet et**                                                      |                                              **3 · Oyna**                                              |
-| Bir kişi **[gece-yarisi.fly.dev](https://gece-yarisi.fly.dev)** adresini açar, takma adını yazar, **Oda Kur**'a dokunur. | Lobideki **Paylaş** butonuyla bağlantıyı WhatsApp'tan gönder ya da ekrandaki **QR kodu** okut. Kod yazmaya bile gerek yok. | 4 kişi toplanınca **Oyunu Başlat**. Herkes kendi telefonunda rolünü gizlice görür. Gerisi gece yarısı… |
+|                                                                                                                                    |                                                                                                                            |                                                                                                        |
+| :--------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------: |
+|                                                          **1 · Oda kur**                                                           |                                                      **2 · Davet et**                                                      |                                              **3 · Oyna**                                              |
+| Bir kişi **[gece-yarisi.onrender.com](https://gece-yarisi.onrender.com)** adresini açar, takma adını yazar, **Oda Kur**'a dokunur. | Lobideki **Paylaş** butonuyla bağlantıyı WhatsApp'tan gönder ya da ekrandaki **QR kodu** okut. Kod yazmaya bile gerek yok. | 4 kişi toplanınca **Oyunu Başlat**. Herkes kendi telefonunda rolünü gizlice görür. Gerisi gece yarısı… |
 
 > 💡 Davet bağlantısına dokunan arkadaşının uygulaması olmasa da olur — oyun **tarayıcıda açılır**, doğrudan odaya girer.
 > Tarayıcıdan ve uygulamadan girenler **aynı odada birlikte** oynar.
@@ -147,27 +145,26 @@ Herkes aynı **mekânı** bilir — biri hariç: **ajan**. Sırayla mekânla ilg
 
 ### 🌐 Tarayıcıda (herkes — iPhone dahil)
 
-**[gece-yarisi.fly.dev](https://gece-yarisi.fly.dev)** adresini aç, oyna. Telefonu **yan çevir**; ilk dokunuşta oyun tam ekrana geçer.
+**[gece-yarisi.onrender.com](https://gece-yarisi.onrender.com)** adresini aç, oyna. Telefonu **yan çevir**; ilk dokunuşta oyun tam ekrana geçer.
+
+> ⏳ Uzun süre kimse girmediyse sunucu uyur: ilk açılış **1 dakika** kadar sürebilir, sayfayı kapatma.
 
 **Uygulama gibi kullanmak için:**
 
 - **iPhone (Safari):** Paylaş <kbd>⬆️</kbd> → **Ana Ekrana Ekle**
 - **Android (Chrome):** Menü <kbd>⋮</kbd> → **Uygulamayı yükle** / **Ana ekrana ekle**
 
-### 🤖 Android uygulaması (APK)
+### 🤖 Android uygulaması
 
-1. **[gece-yarisi.fly.dev/indir](https://gece-yarisi.fly.dev/indir)** → **APK'yı İndir**
-2. İndirilen dosyayı aç. _"Bilinmeyen uygulamalara izin ver"_ sorulursa tarayıcına izin ver.
-3. **Yükle**'ye dokun. Play Koruma uyarı verirse **Yine de yükle**.
-4. Yeni sürüm çıkınca aynı sayfadan indirip üzerine kur — verilerin kalır.
+Yeni adresle hazırlanıyor. O zamana kadar yukarıdaki **Uygulamayı yükle** adımı aynı işi görür: oyun ana ekranda kendi simgesiyle durur ve tam ekran açılır.
 
 </td>
 <td width="35%" align="center" valign="middle">
 
-<img src="docs/images/qr-indir.svg" alt="İndirme sayfası QR kodu" width="200" />
+<img src="docs/images/qr-indir.svg" alt="Oyunun QR kodu" width="200" />
 
 **📷 Telefonunla okut**<br/>
-<sub>gece-yarisi.fly.dev/indir</sub>
+<sub>gece-yarisi.onrender.com</sub>
 
 </td>
 </tr>
@@ -202,12 +199,12 @@ Herkes aynı **mekânı** bilir — biri hariç: **ajan**. Sırayla mekânla ilg
 
 <details>
 <summary><b>Neden Play Store'da değil?</b></summary>
-<br/>Henüz değil. O zamana kadar tarayıcıdan ya da APK ile oynayabilirsin; ikisi de aynı oyun.
+<br/>Henüz değil. O zamana kadar tarayıcıdan oynayabilir, telefonunun ana ekranına ekleyebilirsin.
 </details>
 
 <details>
 <summary><b>Verilerim ne oluyor?</b></summary>
-<br/>Sadece takma adın ve avatarın oyun süresince kullanılır. Ayrıntılar: <a href="https://gece-yarisi.fly.dev/gizlilik">Gizlilik Politikası</a>. Uygulamadaki <b>Gizlilik → Verilerimi Sil</b> ile her şeyi silebilirsin.
+<br/>Sadece takma adın ve avatarın oyun süresince kullanılır. Ayrıntılar: <a href="https://gece-yarisi.onrender.com/gizlilik">Gizlilik Politikası</a>. Uygulamadaki <b>Gizlilik → Verilerimi Sil</b> ile her şeyi silebilirsin.
 </details>
 
 <br />
@@ -216,7 +213,7 @@ Herkes aynı **mekânı** bilir — biri hariç: **ajan**. Sırayla mekânla ilg
 
 ### 🌙 Bu gece köyde kim güvende?
 
-<a href="https://gece-yarisi.fly.dev"><img src="https://img.shields.io/badge/%E2%96%B6%20%20OYUNA%20G%C4%B0R-gece--yarisi.fly.dev-7C5CFF?style=for-the-badge&labelColor=16123A" alt="Oyuna gir" height="44" /></a>
+<a href="https://gece-yarisi.onrender.com"><img src="https://img.shields.io/badge/%E2%96%B6%20%20OYUNA%20G%C4%B0R-gece--yarisi.onrender.com-7C5CFF?style=for-the-badge&labelColor=16123A" alt="Oyuna gir" height="44" /></a>
 
 </div>
 

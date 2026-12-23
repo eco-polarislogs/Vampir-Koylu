@@ -116,7 +116,7 @@ export default function MainMenu() {
             {Platform.OS === 'web' && (
               <>
                 <Text style={styles.sep}>·</Text>
-                {/* Web sürümünden Android uygulamasının indirme sayfasına (sunucudaki /indir). */}
+                {/* Ana ekrana ekleme / APK sayfası (sunucudaki /indir). */}
                 <Pressable
                   accessibilityRole="link"
                   hitSlop={8}

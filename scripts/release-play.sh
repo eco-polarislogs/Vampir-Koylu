@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 OUT="$ROOT/store/google-play/build"
-PUBLIC_URL="${GY_PUBLIC_URL:-https://gece-yarisi.fly.dev}"
+PUBLIC_URL="${GY_PUBLIC_URL:-https://gece-yarisi.onrender.com}"
 
 # shellcheck disable=SC1090
 source "$HOME/.gece-yarisi/signing.env"

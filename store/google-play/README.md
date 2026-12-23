@@ -36,7 +36,7 @@ ileride `fastlane supply` ile otomatik de gönderilebilir.
 Gizlilik politikası, reklam, içerik derecelendirmesi (IARC), hedef kitle, **Veri güvenliği** ve
 **ön plan hizmeti (mikrofon)** formlarının hazır yanıtları: [docs/RELEASE.md → Faz 10](../../docs/RELEASE.md#faz-10--play-console-hesabı-ve-mağaza-içeriği).
 
-- Gizlilik politikası adresi: `https://gece-yarisi.fly.dev/gizlilik`
+- Gizlilik politikası adresi: `https://gece-yarisi.onrender.com/gizlilik`
 
 ## 4 · Mağaza girişi
 
@@ -56,7 +56,7 @@ Play Console → **Büyüme → Mağaza varlığı → Ana mağaza girişi**:
 İlk AAB'yi yüklerken Play, **uygulama imzalama anahtarını** sorar. Bu seçim sonradan değiştirilemez.
 
 - **Google'ın oluşturduğu anahtar (varsayılan):** En kolayı. Ama Play'den kurulan uygulama ile
-  `gece-yarisi.fly.dev/indir`'den indirilen APK farklı imzalı olur. APK kullanan biri Play sürümüne geçmek
+  `gece-yarisi.onrender.com/indir`'den indirilen APK farklı imzalı olur. APK kullanan biri Play sürümüne geçmek
   isterse önce uygulamayı kaldırması gerekir.
 - **Kendi anahtarını kullan (önerilen, APK kullanıcıları varsa):** Play Console "Farklı bir anahtar kullan →
   Java anahtar deposundan dışa aktar ve yükle" seçeneğinde `pepk.jar` ve hazır bir komut verir. Komutta:
