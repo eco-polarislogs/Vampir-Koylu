@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { LIMITS, ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from './constants';
+import type { ChatChannel, ChatHistory, ChatMessage, ChatPayload } from './chat';
 import { REACTION_IDS, type ReactionId } from './reactions';
 import type { EngineError, Environment, GameModeId, PlayerId, RoomCode } from './domain';
 
@@ -153,18 +154,6 @@ export interface ReactionMessage {
   targetId?: PlayerId;
 }
 
-/* ───────────────────────── ses (online) ───────────────────────── */
-
-/** main: herkesin kanalı · night: yalnızca vampirlerin gece kanalı */
-export const VoiceChannelSchema = z.enum(['main', 'night']);
-export type VoiceChannel = z.infer<typeof VoiceChannelSchema>;
-export const VoiceChannelPayload = z.object({ channel: VoiceChannelSchema });
-
-export interface VoiceTicket {
-  url: string;
-  token: string;
-}
-
 /* ───────────────────────── görünüm ───────────────────────── */
 
 export interface Issue {
@@ -203,6 +192,8 @@ export interface RoomView<G = unknown, S = unknown, SP = unknown> {
   /** Boş değilse host oyunu başlatamaz; istemci nedenleri gösterir. */
   startIssues: Issue[];
   game: G | null;
+  /** Bu oyuncu şu an hangi kanala yazabilir; null = yazamaz. Yan yana odada hep null. */
+  chat: ChatChannel | null;
   serverTime: number;
 }
 
@@ -221,8 +212,6 @@ export type ErrorCode =
   | 'GAME_IN_PROGRESS'
   | 'START_BLOCKED'
   | 'RATE_LIMITED'
-  /** Sunucuda ses yapılandırılmamış ya da oda online değil */
-  | 'VOICE_DISABLED'
   | 'INTERNAL'
   | EngineError;
 
@@ -268,17 +257,15 @@ export interface ClientToServerEvents {
   /** Hazır tepki ("Bence Ali!", 😂…). Gece kapalı; hayaletlerinkini yalnızca hayaletler görür. */
   'game:react': Cmd<ReactPayload>;
 
+  /** Online odada yazışma. Kanal o an geçerli değilse WRONG_PHASE. */
+  'chat:send': Cmd<ChatPayload>;
+
   'mod:advance': Bare;
   'mod:openVote': Bare;
   'mod:extend': Cmd<{ seconds: number }>;
   /** Moderatör: fazın sayacını dondur / kaldığı yerden sürdür. */
   'mod:pause': Bare;
   'mod:resume': Bare;
-
-  /** Online ses: kanala bağlanmak için kısa ömürlü bilet (izinler sunucuda). */
-  'voice:ticket': (payload: { channel: VoiceChannel }, ack: Ack<VoiceTicket>) => void;
-  /** İstemci kanala bağlandı: sunucu o anki izni yeniden uygular. */
-  'voice:joined': Cmd<{ channel: VoiceChannel }>;
 
   /** Ajan: mekânı tahmin et (tek hak; doğruysa ajan, yanlışsa sakinler kazanır). */
   'spy:guessLocation': Cmd<{ locationId: string }>;
@@ -289,6 +276,9 @@ export interface ServerToClientEvents<G = unknown, S = unknown, SP = unknown> {
   /** Tam oda görünümü — her değişiklikte yeniden gönderilir (≤16 oyuncu için birkaç KB). */
   'room:view': (view: RoomView<G, S, SP>) => void;
   'game:reaction': (msg: ReactionMessage) => void;
+  'chat:message': (msg: ChatMessage) => void;
+  /** Yeniden bağlanana: görmeye hakkı olduğu son mesajlar. */
+  'chat:history': (msg: ChatHistory) => void;
   /** Bu cihaz artık odada değil (atıldı / oda kapandı). */
   'room:closed': (msg: { code: RoomCode; reason: 'KICKED' | 'LEFT' }) => void;
 }

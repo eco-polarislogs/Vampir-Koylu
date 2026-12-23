@@ -7,19 +7,16 @@
     "dev": "tsx watch --clear-screen=false src/index.ts",
     "start": "tsx src/index.ts",
     "bots": "tsx src/cli/bots.ts",
-    "voice-check": "tsx src/cli/voice-check.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
     "@gece-yarisi/game-engine": "workspace:*",
     "@gece-yarisi/shared": "workspace:*",
-    "livekit-server-sdk": "2.20.1",
     "socket.io": "^4.8.4",
     "tsx": "^4.23.15"
   },
   "devDependencies": {
-    "@livekit/rtc-node": "1.2.3",
     "@types/node": "^26.6.11",
     "socket.io-client": "^4.8.4",
     "vitest": "^5.1.2"

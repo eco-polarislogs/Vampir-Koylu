@@ -2,14 +2,13 @@ import { create } from 'zustand';
 import type { Environment } from '@gece-yarisi/shared';
 import { loadItem, saveItem } from '../net/storage';
 import { useRoom } from '../store/room';
-import { useVoice } from '../voice/store';
 import { createBackend } from './backend';
 import type { SoundName } from './sounds';
 
 /**
  * Ses efektleri. Kurallar:
- *  1. Kimsenin konuşmasını bastırma: online odada baştan kısık çalar, biri konuşurken
- *     neredeyse duyulmaz olur; tartışma sırasında döngü/müzik YOK.
+ *  1. Kimsenin konuşmasını bastırma: online odada kısık çalar (oyuncular o sırada telefonda
+ *     konuşuyor olabilir); tartışma sırasında döngü/müzik YOK.
  *  2. Rol sızdırma: kime özel bir şey olduysa (vampir seçti, gözcü baktı) ses ÇIKMAZ.
  *  3. Yan yana oyunda sahne sesleri yalnızca kurucunun telefonundan çıkar — on telefon aynı
  *     anda ulumasın. İsteyen kendi telefonunda düğmeyle açar.
@@ -45,32 +44,12 @@ const isOn = () => {
 };
 
 const ONLINE_LEVEL = 0.5;
-const TALKING_LEVEL = 0.1;
 
 const backend = createBackend();
-let releaseTimer: ReturnType<typeof setTimeout> | undefined;
 let wantedLoop: { name: SoundName; gain: number } | null = null;
 
-const someoneTalking = () => {
-  const s = useVoice.getState().speaking;
-  return s.main.length > 0 || s.night.length > 0;
-};
-
-/** Konuşma başlayınca hemen kıs; cümle aralarında inip çıkmasın diye 1,2 sn sonra aç. */
-function applyLevel() {
-  clearTimeout(releaseTimer);
-  const online = useRoom.getState().view?.settings.environment === 'ONLINE';
-  if (!online) return backend.setMaster(1);
-  if (someoneTalking()) return backend.setMaster(TALKING_LEVEL);
-  releaseTimer = setTimeout(() => backend.setMaster(ONLINE_LEVEL), 1_200);
-}
-
-useVoice.subscribe((s, prev) => {
-  if (s.speaking !== prev.speaking) applyLevel();
-});
 useRoom.subscribe((s, prev) => {
   if (s.view?.settings.environment !== prev.view?.settings.environment) {
-    clearTimeout(releaseTimer);
     backend.setMaster(s.view?.settings.environment === 'ONLINE' ? ONLINE_LEVEL : 1);
   }
 });

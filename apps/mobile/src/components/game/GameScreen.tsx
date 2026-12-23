@@ -25,6 +25,8 @@ import { SpyGameOverScreen } from '../spy/SpyGameOverScreen';
 import { SpyQuestioningScreen } from '../spy/SpyQuestioningScreen';
 import { SpyRevealScreen } from '../spy/SpyRevealScreen';
 import { SpyVoteScreen } from '../spy/SpyVoteScreen';
+import { ChatDock } from '../../chat/ChatPanel';
+import { useChatFlow } from '../../chat/useChatFlow';
 import { useGameSounds } from '../../sound/useGameSounds';
 
 const THEMES: Record<string, PhaseTheme> = {
@@ -63,6 +65,7 @@ export function GameScreen({ view, game }: { view: AppRoomView; game: GameView }
   }, []);
   useGameSounds(game);
   const phase = game.phase;
+  useChatFlow(phase);
   const prev = useRef(phase);
   useEffect(() => {
     if (prev.current !== phase) {
@@ -84,31 +87,34 @@ export function GameScreen({ view, game }: { view: AppRoomView; game: GameView }
       )}
       <SafeAreaView style={styles.safe} edges={['left', 'right', 'top', 'bottom']}>
         {/* Faz grubu değişince ekran yumuşakça belirir (gece → gündüz → oylama). */}
-        <Animated.View key={group} entering={FadeIn.duration(600)} style={styles.fill}>
-          {game.mode === 'SPY' ? (
-            <>
-              {phase === 'ROLE_REVEAL' && <SpyRevealScreen view={view} game={game} />}
-              {phase === 'SPY_QUESTIONING' && <SpyQuestioningScreen view={view} game={game} />}
-              {(phase === 'VOTING' || phase === 'SPY_FINAL_VOTE' || phase === 'VOTE_RESULT') && (
-                <SpyVoteScreen view={view} game={game} />
-              )}
-              {phase === 'GAME_OVER' && <SpyGameOverScreen view={view} game={game} />}
-            </>
-          ) : (
-            <>
-              {phase === 'ROLE_REVEAL' && <RevealScreen view={view} game={game} />}
-              {phase === 'NIGHT' && <NightScreen view={view} game={game} />}
-              {(phase === 'DAY_ANNOUNCE' || phase === 'DAY_DISCUSSION') && (
-                <DayScreen view={view} game={game} />
-              )}
-              {(phase === 'VOTING' || phase === 'VOTE_RESULT') && (
-                <VotingScreen view={view} game={game} />
-              )}
-              {phase === 'HUNTER_SHOT' && <HunterScreen view={view} game={game} />}
-              {phase === 'GAME_OVER' && <GameOverScreen view={view} game={game} />}
-            </>
-          )}
-        </Animated.View>
+        <View style={styles.row}>
+          <Animated.View key={group} entering={FadeIn.duration(600)} style={styles.fill}>
+            {game.mode === 'SPY' ? (
+              <>
+                {phase === 'ROLE_REVEAL' && <SpyRevealScreen view={view} game={game} />}
+                {phase === 'SPY_QUESTIONING' && <SpyQuestioningScreen view={view} game={game} />}
+                {(phase === 'VOTING' || phase === 'SPY_FINAL_VOTE' || phase === 'VOTE_RESULT') && (
+                  <SpyVoteScreen view={view} game={game} />
+                )}
+                {phase === 'GAME_OVER' && <SpyGameOverScreen view={view} game={game} />}
+              </>
+            ) : (
+              <>
+                {phase === 'ROLE_REVEAL' && <RevealScreen view={view} game={game} />}
+                {phase === 'NIGHT' && <NightScreen view={view} game={game} />}
+                {(phase === 'DAY_ANNOUNCE' || phase === 'DAY_DISCUSSION') && (
+                  <DayScreen view={view} game={game} />
+                )}
+                {(phase === 'VOTING' || phase === 'VOTE_RESULT') && (
+                  <VotingScreen view={view} game={game} />
+                )}
+                {phase === 'HUNTER_SHOT' && <HunterScreen view={view} game={game} />}
+                {phase === 'GAME_OVER' && <GameOverScreen view={view} game={game} />}
+              </>
+            )}
+          </Animated.View>
+          <ChatDock />
+        </View>
         <ReactionTray view={view} game={game} />
         <PhaseTransition scene={scene} />
       </SafeAreaView>
@@ -198,5 +204,6 @@ function sceneFor(game: GameView, t: T): { group: string; scene: TransitionScene
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg.base },
   safe: { flex: 1, paddingHorizontal: 24, paddingVertical: 12 },
-  fill: { flex: 1 },
+  row: { flex: 1, flexDirection: 'row', gap: 16 },
+  fill: { flex: 1, minWidth: 0 },
 });

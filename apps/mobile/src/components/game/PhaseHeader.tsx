@@ -5,7 +5,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { colors, fonts, space, type } from '../../theme/tokens';
 import { confirmLeave } from '../../net/leave';
 import { IconButton } from '../ui/IconButton';
-import { VoiceButton } from '../../voice/VoiceButton';
+import { ChatButton } from '../../chat/ChatButton';
 import { SoundButton } from '../../sound/SoundButton';
 import { CountdownRing } from './CountdownRing';
 import { ReactionButton } from './Reactions';
@@ -91,8 +91,8 @@ export function PhaseHeader(props: {
   return (
     <View style={styles.row}>
       <IconButton icon="exit" label={t('lobby.leave')} onPress={() => confirmLeave(true)} />
-      <VoiceButton />
       <SoundButton />
+      <ChatButton />
       <ReactionButton />
       <Glyph icon={props.icon} color={props.onLight ? '#B45309' : props.accent} />
       <View style={styles.titles}>

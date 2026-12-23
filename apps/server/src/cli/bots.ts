@@ -12,15 +12,13 @@
  *             --roles doctor,seer,hunter,jester  (kendi kurduğu odada özel rolleri açar)
  *             --lobby  (oda kurup lobide bekler; telefondan yakındaki odalarla katılmayı denemek için)
  *             --hunt <takma ad>  (vampir botlar gece önce bu oyuncuyu hedef alır)
- *             --voice  (online odada botlar sesli kanala girer; yayınları SESSİZ)
- *             --tone   (--voice ile: botlar aralıklarla ton çalar — telefonda yüksek ses çıkar)
+ *             --chat   (online odada botlar ara sıra yazar; gece yalnızca vampir botlar)
  */
 import type { AddressInfo } from 'node:net';
 import { parseArgs } from 'node:util';
 import { SPY, type VV } from '@gece-yarisi/game-engine';
 import { createGameServer } from '../app';
 import { Bot } from '../bots/bot';
-import { VoiceBot } from '../bots/voice-bot';
 import type { AppRoomView } from '../rooms/room-manager';
 
 const { values: args } = parseArgs({
@@ -37,8 +35,7 @@ const { values: args } = parseArgs({
     lobby: { type: 'boolean', default: false },
     roles: { type: 'string', default: '' },
     hunt: { type: 'string', multiple: true },
-    voice: { type: 'boolean', default: false },
-    tone: { type: 'boolean', default: false },
+    chat: { type: 'boolean', default: false },
   },
 });
 
@@ -57,6 +54,18 @@ const BOT_AVATARS = [
   'lilac',
   'moon',
 ];
+
+const BOT_LINES = {
+  all: [
+    'bence çok sessiz kalanlar var',
+    'dün gece kimden şüphelendiniz?',
+    'ben masumum yemin ederim 😅',
+    'acele etmeyelim, önce herkes bir şey yazsın',
+    'oylayalım mı artık?',
+  ],
+  vampires: ['bu gece kimi alıyoruz?', 'en çok konuşanı alalım', 'tamamdır 🤫'],
+  ghosts: ['ah be, biliyordum!', 'sıradaki kim acaba', 'köy yine yanlış kişiyi atacak'],
+} as const;
 
 const PHASE_TR: Record<VV.VVPhase | SPY.SpyPhase, string> = {
   ROLE_REVEAL: '🃏 Roller dağıtıldı',
@@ -109,11 +118,15 @@ async function main() {
     );
   }
 
-  if (args.voice) {
-    // Her bot farklı perdede "konuşur": telefonda kimin duyulduğu kulaktan ayırt edilsin.
-    bots.forEach(
-      (b, i) => new VoiceBot(b, args.tone ? 330 + i * 110 : null, (m) => console.log(`   ${m}`)),
-    );
+  if (args.chat) {
+    let n = 0;
+    setInterval(() => {
+      const talkers = bots.filter((b) => b.view?.chat);
+      const b = talkers[n % (talkers.length || 1)];
+      const lines = BOT_LINES[b?.view?.chat ?? 'all'];
+      if (b) void b.say(lines[n % lines.length]!);
+      n++;
+    }, 2_500).unref();
   }
 
   let done: () => void = () => {};

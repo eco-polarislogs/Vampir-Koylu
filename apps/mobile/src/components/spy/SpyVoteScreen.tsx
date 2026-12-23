@@ -8,6 +8,7 @@ import type { SPY } from '@gece-yarisi/game-engine';
 import { errorText } from '../../i18n/errors';
 import { api } from '../../net/api';
 import { colors, fonts, radius, space, type } from '../../theme/tokens';
+import { ChatOverlay } from '../../chat/ChatPanel';
 import { Avatar } from '../Avatar';
 import { formatClock, nameOf, seatPlayers, type SpyProps } from '../game/context';
 import { BloodFlash } from '../game/effects';
@@ -99,6 +100,7 @@ export function SpyVoteScreen({ view, game }: SpyProps) {
               </Pressable>
             );
           })}
+          <ChatOverlay />
         </View>
         <SidePanel
           title={t('game.voting.yourVote')}
@@ -212,7 +214,14 @@ function SpyVoteResult({ view, game }: SpyProps) {
 const styles = StyleSheet.create({
   root: { flex: 1, gap: space.md },
   body: { flex: 1, flexDirection: 'row', gap: space.lg, minHeight: 0 },
-  cands: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, alignContent: 'center' },
+  cands: {
+    zIndex: 1,
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space.sm,
+    alignContent: 'center',
+  },
   cand: {
     width: '48%',
     minHeight: 54,

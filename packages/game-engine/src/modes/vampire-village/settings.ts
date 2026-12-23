@@ -16,6 +16,10 @@ export const DEFAULT_TIMERS: VVTimers = {
   hunterSec: 20,
 };
 
+/** Yazışmak konuşmaktan yavaş: online odada tartışma daha uzun. */
+export const defaultDiscussionSec = (environment: 'LOCAL' | 'ONLINE') =>
+  environment === 'ONLINE' ? 180 : DEFAULT_TIMERS.discussionSec;
+
 export function defaultSettings(
   playerCount: number,
   environment: 'LOCAL' | 'ONLINE' = 'LOCAL',
@@ -23,7 +27,7 @@ export function defaultSettings(
   return {
     vampireCount: defaultVampireCount(playerCount),
     roles: { doctor: false, seer: false, hunter: false, jester: false },
-    timers: { ...DEFAULT_TIMERS },
+    timers: { ...DEFAULT_TIMERS, discussionSec: defaultDiscussionSec(environment) },
     tieRule: 'NO_ELIMINATION',
     revealRoleOnDeath: true,
     decoyNightTask: environment === 'LOCAL',

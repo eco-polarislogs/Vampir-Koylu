@@ -45,8 +45,8 @@
         "b": "Oda ve oyun bilgisi yalnızca bellekte tutulur, oyun bitince silinir. Veritabanı yok."
       },
       {
-        "h": "Sesli oda",
-        "b": "Online odalarda ses canlı aktarılır, hiçbir yerde kaydedilmez. Mikrofonu açıp kapatmak sende."
+        "h": "Yazışma",
+        "b": "Online odada yazdıkların yalnızca odadaki oyunculara gösterilir, oda kapanınca silinir. Mikrofon kullanılmaz."
       }
     ],
     "policy": "Gizlilik politikasının tamamı",
@@ -69,9 +69,9 @@
     "title": "Oda Kur",
     "environment": "Nasıl oynuyorsunuz?",
     "local": "Yan Yana",
-    "localHint": "Aynı odadasınız, sesli konuşursunuz",
+    "localHint": "Aynı odadasınız, yüz yüze konuşursunuz",
     "online": "Online",
-    "onlineHint": "Uzaktasınız, uygulamada sesli konuşursunuz",
+    "onlineHint": "Uzaktasınız, oyunun içinde yazışırsınız",
     "submit": "Odayı Kur"
   },
   "join": {
@@ -380,7 +380,6 @@
     "ROOM_FULL": "Oda dolu.",
     "NOT_IN_ROOM": "Artık bu odada değilsin.",
     "RATE_LIMITED": "Çok hızlısın, bir saniye bekle.",
-    "VOICE_DISABLED": "Sesli oda şu an kullanılamıyor.",
     "NOT_HOST": "Bunu yalnızca kurucu yapabilir.",
     "NOT_ALLOWED": "Buna izin yok.",
     "NICKNAME_TAKEN": "Bu takma ad odada alınmış.",
@@ -410,15 +409,15 @@
       },
       {
         "h": "Gece",
-        "b": "Vampirler bir kurban seçer. Yan yana oynarken herkes ekrana dokunur ve birini işaretler; böylece telefonuna dokunan kişi kendini ele vermez. Herkes seçince gece biter."
+        "b": "Vampirler bir kurban seçer. Yan yana oynarken herkes ekrana dokunur ve birini işaretler; böylece telefonuna dokunan kişi kendini ele vermez. Herkes seçince gece biter. Online odada vampirler gece kendi aralarında yazışabilir; bunu başka kimse görmez."
       },
       {
         "h": "Gündüz",
-        "b": "Sabah kimin öldüğü açıklanır. Konuşun, şüphelerinizi tartışın. Biri “Oylamayı Başlat” der; yaşayanların çoğunluğu onaylarsa oylama açılır. Süre biterse oylama kendiliğinden açılır. Konuşmak istemeyen, konuşma balonu düğmesinden hazır tepki gönderebilir."
+        "b": "Sabah kimin öldüğü açıklanır. Konuşun, şüphelerinizi tartışın; online odada oyunun içinde yazışırsınız. Gülen yüz düğmesiyle hazır tepki de gönderebilirsin. Biri “Oylamayı Başlat” der; yaşayanların çoğunluğu onaylarsa oylama açılır. Süre biterse oylama kendiliğinden açılır."
       },
       {
         "h": "Oylama",
-        "b": "Birini seç ve oyunu kilitle ya da pas geç. En çok oyu alan elenir. Eşitlikte kimse elenmez (kurucu “tekrar oylama” seçebilir). Ölenler hayalet olur: izler ama konuşmaz, oy vermez."
+        "b": "Birini seç ve oyunu kilitle ya da pas geç. En çok oyu alan elenir. Eşitlikte kimse elenmez (kurucu “tekrar oylama” seçebilir). Ölenler hayalet olur: izler ama oy vermez; online odada yalnızca kendi aralarında yazışırlar."
       },
       {
         "h": "İpuçları",
@@ -504,26 +503,13 @@
       "wrong": "yanlış"
     }
   },
-  "voice": {
-    "connecting": "Sesli odaya bağlanılıyor…",
-    "mute": "Mikrofonu kapat",
-    "unmute": "Mikrofonu aç",
-    "silenced": "Şu an konuşamazsın",
-    "silencedBody": "Gece köy uyur: yalnızca vampirler kendi aralarında fısıldaşır. Hayaletler ise yalnızca dinleyebilir.",
-    "denied": "Mikrofon izni yok",
-    "deniedBody": "Konuşmak için telefon Ayarlar > Uygulamalar > Gece Yarısı > İzinler'den mikrofona izin ver. İzin olmadan da diğerlerini duyabilirsin.",
-    "permTitle": "Sesli oda",
-    "permBody": "Online odada arkadaşlarınla konuşabilmen için mikrofon izni gerekiyor. Ses kaydedilmez, yalnızca canlı aktarılır.",
-    "notifTitle": "Sesli odadasın",
-    "notifBody": "Oyuna dönmek için dokun"
-  },
   "rotate": {
     "title": "Telefonu yan çevir",
     "body": "Gece Yarısı yatay oynanır. Ekran döndürme kilidi açıksa kapat."
   },
   "react": {
     "open": "Tepki gönder",
-    "title": "Mikrofonsuz da söyle",
+    "title": "Hızlı tepki",
     "ghost": "Hayaletsin: tepkini yalnızca diğer hayaletler görür",
     "pick": "“{{label}}” — kim?",
     "label": {
@@ -558,5 +544,33 @@
   "sound": {
     "mute": "Sesleri kapat",
     "unmute": "Sesleri aç"
+  },
+  "chat": {
+    "open": "Yazışmayı aç",
+    "openUnread": "Yazışmayı aç, {{count}} yeni mesaj",
+    "close": "Yazışmayı kapat",
+    "send": "Gönder",
+    "me": "Sen",
+    "title": {
+      "all": "YAZIŞMA",
+      "vampires": "VAMPİR FISILTISI",
+      "ghosts": "HAYALETLER"
+    },
+    "placeholder": {
+      "lobby": "Odaya yaz…",
+      "all": "Köye yaz…",
+      "vampires": "Vampirlere fısılda…",
+      "ghosts": "Hayaletlere yaz…"
+    },
+    "tag": {
+      "vampires": "fısıltı",
+      "ghosts": "hayalet"
+    },
+    "empty": "Henüz kimse yazmadı. İlk sözü sen söyle.",
+    "asleep": "Köy uyuyor. Sabah olunca yazabilirsin.",
+    "mute": "Sustur",
+    "muteTitle": "{{name}} susturulsun mu?",
+    "muteBody": "Yazdıklarını yalnızca sen görmezsin; ona haber gitmez.",
+    "muted": "{{name}} susturuldu · Geri aç"
   }
 }

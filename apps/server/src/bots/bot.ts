@@ -266,6 +266,12 @@ export class Bot {
     return this.call('room:start');
   }
 
+  /** Yazabildiği kanala bir mesaj gönderir (reddedilirse sessizce geçer). */
+  async say(text: string) {
+    const channel = this.view?.chat;
+    if (channel) await this.raw('chat:send', { channel, text });
+  }
+
   close() {
     this.socket.close();
   }

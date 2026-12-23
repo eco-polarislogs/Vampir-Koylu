@@ -1,12 +1,12 @@
 import type {
   AckResponse,
+  ChatPayload,
   CreateRoomPayload,
   ErrorCode,
   JoinRoomPayload,
   PlayerId,
   ReactPayload,
   UpdateSettingsPayload,
-  VoiceChannel,
 } from '@gece-yarisi/shared';
 import { useConnection } from '../store/connection';
 import { useRoom } from '../store/room';
@@ -41,8 +41,6 @@ export const api = {
   nearby: () => call((s) => s.emitWithAck('room:nearby')),
   kick: (playerId: PlayerId) => call((s) => s.emitWithAck('room:kick', { playerId })),
   start: () => call((s) => s.emitWithAck('room:start')),
-  voiceTicket: (channel: VoiceChannel) => call((s) => s.emitWithAck('voice:ticket', { channel })),
-  voiceJoined: (channel: VoiceChannel) => call((s) => s.emitWithAck('voice:joined', { channel })),
   returnToLobby: () => call((s) => s.emitWithAck('room:returnToLobby')),
 
   ackReveal: () => call((s) => s.emitWithAck('game:ackReveal')),
@@ -54,6 +52,7 @@ export const api = {
     call((s) => s.emitWithAck('game:castVote', { targetId })),
   hunterShoot: (targetId: PlayerId) => call((s) => s.emitWithAck('game:hunterShoot', { targetId })),
   react: (p: ReactPayload) => call((s) => s.emitWithAck('game:react', p)),
+  chat: (p: ChatPayload) => call((s) => s.emitWithAck('chat:send', p)),
   modAdvance: () => call((s) => s.emitWithAck('mod:advance')),
   modOpenVote: () => call((s) => s.emitWithAck('mod:openVote')),
   modExtend: (seconds: number) => call((s) => s.emitWithAck('mod:extend', { seconds })),

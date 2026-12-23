@@ -14,7 +14,7 @@
 
 ![Oyuncu](https://img.shields.io/badge/oyuncu-4%E2%80%9316-B9A6FF?style=flat-square&labelColor=0A0B14)
 ![Platform](https://img.shields.io/badge/platform-iPhone%20%C2%B7%20Android%20%C2%B7%20Bilgisayar-B9A6FF?style=flat-square&labelColor=0A0B14)
-![Ses](https://img.shields.io/badge/online-sesli%20oda-F87171?style=flat-square&labelColor=0A0B14)
+![Yazışma](https://img.shields.io/badge/online-yaz%C4%B1%C5%9Fma-F87171?style=flat-square&labelColor=0A0B14)
 ![Dil](https://img.shields.io/badge/dil-T%C3%BCrk%C3%A7e-B9A6FF?style=flat-square&labelColor=0A0B14)
 ![Ücretsiz](https://img.shields.io/badge/fiyat-%C3%BCcretsiz-34D399?style=flat-square&labelColor=0A0B14)
 
@@ -102,8 +102,9 @@
 </tr>
 </table>
 
-- 🔊 **Sesler:** kurt uluması, sabah çanı, oylamanın son saniyelerinde hızlanan kalp atışı. Online odada **biri konuşurken kendiliğinden kısılır**; yan yana oynarken yalnızca kurucunun telefonundan çıkar. Hoparlör düğmesiyle kapatılır.
-- 💬 **Hazır tepkiler:** mikrofonunu açmak istemeyen de katılır — “Bence Ali!”, “Yemin ederim masumum 😇”. Gece kapalıdır; hayaletlerin tepkisini yalnızca hayaletler görür.
+- 🔊 **Sesler:** kurt uluması, sabah çanı, oylamanın son saniyelerinde hızlanan kalp atışı. Online odada kısık çalar; yan yana oynarken yalnızca kurucunun telefonundan çıkar. Hoparlör düğmesiyle kapatılır.
+- 💬 **Hazır tepkiler:** yazmadan, tek dokunuşla katıl — “Bence Ali!”, “Yemin ederim masumum 😇”. Gece kapalıdır; hayaletlerin tepkisini yalnızca hayaletler görür.
+- ✍️ **Yazışma:** online odada oyunun içinde yazışırsınız. Gece yalnızca vampirler fısıldaşır, ölenler kendi aralarında yazar.
 
 ## 🕵️ İki oyun modu
 
@@ -128,14 +129,14 @@ Herkes aynı **mekânı** bilir — biri hariç: **ajan**. Sırayla mekânla ilg
 
 ## 🎙️ Yan yana mı, uzaktan mı?
 
-|               | 👥 **Yan Yana**                          | 🌐 **Online**                                                   |
-| ------------- | ---------------------------------------- | --------------------------------------------------------------- |
-| **Ne zaman?** | Aynı odadasınız, yüz yüze konuşuyorsunuz | Herkes başka yerde                                              |
-| **Konuşma**   | Masada, sesli                            | Oyunun içinde **sesli oda**                                     |
-| **Gece**      | Herkes ekrana dokunur, kimse ele vermez  | Ana kanal susar; **vampirler kendi gizli kanalında** fısıldaşır |
-| **Gündüz**    | Masada tartışma                          | Yaşayanlar konuşur, hayaletler susar                            |
+|               | 👥 **Yan Yana**                          | 🌐 **Online**                                           |
+| ------------- | ---------------------------------------- | ------------------------------------------------------- |
+| **Ne zaman?** | Aynı odadasınız, yüz yüze konuşuyorsunuz | Herkes başka yerde                                      |
+| **Konuşma**   | Masada, sesli                            | Oyunun içinde **yazışma**                               |
+| **Gece**      | Herkes ekrana dokunur, kimse ele vermez  | Köy susar; **vampirler kendi aralarında** yazışır       |
+| **Gündüz**    | Masada tartışma                          | Yaşayanlar yazışır, hayaletler yalnızca birbirine yazar |
 
-> 🔒 Sesli odanın kuralları sunucuda uygulanır: gece köylünün mikrofonu açılsa bile sesi kimseye gitmez. Vampir kanalını vampir olmayan hiç kimse duyamaz.
+> 🔒 Yazışmanın kuralları sunucuda uygulanır: gece köylünün yazdığı kabul edilmez, vampirlerin yazdıkları başka hiç kimsenin telefonuna gönderilmez.
 
 ## 📲 Kurulum
 
@@ -230,12 +231,12 @@ Yeni adresle hazırlanıyor. O zamana kadar yukarıdaki **Uygulamayı yükle** a
 | ----------- | -------------------------------------------------------------- |
 | Mobil + web | Expo (React Native), Expo Router, Reanimated, react-native-web |
 | Sunucu      | Node.js, Socket.IO, saf TypeScript oyun motoru                 |
-| Ses         | LiveKit (WebRTC) — iki kanal: ana + vampir gece kanalı         |
+| Yazışma     | Socket.IO — herkes, vampir ve hayalet kanalları                |
 | Yayın       | Docker: Render (`render.yaml`) ya da Fly.io (`fly.toml`)       |
 
 ```
 apps/mobile          Expo uygulaması (Android + web)
-apps/server          Oyun sunucusu, botlar, ses kuralları
+apps/server          Oyun sunucusu, botlar, yazışma kuralları
 packages/game-engine Saf oyun motoru (kurallar, fazlar) — testli
 packages/shared      Ortak tipler, şemalar, marka bilgisi
 docs/                Mimari, yayın rehberi, test notları

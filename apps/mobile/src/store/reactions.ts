@@ -4,9 +4,12 @@ import type { PlayerId, ReactionId, ReactionMessage } from '@gece-yarisi/shared'
 /** Balonun ekranda kalma süresi. */
 export const BUBBLE_MS = 4_500;
 
+/** Oyuncu kartının üstünde beliren balon: hazır tepki ya da yazışma mesajı. */
+export type Bubble = { reaction: ReactionMessage } | { text: string };
+
 interface ReactionState {
-  /** Oyuncunun şu an görünen tepkisi (en sonuncusu). */
-  live: Record<PlayerId, ReactionMessage & { key: number }>;
+  /** Oyuncunun şu an görünen balonu (en sonuncusu). */
+  live: Record<PlayerId, Bubble & { key: number }>;
   /** Tepki tepsisi açık mı */
   open: boolean;
   /** Hedefli tepki seçildi, sıra oyuncu seçmekte */
@@ -19,13 +22,13 @@ export const closeReactions = () => useReactions.setState({ open: false, picking
 
 let seq = 0;
 
-export function pushReaction(msg: ReactionMessage) {
+export function pushBubble(from: PlayerId, bubble: Bubble) {
   const key = ++seq;
-  useReactions.setState((s) => ({ live: { ...s.live, [msg.from]: { ...msg, key } } }));
+  useReactions.setState((s) => ({ live: { ...s.live, [from]: { ...bubble, key } } }));
   setTimeout(() => {
     useReactions.setState((s) => {
-      if (s.live[msg.from]?.key !== key) return s;
-      const { [msg.from]: _gone, ...live } = s.live;
+      if (s.live[from]?.key !== key) return s;
+      const { [from]: _gone, ...live } = s.live;
       return { live };
     });
   }, BUBBLE_MS);

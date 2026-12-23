@@ -6,7 +6,8 @@ import {
 } from '@gece-yarisi/shared';
 import type { GameSettings, GameView, SpyGameSettings } from '@gece-yarisi/game-engine';
 import { useConnection } from '../store/connection';
-import { pushReaction } from '../store/reactions';
+import { pushMessage, setHistory, useChat } from '../chat/store';
+import { pushBubble } from '../store/reactions';
 import { useRoom } from '../store/room';
 import { playSound } from '../sound/engine';
 import { resolveServerUrl } from './config';
@@ -20,6 +21,13 @@ export type GameSocket = Socket<
 
 let socket: GameSocket | null = null;
 let lastPop = 0;
+
+/** Kısa balon sesi; herkes aynı anda yazınca patlamış mısıra dönmesin. */
+function pop() {
+  const now = Date.now();
+  if (now - lastPop > 900) playSound('pop', 0.6);
+  lastPop = now;
+}
 
 /** Tekil bağlantı. Ekranlar doğrudan socket'e değil, store'lara bakar. */
 export function getSocket(): GameSocket {
@@ -57,11 +65,19 @@ export function getSocket(): GameSocket {
 
   s.on('room:view', (view) => useRoom.setState({ view, closedReason: null }));
   s.on('game:reaction', (msg) => {
-    pushReaction(msg);
-    // Herkes aynı anda basınca patlamış mısıra dönmesin.
-    const now = Date.now();
-    if (now - lastPop > 900) playSound('pop', 0.6);
-    lastPop = now;
+    if (useChat.getState().muted.has(msg.from)) return;
+    pushBubble(msg.from, { reaction: msg });
+    pop();
+  });
+  s.on('chat:message', (msg) => {
+    pushMessage(msg);
+    if (useChat.getState().muted.has(msg.from)) return;
+    pushBubble(msg.from, { text: msg.text });
+    // Vampir fısıltısı ses çıkarmaz: yanındaki biri sesten rolünü anlamasın.
+    if (msg.channel === 'all' && msg.from !== useRoom.getState().view?.me) pop();
+  });
+  s.on('chat:history', (msg) => {
+    if (useRoom.getState().view?.code === msg.code) setHistory(msg.messages);
   });
   s.on('room:closed', (msg) => {
     const current = useRoom.getState().view;

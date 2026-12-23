@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { SPY } from '@gece-yarisi/game-engine';
 import { api } from '../../net/api';
 import { colors, fonts, radius, space, type } from '../../theme/tokens';
+import { ChatButton } from '../../chat/ChatButton';
+import { ChatOverlay } from '../../chat/ChatPanel';
 import { Avatar } from '../Avatar';
 import { seatPlayers, type SpyProps } from '../game/context';
 import { Embers } from '../game/effects';
@@ -47,6 +49,7 @@ export function SpyGameOverScreen({ view, game }: SpyProps) {
             onPress={() => void api.leaveRoom()}
           />
         </View>
+        <ChatButton />
       </View>
       <View style={styles.right}>
         <Text style={styles.section}>{t('game.over.roles')}</Text>
@@ -69,6 +72,7 @@ export function SpyGameOverScreen({ view, game }: SpyProps) {
             );
           })}
         </View>
+        <ChatOverlay />
       </View>
     </View>
   );

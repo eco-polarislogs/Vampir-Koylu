@@ -1,5 +1,7 @@
 # Vampir-Köylü & Ajan — Mimari ve Tasarım Planı (v0.1, onay bekliyor)
 
+> **Güncelleme (2026-12-23):** Online ses (LiveKit) kaldırıldı, yerine oyun içi yazışma geldi (`packages/shared/src/chat.ts`, `apps/server/src/rooms/chat.ts`). Aşağıdaki ses bölümleri tarihsel kayıttır.
+
 > Durum: **Taslak.** Kod yazımına bu doküman onaylandıktan sonra başlanacak.
 > Tarih: 2026-11-29
 

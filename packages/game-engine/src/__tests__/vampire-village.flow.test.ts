@@ -130,9 +130,9 @@ describe('gece', () => {
     expect(g.lastLog('NO_KILL')).toBeDefined();
   });
 
-  it('duyurudan sonra tartışmaya geçer', () => {
+  it('duyurudan sonra tartışmaya geçer (online odada 180 sn)', () => {
     const g = createGame().ackAll().night(null).toDiscussion();
-    expect(g.state.phaseEndsAt).toBe(g.now + 120_000);
+    expect(g.state.phaseEndsAt).toBe(g.now + 180_000);
   });
 });
 

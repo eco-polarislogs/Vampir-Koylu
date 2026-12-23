@@ -8,8 +8,8 @@ const BG = '#0A0B14';
  * Sürüm. Google Play'e her yüklemede VERSION_CODE en az 1 artmalı (aynı sayı reddedilir);
  * VERSION oyuncuya görünen sürüm adıdır. APK ve AAB ikisi de buradan okur.
  */
-const VERSION = '0.2.0';
-const VERSION_CODE = 2;
+const VERSION = '0.3.0';
+const VERSION_CODE = 3;
 
 const config: ExpoConfig = {
   name: brand.name,
@@ -24,10 +24,6 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: brand.iosBundleId,
     supportsTablet: false,
-    infoPlist: {
-      NSMicrophoneUsageDescription:
-        'Online odalarda arkadaşlarınla sesli konuşabilmen için mikrofon gerekir.',
-    },
   },
   android: {
     package: brand.androidPackage,
@@ -39,19 +35,11 @@ const config: ExpoConfig = {
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
-    // Online sesli oda: mikrofon (yalnızca canlı aktarılır, kaydedilmez) + arka planda
-    // kesilmesin diye ön plan hizmeti bildirimi (modules/voice-service).
-    permissions: [
-      'android.permission.RECORD_AUDIO',
-      'android.permission.MODIFY_AUDIO_SETTINGS',
-      'android.permission.FOREGROUND_SERVICE',
-      'android.permission.FOREGROUND_SERVICE_MICROPHONE',
-      'android.permission.POST_NOTIFICATIONS',
-    ],
     // Kütüphanelerin eklediği gereksiz izinleri engelle: Play "Data Safety" beyanı ve
-    // kullanıcı güveni için izin listesi kısa kalmalı. Kamera yok — yalnızca ses.
+    // kullanıcı güveni için izin listesi kısa kalmalı. Kamera ve mikrofon kullanılmaz.
     blockedPermissions: [
       'android.permission.CAMERA',
+      'android.permission.RECORD_AUDIO',
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
       'android.permission.SYSTEM_ALERT_WINDOW',
@@ -75,21 +63,7 @@ const config: ExpoConfig = {
     // (FOREGROUND_SERVICE_MEDIA_PLAYBACK, Play Console'da ayrıca beyan ister).
     [
       'expo-audio',
-      {
-        enableBackgroundPlayback: false,
-        recordAudioAndroid: false,
-        microphonePermission:
-          'Online odalarda arkadaşlarınla sesli konuşabilmen için mikrofon gerekir.',
-      },
-    ],
-    // Online sesli oda (LiveKit) — development build gerektirir, Expo Go'da ses yok.
-    ['@livekit/react-native-expo-plugin', { android: { audioType: 'communication' } }],
-    [
-      '@config-plugins/react-native-webrtc',
-      {
-        microphonePermission:
-          'Online odalarda arkadaşlarınla sesli konuşabilmen için mikrofon gerekir.',
-      },
+      { enableBackgroundPlayback: false, recordAudioAndroid: false, microphonePermission: false },
     ],
     './plugins/with-windows-cmake',
   ],

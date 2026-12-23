@@ -7,6 +7,8 @@ import { Button } from '../ui/Button';
 import { type GameProps, nameOf, seatPlayers } from './context';
 import { Bats, Confetti } from './cinema';
 import { Embers } from './effects';
+import { ChatButton } from '../../chat/ChatButton';
+import { ChatOverlay } from '../../chat/ChatPanel';
 import { ReactionBubble, ReactionButton } from './Reactions';
 
 /** GAME_OVER: kazanan, açılan roller, kısa istatistik, Tekrar Oyna / Ana Menü. */
@@ -72,6 +74,9 @@ export function GameOverScreen({ view, game }: GameProps) {
             variant="secondary"
             onPress={() => void api.leaveRoom()}
           />
+        </View>
+        <View style={styles.talk}>
+          <ChatButton />
           <ReactionButton />
         </View>
       </View>
@@ -133,6 +138,7 @@ export function GameOverScreen({ view, game }: GameProps) {
           />
           <Stat label={t('game.over.survivors')} value={String(survivors)} highlight={accent} />
         </View>
+        <ChatOverlay />
       </View>
     </View>
   );
@@ -150,6 +156,7 @@ function Stat({ label, value, highlight }: { label: string; value: string; highl
 }
 
 const styles = StyleSheet.create({
+  talk: { flexDirection: 'row', gap: space.sm },
   root: { flex: 1, flexDirection: 'row', gap: space.xl, alignItems: 'center' },
   left: { width: 290, gap: space.md },
   flex: { flex: 1 },

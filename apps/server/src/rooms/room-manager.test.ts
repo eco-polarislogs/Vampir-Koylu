@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ROOM_CODE_ALPHABET, type PlayerId, type ReactionMessage } from '@gece-yarisi/shared';
+import {
+  ChatPayload,
+  ROOM_CODE_ALPHABET,
+  type ChatChannel,
+  type ChatMessage,
+  type PlayerId,
+  type ReactionMessage,
+} from '@gece-yarisi/shared';
 import { createRng, type VV } from '@gece-yarisi/game-engine';
 import { ManualClock } from '../clock';
 import { RoomManager, type AppRoomView } from './room-manager';
@@ -12,6 +19,8 @@ function setup() {
   const sent: { to: PlayerId; view: AppRoomView }[] = [];
   const closed: { to: PlayerId; reason: string }[] = [];
   const reactions: { to: PlayerId; msg: ReactionMessage }[] = [];
+  const chats: { to: PlayerId; msg: ChatMessage }[] = [];
+  const histories = new Map<PlayerId, ChatMessage[]>();
   const m = new RoomManager({
     clock,
     rng: createRng(7),
@@ -22,6 +31,8 @@ function setup() {
         sent.push({ to, view });
       },
       reaction: (to, msg) => reactions.push({ to, msg }),
+      chat: (to, msg) => chats.push({ to, msg }),
+      chatHistory: (to, msg) => histories.set(to, msg.messages),
       closed: (to, msg) => {
         views.delete(to);
         closed.push({ to, reason: msg.reason });
@@ -44,7 +55,7 @@ function setup() {
     }
     return { code, ids };
   };
-  return { clock, m, views, sent, closed, reactions, expectOk, room };
+  return { clock, m, views, sent, closed, reactions, chats, histories, expectOk, room };
 }
 
 let t: ReturnType<typeof setup>;
@@ -414,5 +425,101 @@ describe('hazır tepkiler', () => {
   it('lobide tepki yok', () => {
     t.room(4);
     expect(t.m.react('p1', { id: 'laugh' })).toEqual({ ok: false, error: 'WRONG_PHASE' });
+  });
+});
+
+describe('yazışma', () => {
+  const say = (from: PlayerId, channel: ChatChannel, text = 'merhaba') =>
+    t.m.chat(from, { channel, text });
+  const heard = () => {
+    const to = t.chats.map((c) => c.to).sort();
+    t.chats.length = 0;
+    return to;
+  };
+  /** Gece fazına getirilmiş oyun: 7 kişi, 2 vampir. */
+  function night() {
+    const { code, ids } = t.room(7);
+    t.expectOk(t.m.start('p1'));
+    expect(t.views.get('p1')!.chat).toBeNull(); // rol açılışında kimse yazamaz
+    for (const id of ids) t.expectOk(t.m.act(id, (actor) => ({ type: 'ACK_REVEAL', actor })));
+    const g = () => t.m.peekGame(code) as VV.VVState;
+    expect(g().phase).toBe('NIGHT');
+    const vamps = ids.filter((id) => g().seats[id]!.team === 'VAMPIRES');
+    const village = ids.filter((id) => !vamps.includes(id));
+    return { code, ids, g, vamps, village };
+  }
+  const passNight = (n: ReturnType<typeof night>, victim: PlayerId) => {
+    for (const v of n.vamps)
+      t.expectOk(t.m.act(v, (actor) => ({ type: 'NIGHT_ACTION', actor, targetId: victim })));
+    while (n.g().phase !== 'DAY_DISCUSSION') t.clock.advance(1_000);
+  };
+
+  it('lobide herkes yazar; yan yana odada yazışma yoktur', () => {
+    const { ids } = t.room(3);
+    expect(t.views.get('p2')!.chat).toBe('all');
+    t.expectOk(say('p2', 'all'));
+    expect(heard()).toEqual(ids);
+    t.expectOk(t.m.updateSettings('p1', { environment: 'LOCAL' }));
+    expect(t.views.get('p2')!.chat).toBeNull();
+    expect(say('p2', 'all')).toEqual({ ok: false, error: 'NOT_ALLOWED' });
+  });
+
+  it('gece yalnızca vampirler yazar ve yalnızca vampirler görür', () => {
+    const n = night();
+    expect(n.vamps).toHaveLength(2);
+    for (const id of n.village) {
+      expect(t.views.get(id)!.chat).toBeNull();
+      for (const c of ['all', 'vampires', 'ghosts'] as const)
+        expect(say(id, c)).toEqual({ ok: false, error: 'WRONG_PHASE' });
+    }
+    t.expectOk(say(n.vamps[0]!, 'vampires'));
+    expect(heard()).toEqual([...n.vamps].sort());
+  });
+
+  it('gece yazılan fısıltı sabah olunca köye gitmez', () => {
+    const n = night();
+    passNight(n, n.village[0]!);
+    expect(t.views.get(n.vamps[0]!)!.chat).toBe('all');
+    expect(say(n.vamps[0]!, 'vampires')).toEqual({ ok: false, error: 'WRONG_PHASE' });
+    expect(heard()).toEqual([]);
+  });
+
+  it('ölenler gündüzü okur, yazdıklarını yalnızca ölüler görür', () => {
+    const n = night();
+    const dead = n.village[0]!;
+    passNight(n, dead);
+    t.expectOk(say(n.village[1]!, 'all'));
+    expect(heard()).toEqual([...n.ids].sort());
+    expect(t.views.get(dead)!.chat).toBe('ghosts');
+    expect(say(dead, 'all')).toEqual({ ok: false, error: 'WRONG_PHASE' });
+    t.expectOk(say(dead, 'ghosts'));
+    expect(heard()).toEqual([dead]);
+  });
+
+  it('yeniden bağlanan yalnızca kendine gelmiş mesajları geri alır', () => {
+    const n = night();
+    const [villager] = n.village;
+    t.expectOk(say(n.vamps[0]!, 'vampires', 'bunu alalım'));
+    for (const id of [n.vamps[1]!, villager!]) {
+      t.m.disconnected(id);
+      t.m.connected(id);
+    }
+    expect(t.histories.get(n.vamps[1]!)!.map((m) => m.text)).toEqual(['bunu alalım']);
+    expect(t.histories.get(villager!)).toEqual([]);
+  });
+
+  it('art arda mesaj bekletilir', () => {
+    t.room(2);
+    t.expectOk(say('p1', 'all'));
+    expect(say('p1', 'all')).toEqual({ ok: false, error: 'RATE_LIMITED' });
+    t.clock.advance(1_000);
+    t.expectOk(say('p1', 'all'));
+  });
+
+  it('metin temizlenir; boş ve çok uzun mesaj reddedilir', () => {
+    const parse = (text: string) => ChatPayload.safeParse({ channel: 'all', text });
+    expect(parse('  bence\n\n Ali\u202e  👨‍👩‍👧 ').data?.text).toBe('bence Ali 👨‍👩‍👧');
+    expect(parse(' \n\u200b ').success).toBe(false);
+    expect(parse('a'.repeat(161)).success).toBe(false);
   });
 });

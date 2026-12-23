@@ -15,7 +15,6 @@ import { getSocket } from '../net/socket';
 import { loadSoundPref } from '../sound/engine';
 import { loadProfile } from '../store/profile';
 import { colors } from '../theme/tokens';
-import { initVoice } from '../voice/engine';
 
 installWebAlert();
 installWebFullscreen();
@@ -33,7 +32,6 @@ export default function RootLayout() {
 
   useEffect(() => {
     getSocket();
-    initVoice();
     void loadProfile();
     void loadSoundPref();
   }, []);

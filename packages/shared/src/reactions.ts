@@ -1,6 +1,5 @@
 /**
- * Hazır tepkiler: mikrofonunu açmak istemeyen de tartışmaya katılsın diye. Serbest yazı bilerek
- * yok — hakaret/taciz denetimi gerektirmez, sahada hızlıca dokunulur. Metinler istemcide (tr.json).
+ * Hazır tepkiler: yazmadan, bir dokunuşla tartışmaya katılmak için. Metinler istemcide (tr.json).
  */
 export const REACTIONS = [
   /** `target: true` → bir oyuncu seçilir ("Bence Ali!"). */

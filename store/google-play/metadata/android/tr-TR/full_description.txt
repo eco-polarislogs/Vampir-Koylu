@@ -12,10 +12,10 @@ Her gece vampirler bir kurban seçer. Gündüz köy tartışır ve şüpheliyi o
 Herkes aynı mekândadır — biri hariç. Ajan mekânı bilmez; sorularla kendini ele vermeden mekânı tahmin etmeye çalışır. Diğerleri ise ajanı bulmalıdır.
 
 📱 YAN YANA MOD
-Aynı odadaysanız sesli konuşursunuz; uygulama rolleri dağıtır, sayacı tutar ve oyları gizlice toplar. Gece herkes ekrana dokunur — kimin vampir olduğu telefon hareketinden anlaşılmaz.
+Aynı odadaysanız yüz yüze konuşursunuz; uygulama rolleri dağıtır, sayacı tutar ve oyları gizlice toplar. Gece herkes ekrana dokunur — kimin vampir olduğu telefon hareketinden anlaşılmaz.
 
-🌐 ONLINE + SESLİ ODA
-Uzaktaysanız oda kodunu paylaşın, uygulamanın sesli odasında konuşun. Gece köylülerin mikrofonu kapanır; vampirler yalnızca kendi aralarında fısıldaşır. Ses kaydedilmez.
+🌐 ONLINE + YAZIŞMA
+Uzaktaysanız oda kodunu paylaşın, oyunun içinde yazışın. Gece yalnızca vampirler kendi aralarında fısıldaşır; oyundan çıkanlar hayaletlerle yazışır.
 
 🎙️ ANLATICIYA GEREK YOK
 Odayı kuran da herkes gibi oynar. Geceyi, sabahı, oylamayı ve sayaçları oyun kendisi yönetir.

@@ -1,9 +1,14 @@
 import { randomInt } from 'node:crypto';
 import {
+  CHAT_COOLDOWN_MS,
+  CHAT_HISTORY,
   LIMITS,
   REACTION_COOLDOWN_MS,
   reactionById,
   type AckResponse,
+  type ChatData,
+  type ChatHistory,
+  type ChatMessage,
   type CreateRoomData,
   type Environment,
   type GameModeId,
@@ -36,7 +41,7 @@ import {
 } from '@gece-yarisi/game-engine';
 import type { Clock } from '../clock';
 import { generateRoomCode } from './codes';
-import { voicePlan, type VoicePlan } from '../voice/policy';
+import { canReadChat, chatChannel, isOut } from './chat';
 
 export type Result<T = null> = AckResponse<T>;
 export type AppRoomView = RoomView<GameView, GameSettings, SpyGameSettings>;
@@ -47,8 +52,10 @@ export interface Transport {
   closed(playerId: PlayerId, msg: { code: RoomCode; reason: 'KICKED' | 'LEFT' }): void;
   /** Hazır tepki: yalnızca görmeye hakkı olanlara gönderilir. */
   reaction?(playerId: PlayerId, msg: ReactionMessage): void;
-  /** Online odanın ses planı değişmiş olabilir; null = oda kapandı ya da sesli değil. */
-  voice?(code: RoomCode, plan: VoicePlan | null): void;
+  /** Yazışma mesajı: yalnızca görmeye hakkı olanlara gönderilir. */
+  chat?(playerId: PlayerId, msg: ChatMessage): void;
+  /** Yeniden bağlanan oyuncunun görebildiği son mesajlar. */
+  chatHistory?(playerId: PlayerId, msg: ChatHistory): void;
 }
 
 interface Member {
@@ -61,6 +68,8 @@ interface Member {
   left: boolean;
   /** Son hazır tepkinin zamanı (bekleme süresi için) */
   reactedAt?: number;
+  /** Son yazışma mesajının zamanı (bekleme süresi için) */
+  chattedAt?: number;
   cancelGrace?: () => void;
 }
 
@@ -78,6 +87,9 @@ interface Room {
   game: GameState | null;
   cancelTimer?: () => void;
   createdAt: number;
+  /** Son mesajlar ve gönderildikleri an görmeye hakkı olanlar. Yalnızca bellekte. */
+  chat: { msg: ChatMessage; to: ReadonlySet<PlayerId> }[];
+  chatSeq: number;
 }
 
 export interface RoomManagerOptions {
@@ -189,6 +201,10 @@ export class RoomManager {
     m.cancelGrace = undefined;
     m.connected = true;
     this.broadcast(room);
+    if (room.chat.length > 0) {
+      const messages = room.chat.filter((c) => c.to.has(playerId)).map((c) => c.msg);
+      this.transport.chatHistory?.(playerId, { code: room.code, messages });
+    }
     return room.code;
   }
 
@@ -224,6 +240,8 @@ export class RoomManager {
       spy: SPY.defaultSpySettings(),
       game: null,
       createdAt: now,
+      chat: [],
+      chatSeq: 0,
     };
     room.members.set(playerId, newMember(playerId, p, now));
     this.rooms.set(code, room);
@@ -294,6 +312,9 @@ export class RoomManager {
       if (patch.gameMode === 'SPY') room.moderatorId = null;
     }
     if (patch.environment !== undefined && patch.environment !== room.environment) {
+      // Kurucu tartışma süresine dokunmadıysa yeni ortamın varsayılanına geçsin.
+      if (room.vv.timers.discussionSec === VV.defaultDiscussionSec(room.environment))
+        room.vv.timers.discussionSec = VV.defaultDiscussionSec(patch.environment);
       room.environment = patch.environment;
       // Sahte gece görevi yan yana modun gereği; ortam değişince varsayılana dön.
       room.vv.decoyNightTask = patch.environment === 'LOCAL';
@@ -370,17 +391,9 @@ export class RoomManager {
     const game = room.game;
     if (!game || game.phase === 'NIGHT' || game.phase === 'ROLE_REVEAL') return err('WRONG_PHASE');
 
-    /** Oyunda söz hakkı olmayan: ölü, ayrılmış, yakalanmış ajan ya da izleyici. */
-    const inPlay = (id: PlayerId) => {
-      if (game.mode === 'SPY') return !!game.seats[id]?.active && !game.seats[id].caught;
-      return !!game.seats[id]?.alive;
-    };
-    const isOut = (id: PlayerId) =>
-      game.phase !== 'GAME_OVER' && id !== game.moderatorId && !inPlay(id);
-
     if (reactionById(p.id).target) {
       const t = p.targetId;
-      if (!t || t === actor || !game.seats[t] || isOut(t)) return err('INVALID_TARGET');
+      if (!t || t === actor || !game.seats[t] || isOut(game, t)) return err('INVALID_TARGET');
     }
     const m = room.members.get(actor)!;
     const now = this.clock.now();
@@ -390,11 +403,41 @@ export class RoomManager {
 
     const msg: ReactionMessage = { from: actor, id: p.id };
     if (reactionById(p.id).target) msg.targetId = p.targetId;
-    const ghost = isOut(actor);
+    const ghost = isOut(game, actor);
     for (const other of activeMembers(room)) {
-      if (ghost && !isOut(other.id) && other.id !== game.moderatorId) continue;
+      if (ghost && !isOut(game, other.id) && other.id !== game.moderatorId) continue;
       this.transport.reaction?.(other.id, msg);
     }
+    return ok(null);
+  }
+
+  /** Yazışma. Mesaj yalnızca gönderildiği an o kanalı okuyabilenlere gider ve onlarda kalır. */
+  chat(actor: PlayerId, p: ChatData): Result {
+    const room = this.roomOf(actor);
+    if (!room) return err('NOT_IN_ROOM');
+    if (room.environment !== 'ONLINE') return err('NOT_ALLOWED');
+    if (chatChannel(room.environment, room.game, actor) !== p.channel) return err('WRONG_PHASE');
+    const m = room.members.get(actor)!;
+    const now = this.clock.now();
+    if (m.chattedAt !== undefined && now - m.chattedAt < CHAT_COOLDOWN_MS)
+      return err('RATE_LIMITED');
+    m.chattedAt = now;
+
+    const msg: ChatMessage = {
+      id: ++room.chatSeq,
+      from: actor,
+      nickname: m.nickname,
+      channel: p.channel,
+      text: p.text,
+    };
+    const to = new Set(
+      activeMembers(room)
+        .map((o) => o.id)
+        .filter((id) => canReadChat(p.channel, room.game, id)),
+    );
+    room.chat.push({ msg, to });
+    if (room.chat.length > CHAT_HISTORY) room.chat.shift();
+    for (const id of to) this.transport.chat?.(id, msg);
     return ok(null);
   }
 
@@ -439,7 +482,6 @@ export class RoomManager {
       if (this.playerRoom.get(m.id) === room.code) this.playerRoom.delete(m.id);
     }
     this.rooms.delete(room.code);
-    this.transport.voice?.(room.code, null);
   }
 
   /** Oyun durumu değişti: zamanlayıcıyı yeniden kur ve herkese görünüm gönder. */
@@ -467,24 +509,6 @@ export class RoomManager {
     for (const m of room.members.values()) {
       if (!m.left) this.transport.view(m.id, this.buildView(room, m.id));
     }
-    this.transport.voice?.(
-      room.code,
-      room.environment === 'ONLINE'
-        ? voicePlan(
-            activeMembers(room).map((m) => m.id),
-            room.game,
-          )
-        : null,
-    );
-  }
-
-  /** Ses bileti için: oyuncunun odası ve görünen adı. */
-  voiceIdentity(playerId: PlayerId): Result<{ code: RoomCode; nickname: string }> {
-    const room = this.roomOf(playerId);
-    const m = room?.members.get(playerId);
-    if (!room || !m || m.left) return err('NOT_IN_ROOM');
-    if (room.environment !== 'ONLINE') return err('VOICE_DISABLED');
-    return ok({ code: room.code, nickname: m.nickname });
   }
 
   private startIssues(room: Room): Issue[] {
@@ -524,6 +548,7 @@ export class RoomManager {
       },
       startIssues: room.game ? [] : this.startIssues(room),
       game: room.game ? games.view(room.game, viewerId) : null,
+      chat: chatChannel(room.environment, room.game, viewerId),
       serverTime: this.clock.now(),
     };
   }

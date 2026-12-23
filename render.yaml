@@ -9,10 +9,3 @@ services:
     envVars:
       - key: TRUST_PROXY
         value: '1'
-      # Online sesli oda (LiveKit Cloud). Değerleri Render panelinden gir; boşsa oyun sessiz çalışır.
-      - key: LIVEKIT_URL
-        sync: false
-      - key: LIVEKIT_API_KEY
-        sync: false
-      - key: LIVEKIT_API_SECRET
-        sync: false

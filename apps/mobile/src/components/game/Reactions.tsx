@@ -24,7 +24,7 @@ export function ReactionButton() {
   if (!can) return null;
   return (
     <IconButton
-      icon="chat"
+      icon="smile"
       label={t('react.open')}
       onPress={() => useReactions.setState((s) => ({ open: !s.open, picking: null }))}
     />
@@ -124,7 +124,12 @@ export function ReactionBubble({ id, compact = false }: { id: PlayerId; compact?
   const r = useReactions((s) => s.live[id]);
   const view = useRoom((s) => s.view);
   if (!r || !view) return null;
-  const text = t(`react.say.${r.id}`, { name: nameOf(view, r.targetId) });
+  // Oyun sonunda balon, açıklanan rolü örter; mesaj zaten yazışmada.
+  if ('text' in r && view.game?.phase === 'GAME_OVER') return null;
+  const text =
+    'text' in r
+      ? r.text
+      : t(`react.say.${r.reaction.id}`, { name: nameOf(view, r.reaction.targetId) });
   return (
     <Animated.View
       key={r.key}
@@ -135,13 +140,15 @@ export function ReactionBubble({ id, compact = false }: { id: PlayerId; compact?
       exiting={FadeOut.duration(220)}
       style={[styles.bubble, compact ? styles.bubbleCompact : styles.bubbleTile]}
     >
-      <Text style={compact ? styles.bubbleEmojiSm : styles.bubbleEmoji}>
-        {reactionById(r.id).emoji}
-      </Text>
+      {'reaction' in r && (
+        <Text style={compact ? styles.bubbleEmojiSm : styles.bubbleEmoji}>
+          {reactionById(r.reaction.id).emoji}
+        </Text>
+      )}
       <Text
         style={[styles.bubbleText, compact && styles.bubbleTextSm]}
-        numberOfLines={2}
-        adjustsFontSizeToFit
+        numberOfLines={'text' in r && !compact ? 3 : 2}
+        adjustsFontSizeToFit={'reaction' in r}
       >
         {text}
       </Text>

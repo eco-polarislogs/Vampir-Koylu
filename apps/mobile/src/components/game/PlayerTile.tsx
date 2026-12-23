@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { alpha } from '../../theme/color';
 import { colors, fonts, radius, space } from '../../theme/tokens';
-import { SpeakingRing } from '../../voice/SpeakingRing';
+import { ChatOverlay } from '../../chat/ChatPanel';
 import { Avatar } from '../Avatar';
 import { Surface } from '../ui/Surface';
 import type { GamePlayer } from './context';
@@ -44,6 +44,7 @@ export function TileGrid<T>({
           ))}
         </View>
       )}
+      <ChatOverlay />
     </View>
   );
 }
@@ -109,15 +110,13 @@ export function PlayerTile({
         tint={tint}
         border={border}
       >
-        <SpeakingRing id={player.id} size={avatar}>
-          <Avatar
-            avatar={player.avatar}
-            nickname={player.nickname}
-            size={avatar}
-            dimmed={!player.alive}
-            ring={selected ? accent : undefined}
-          />
-        </SpeakingRing>
+        <Avatar
+          avatar={player.avatar}
+          nickname={player.nickname}
+          size={avatar}
+          dimmed={!player.alive}
+          ring={selected ? accent : undefined}
+        />
         <View style={compact ? styles.textCompact : styles.text}>
           <Text style={[styles.name, size.width < 70 && styles.nameSmall]} numberOfLines={1}>
             {player.nickname}
@@ -135,7 +134,8 @@ export function PlayerTile({
 }
 
 const styles = StyleSheet.create({
-  grid: { flex: 1, justifyContent: 'center' },
+  // zIndex: klavye açıkken yazışma, yandaki panelin de üstünü kaplar.
+  grid: { flex: 1, justifyContent: 'center', zIndex: 1 },
   inner: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, alignContent: 'center' },
   hit: { flex: 1, borderRadius: radius.md },
   glow: {

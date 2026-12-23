@@ -33,8 +33,8 @@ ileride `fastlane supply` ile otomatik de gönderilebilir.
 
 ## 3 · Uygulama içeriği (formlar)
 
-Gizlilik politikası, reklam, içerik derecelendirmesi (IARC), hedef kitle, **Veri güvenliği** ve
-**ön plan hizmeti (mikrofon)** formlarının hazır yanıtları: [docs/RELEASE.md → Faz 10](../../docs/RELEASE.md#faz-10--play-console-hesabı-ve-mağaza-içeriği).
+Gizlilik politikası, reklam, içerik derecelendirmesi (IARC), hedef kitle, **Veri güvenliği**
+formlarının hazır yanıtları: [docs/RELEASE.md → Faz 10](../../docs/RELEASE.md#faz-10--play-console-hesabı-ve-mağaza-içeriği).
 
 - Gizlilik politikası adresi: `https://gece-yarisi.onrender.com/gizlilik`
 
