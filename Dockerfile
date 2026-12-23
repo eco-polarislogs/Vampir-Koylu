@@ -16,7 +16,9 @@ RUN pnpm install --frozen-lockfile --filter "@gece-yarisi/mobile..."
 COPY packages packages
 COPY apps/mobile apps/mobile
 # Adres boş: tarayıcı sürümü sunucuyu kendi adresinde bulur.
-RUN cd apps/mobile && EXPO_PUBLIC_SERVER_URL= npx expo export -p web --output-dir /web
+# İşçi sayısı sınırlı: Metro yoksa makinedeki her çekirdeğe bir işçi açar ve Render'ın 8 GB'lık
+# derleme belleğini aşar ("Ran out of memory").
+RUN cd apps/mobile && EXPO_PUBLIC_SERVER_URL= npx expo export -p web --max-workers 2 --output-dir /web
 
 FROM base
 # Önce yalnızca manifestler: bağımlılık katmanı kod değişince yeniden kurulmaz.
