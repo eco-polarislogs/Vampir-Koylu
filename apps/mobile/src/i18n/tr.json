@@ -602,7 +602,8 @@
     "steps": [
       "Bu sayfayı büyük ekranda aç ve sesi aç.",
       "Ziyaretçiler ekrandaki QR kodu telefonlarıyla okutup katılır.",
-      "4 kişi olunca oyun kendiliğinden başlar, bitince sıradakilere geçer."
+      "4 kişi olunca oyun kendiliğinden başlar, bitince sıradakilere geçer.",
+      "Odaya ilk giren kurucu olur; ayarları telefonundan değiştirir."
     ],
     "scan": "Telefonunla okut, oyuna katıl",
     "orCode": "ya da {{host}} · Kod: {{code}}",
@@ -610,6 +611,8 @@
     "need": "Başlamak için {{count}} kişi daha gerekiyor",
     "starting": "Oyun {{sec}} saniye sonra başlıyor",
     "startNow": "Şimdi Başlat",
+    "host": "Kurucu {{name}}: ayarlar onun telefonunda",
+    "youHost": "Kurucu sensin! Ayarları sağ üstten değiştir.",
     "revealTitle": "Rolün telefonunda",
     "nextGame": "Sıradaki oyuna katıl",
     "aliveCount": "{{count}} kişi hayatta",

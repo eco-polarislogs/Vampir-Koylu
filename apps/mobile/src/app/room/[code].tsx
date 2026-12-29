@@ -158,17 +158,31 @@ function WaitingNext() {
   );
 }
 
-/** Sergi: oyunu ekran başlatır; telefonda yalnızca geri sayım görünür. */
+/** Sergi: oyun kendiliğinden başlar; kurucu beklemeden de başlatabilir. */
 function ShowStart({ view }: { view: AppRoomView }) {
   const { t } = useTranslation();
   const remaining = useRemaining(view.show?.nextAt ?? null);
   const missing = LIMITS.minPlayers - view.players.filter((p) => !p.left).length;
+  const amHost = view.hostId === view.me;
+  const blocker = view.startIssues.find((i) => i.code !== 'TOO_FEW_PLAYERS');
+  const sec = remaining === null ? null : Math.ceil(remaining / 1000);
+  const status =
+    missing > 0
+      ? t('show.need', { count: missing })
+      : sec !== null
+        ? t('show.starting', { sec })
+        : blocker
+          ? issueText(blocker)
+          : t('show.need', { count: 1 });
+  // Kurucu: yeterli kişi olunca geri sayım düğmenin üstünde (alçak ekrana sığsın).
+  if (amHost && sec !== null && missing <= 0) {
+    return <Button label={`${t('show.startNow')} · ${sec}`} onPress={() => void api.start()} />;
+  }
   return (
-    <Text style={styles.waitingHost}>
-      {remaining === null || missing > 0
-        ? t('show.need', { count: Math.max(1, missing) })
-        : t('show.starting', { sec: Math.ceil(remaining / 1000) })}
-    </Text>
+    <View>
+      {amHost && <Text style={styles.founder}>{t('show.youHost')}</Text>}
+      <Text style={styles.waitingHost}>{status}</Text>
+    </View>
   );
 }
 
@@ -235,6 +249,12 @@ const styles = StyleSheet.create({
   spacer: { flex: 1 },
   warn: { fontFamily: fonts.bodyMedium, fontSize: type.xs, color: colors.day.accent },
   startArea: { gap: space.sm },
+  founder: {
+    fontFamily: fonts.bodySemi,
+    fontSize: type.sm,
+    color: colors.night.glow,
+    textAlign: 'center',
+  },
   blocker: { fontFamily: fonts.bodyMedium, fontSize: type.xs, color: colors.text.secondary },
   waitingHost: {
     fontFamily: fonts.bodyMedium,

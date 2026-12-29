@@ -16,6 +16,8 @@ export const LIMITS = {
   showStartMs: 30_000,
   /** Geri sayım sürerken yeni biri katılırsa en az bu kadar beklenir. */
   showJoinMs: 10_000,
+  /** Kurucu ayar değiştirirse geri sayımda en az bu kadar kalır. */
+  showEditMs: 15_000,
   /** Oyun bitince sonuç ekranı; sonra "Bir daha" demeyenler çıkar, sıradakiler oynar. */
   showEndMs: 25_000,
   /** Sergide telefonunu cebine koyup giden, sıradakileri bekletmesin. */

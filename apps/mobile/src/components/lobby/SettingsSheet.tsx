@@ -69,29 +69,34 @@ export function SettingsSheet({
           {error && <Text style={styles.error}>{error}</Text>}
 
           <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-            <Section title={t('settings.gameMode')}>
-              <Segmented
-                disabled={readOnly}
-                value={s.gameMode}
-                onChange={(gameMode) => update({ gameMode })}
-                options={[
-                  { value: 'VAMPIRE_VILLAGE', label: t('chips.VAMPIRE_VILLAGE') },
-                  { value: 'SPY', label: t('chips.SPY') },
-                ]}
-              />
-            </Section>
+            {/* Sergide büyük ekran yalnızca yan yana Vampir-Köylü oynatır. */}
+            {!view.show && (
+              <>
+                <Section title={t('settings.gameMode')}>
+                  <Segmented
+                    disabled={readOnly}
+                    value={s.gameMode}
+                    onChange={(gameMode) => update({ gameMode })}
+                    options={[
+                      { value: 'VAMPIRE_VILLAGE', label: t('chips.VAMPIRE_VILLAGE') },
+                      { value: 'SPY', label: t('chips.SPY') },
+                    ]}
+                  />
+                </Section>
 
-            <Section title={t('settings.environment')}>
-              <Segmented
-                disabled={readOnly}
-                value={s.environment}
-                onChange={(environment) => update({ environment })}
-                options={[
-                  { value: 'LOCAL', label: t('create.local') },
-                  { value: 'ONLINE', label: t('create.online') },
-                ]}
-              />
-            </Section>
+                <Section title={t('settings.environment')}>
+                  <Segmented
+                    disabled={readOnly}
+                    value={s.environment}
+                    onChange={(environment) => update({ environment })}
+                    options={[
+                      { value: 'LOCAL', label: t('create.local') },
+                      { value: 'ONLINE', label: t('create.online') },
+                    ]}
+                  />
+                </Section>
+              </>
+            )}
 
             {isSpy ? (
               <>

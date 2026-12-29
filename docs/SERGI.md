@@ -14,6 +14,9 @@ Gece Yarısı'nı bir standda, başında kimse durmadan oynatmak için **sergi e
 - Ziyaretçi ekrandaki QR kodu okutur, adını yazar, oyuna girer. Uygulama kurmak gerekmez.
 - **4 kişi** olunca 30 saniyelik geri sayım başlar ve oyun kendiliğinden açılır. Beklemek istemezsen
   ekrandan **Şimdi Başlat**.
+- **Odaya ilk giren kurucu olur** (adının üstünde taç görünür). Vampir sayısını, özel rolleri,
+  süreleri ve kuralları telefonundan değiştirir; isterse oyunu hemen başlatır. O çıkarsa sıradaki kişi
+  kurucu olur, yeni grup ayarlara baştan başlar.
 - Oyun sürerken gelen QR'ı okutup sıraya girer, sonraki oyunda oynar.
 - Oyun bitince 25 saniye sonuç görünür. **Bir Daha Oyna** diyenler kalır, demeyenler çıkar.
 - Büyük ekran kimsenin rolünü göstermez; ölüm, oylama ve kazananı herkes izler.

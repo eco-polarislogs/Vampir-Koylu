@@ -608,6 +608,55 @@ describe('sergi modu', () => {
     expect(t.views.has('v1')).toBe(false);
   });
 
+  it('odaya ilk gelen kurucu olur, ayarları değiştirir; çıkınca sıradakine geçer', () => {
+    const { code } = open(3);
+    expect(screen().hostId).toBe('v1');
+    expect(t.m.updateSettings('v2', { vv: { vampireCount: 1 } })).toMatchObject({
+      error: 'NOT_HOST',
+    });
+    expect(t.m.updateSettings('tv', { vv: { vampireCount: 1 } }).ok).toBe(false);
+    t.expectOk(t.m.updateSettings('v1', { vv: { roles: { hunter: true } } }));
+    t.expectOk(t.m.updateSettings('v1', { vv: { timers: { nightSec: 45 } } }));
+    // Büyük ekranın gösteremediği modlar kapalı.
+    expect(t.m.updateSettings('v1', { gameMode: 'SPY' }).ok).toBe(false);
+    expect(t.m.updateSettings('v1', { environment: 'ONLINE' }).ok).toBe(false);
+    expect(t.m.updateSettings('v1', { moderatorId: 'v2' }).ok).toBe(false);
+    // Kurucu ayar yaparken geri sayım bitmesin.
+    t.expectOk(enter(code, 'v4'));
+    t.clock.advance(28_000);
+    t.expectOk(t.m.updateSettings('v1', { vv: { timers: { votingSec: 40 } } }));
+    t.clock.advance(12_000);
+    expect(screen().status).toBe('LOBBY');
+    t.m.leave('v1');
+    expect(screen().hostId).toBe('v2');
+    expect(screen().settings.vv.timers.nightSec).toBe(45);
+    t.expectOk(enter(code, 'v5'));
+    expect(t.m.start('v3')).toMatchObject({ error: 'NOT_HOST' });
+    t.expectOk(t.m.start('v2'));
+    const g = t.m.peekGame(code) as VV.VVState;
+    expect(g.settings.timers).toMatchObject({ nightSec: 45, votingSec: 40 });
+    expect(g.settings.roles.hunter).toBe(true);
+    // Oyun içinde kurucu ayrılsa da oda başsız kalmaz.
+    t.m.leave('v2');
+    expect(screen().hostId).toBe('v3');
+    expect(t.m.returnToLobby('v3').ok).toBe(false);
+  });
+
+  it('kurucu dokunmadıysa roller kalabalığa göre; oda boşalınca ayarlar baştan', () => {
+    const { code, ids } = open(6);
+    expect(screen().settings.vv.roles).toMatchObject({ doctor: true, seer: false });
+    t.expectOk(t.m.updateSettings('v1', { vv: { roles: { doctor: false } } }));
+    expect(screen().settings.vv.roles.doctor).toBe(false);
+    for (const id of ids) t.m.leave(id);
+    expect(screen().hostId).toBe('tv');
+    t.expectOk(enter(code, 'x1'));
+    expect(screen().hostId).toBe('x1');
+    for (const id of ['x2', 'x3', 'x4', 'x5', 'x6']) t.expectOk(enter(code, id));
+    expect(screen().settings.vv.roles.doctor).toBe(true);
+    t.expectOk(t.m.start('tv'));
+    expect(screen().status).toBe('IN_GAME');
+  });
+
   it('telefonu kapanıp giden lobide 15 sn içinde yerini bırakır; ekran yenilenince oda durur', () => {
     const { code } = open(3);
     t.m.disconnected('v1');

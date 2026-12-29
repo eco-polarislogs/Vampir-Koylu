@@ -20,6 +20,8 @@ import { Glyph } from '../components/game/PhaseHeader';
 import { ReactionBubble } from '../components/game/Reactions';
 import { VoteResult } from '../components/game/VotingScreen';
 import { Button } from '../components/ui/Button';
+import { Icon } from '../components/ui/Icon';
+import { issueText } from '../i18n/errors';
 import { api } from '../net/api';
 import { playSound } from '../sound/engine';
 import { useGameSounds } from '../sound/useGameSounds';
@@ -64,6 +66,8 @@ function ShowLobby({ view }: { view: AppRoomView }) {
   const u = useUnit();
   const players = view.players.filter((p) => !p.left);
   const missing = LIMITS.minPlayers - players.length;
+  const host = players.find((p) => p.isHost);
+  const blocker = view.startIssues.find((i) => i.code !== 'TOO_FEW_PLAYERS');
   const remaining = useRemaining(view.show?.nextAt ?? null);
   const count = useRef(players.length);
   useEffect(() => {
@@ -102,6 +106,11 @@ function ShowLobby({ view }: { view: AppRoomView }) {
                   size={size * u}
                   dimmed={!p.connected}
                 />
+                {p.isHost && (
+                  <View style={{ position: 'absolute', top: -14 * u }}>
+                    <Icon name="crown" size={24 * u} color={colors.day.accent} />
+                  </View>
+                )}
                 <Text style={[styles.name, { fontSize: 13 * u }]} numberOfLines={1}>
                   {p.nickname}
                 </Text>
@@ -123,10 +132,17 @@ function ShowLobby({ view }: { view: AppRoomView }) {
                 />
               ))}
           </View>
+          {host && (
+            <Text style={[styles.founder, { fontSize: 17 * u }]}>
+              {t('show.host', { name: host.nickname })}
+            </Text>
+          )}
           <View style={[styles.status, { gap: 20 * u }]}>
             <Text style={[styles.big, { fontSize: 26 * u, flexShrink: 1 }]}>
-              {remaining === null || missing > 0
-                ? t('show.need', { count: Math.max(1, missing) })
+              {missing > 0 || remaining === null
+                ? missing <= 0 && blocker
+                  ? issueText(blocker)
+                  : t('show.need', { count: Math.max(1, missing) })
                 : t('show.starting', { sec: Math.ceil(remaining / 1000) })}
             </Text>
             {missing <= 0 && (
@@ -304,6 +320,7 @@ const styles = StyleSheet.create({
   big: { fontFamily: fonts.bodySemi, color: colors.text.primary, textAlign: 'center' },
   dim: { fontFamily: fonts.bodyMedium, color: colors.text.secondary, textAlign: 'center' },
   people: { flex: 1 },
+  founder: { fontFamily: fonts.bodySemi, color: colors.night.glow },
   pitch: { fontFamily: fonts.displaySemi, color: colors.night.glow },
   faces: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start' },
   empty: { borderStyle: 'dashed', borderColor: colors.border.strong },

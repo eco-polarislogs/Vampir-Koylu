@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { Environment } from '@gece-yarisi/shared';
 import { loadItem, saveItem } from '../net/storage';
-import { useRoom } from '../store/room';
+import { useRoom, type AppRoomView } from '../store/room';
 import { createBackend } from './backend';
 import type { SoundName } from './sounds';
 
@@ -25,6 +25,9 @@ export async function loadSoundPref() {
   if (v === 'on' || v === 'off') useSoundPref.setState({ choice: v === 'on' });
 }
 
+/** Yan yana oyunda sesi veren cihaz: sergide büyük ekran, yoksa kurucunun telefonu. */
+const speaker = (v: AppRoomView | null) => !v || (v.show ? v.show.isScreen : v.hostId === v.me);
+
 export function soundOn(choice: boolean | null, environment?: Environment, isHost = true) {
   if (choice !== null) return choice;
   return environment !== 'LOCAL' || isHost;
@@ -34,13 +37,13 @@ export function soundOn(choice: boolean | null, environment?: Environment, isHos
 export function useSoundOn() {
   const choice = useSoundPref((s) => s.choice);
   const env = useRoom((s) => s.view?.settings.environment);
-  const host = useRoom((s) => !s.view || s.view.hostId === s.view.me);
+  const host = useRoom((s) => speaker(s.view));
   return soundOn(choice, env, host);
 }
 
 const isOn = () => {
   const v = useRoom.getState().view;
-  return soundOn(useSoundPref.getState().choice, v?.settings.environment, !v || v.hostId === v.me);
+  return soundOn(useSoundPref.getState().choice, v?.settings.environment, speaker(v));
 };
 
 const ONLINE_LEVEL = 0.5;

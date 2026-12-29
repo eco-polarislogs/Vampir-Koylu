@@ -73,7 +73,7 @@ interface Member {
   reactedAt?: number;
   /** Son yazışma mesajının zamanı (bekleme süresi için) */
   chattedAt?: number;
-  /** Sergi ekranı: odayı yönetir, oynamaz, oyuncu listesinde görünmez. */
+  /** Sergi ekranı: oyunu başlatabilir ama oynamaz, oyuncu listesinde görünmez. */
   screen: boolean;
   /** Sergi: oyun sonunda "Bir daha" dedi */
   again: boolean;
@@ -102,6 +102,8 @@ interface Room {
   reports: Map<PlayerId, Set<PlayerId>>;
   /** Sergi: sıradaki kendiliğinden adım (başlat / lobiye dön) */
   next: { at: number; players: number; cancel: () => void } | null;
+  /** Sergi: kurucu özel rollere dokunmadıysa roller kalabalığa göre kendiliğinden seçilir */
+  autoRoles: boolean;
 }
 
 export interface RoomManagerOptions {
@@ -291,8 +293,9 @@ export class RoomManager {
       chatSeq: 0,
       reports: new Map(),
       next: null,
+      autoRoles: screen,
     };
-    if (screen) Object.assign(room.vv.timers, SHOW_TIMERS);
+    if (screen) showDefaults(room);
     room.members.set(playerId, { ...newMember(playerId, p, now), screen });
     this.rooms.set(code, room);
     this.playerRoom.set(playerId, code);
@@ -323,6 +326,8 @@ export class RoomManager {
 
     this.leave(playerId);
     room.members.set(playerId, newMember(playerId, p, this.clock.now()));
+    // Sergide odaya ilk gelen kurucu olur: ayarları telefonundan değiştirir.
+    if (room.members.get(room.hostId)?.screen) room.hostId = playerId;
     this.playerRoom.set(playerId, room.code);
     this.broadcast(room);
     return ok({ code: room.code });
@@ -352,6 +357,10 @@ export class RoomManager {
     if (!room) return err('NOT_IN_ROOM');
     if (actor !== room.hostId) return err('NOT_HOST');
     if (room.game !== null) return err('GAME_IN_PROGRESS');
+    // Büyük ekran yalnızca yan yana Vampir-Köylü'yü, moderatörsüz oynatır.
+    const show = !!screenOf(room);
+    if (show && (patch.gameMode ?? patch.environment ?? patch.moderatorId) !== undefined)
+      return err('NOT_ALLOWED');
 
     const mode = patch.gameMode ?? room.gameMode;
     if (patch.moderatorId !== undefined && patch.moderatorId !== null) {
@@ -374,6 +383,10 @@ export class RoomManager {
     if (patch.moderatorId !== undefined) room.moderatorId = patch.moderatorId;
     if (patch.vv) applyVVPatch(room, patch.vv);
     if (patch.spy) applySpyPatch(room, patch.spy);
+    if (show) {
+      if (patch.vv?.roles) room.autoRoles = false;
+      this.holdNext(room, LIMITS.showEditMs);
+    }
     this.broadcast(room);
     return ok(null);
   }
@@ -381,7 +394,8 @@ export class RoomManager {
   start(actor: PlayerId): Result {
     const room = this.roomOf(actor);
     if (!room) return err('NOT_IN_ROOM');
-    if (actor !== room.hostId) return err('NOT_HOST');
+    // Sergide hem kurucu hem de büyük ekran başlatabilir.
+    if (actor !== room.hostId && !room.members.get(actor)!.screen) return err('NOT_HOST');
     if (room.game !== null) return err('GAME_IN_PROGRESS');
     if (this.startIssues(room).length > 0) return err('START_BLOCKED');
     this.begin(room);
@@ -389,11 +403,8 @@ export class RoomManager {
   }
 
   private begin(room: Room) {
-    if (screenOf(room)) {
-      // Kalabalıklaştıkça oyun renklensin; ayar yapacak kurucu yok.
-      const n = rolePlayerIds(room).length;
-      Object.assign(room.vv.roles, { doctor: n >= 6, seer: n >= 8 });
-    }
+    clearNext(room);
+    pickAutoRoles(room);
     room.game = games.setup(room.gameMode, rolePlayerIds(room), modeSettings(room), {
       rng: this.rng,
       now: this.clock.now(),
@@ -413,7 +424,8 @@ export class RoomManager {
   returnToLobby(actor: PlayerId): Result {
     const room = this.roomOf(actor);
     if (!room) return err('NOT_IN_ROOM');
-    if (actor !== room.hostId) return err('NOT_HOST');
+    // Sergide sonuç ekranı herkesindir: süresi dolunca kendiliğinden kapanır.
+    if (actor !== room.hostId || screenOf(room)) return err('NOT_HOST');
     if (!room.game) return ok(null);
     if (room.game.phase !== 'GAME_OVER') return err('GAME_IN_PROGRESS');
     this.toLobby(room);
@@ -448,6 +460,11 @@ export class RoomManager {
     room.game = null;
     for (const m of [...room.members.values()]) if (m.left) room.members.delete(m.id);
     if (room.moderatorId && !room.members.has(room.moderatorId)) room.moderatorId = null;
+    if (!room.members.has(room.hostId)) {
+      room.hostId = pickNewHost(room);
+      // Yeni grup, yeni kurucu: önceki grubun ayarları onlara kalmasın.
+      if (screenOf(room)) showDefaults(room);
+    }
     this.broadcast(room);
   }
 
@@ -477,13 +494,20 @@ export class RoomManager {
     room.next = { at, players, cancel: this.clock.schedule(at, () => this.runNext(room)) };
   }
 
+  /** Kurucu ayar yaparken geri sayım bitip oyun yarıda başlamasın. */
+  private holdNext(room: Room, ms: number) {
+    const at = this.clock.now() + ms;
+    if (!room.next || room.next.at >= at) return;
+    room.next.cancel();
+    room.next = { ...room.next, at, cancel: this.clock.schedule(at, () => this.runNext(room)) };
+  }
+
   private runNext(room: Room) {
     room.next = null;
     if (room.game) return this.toLobby(room);
     // Telefonu kapanmış olanı bekleme.
     for (const m of playersOf(room)) if (!m.connected) this.removeMember(room, m.id, 'LEFT');
     if (this.startIssues(room).length > 0) return this.broadcast(room);
-    clearNext(room);
     this.begin(room);
   }
 
@@ -622,7 +646,10 @@ export class RoomManager {
     }
 
     if (activeMembers(room).length === 0) return this.destroy(room);
-    if (room.hostId === playerId) room.hostId = pickNewHost(room);
+    if (room.hostId === playerId) {
+      room.hostId = pickNewHost(room);
+      if (!room.game && room.members.get(room.hostId)!.screen) showDefaults(room);
+    }
     if (room.game) this.afterGameChange(room);
     else this.broadcast(room);
   }
@@ -659,6 +686,7 @@ export class RoomManager {
   }
 
   private broadcast(room: Room) {
+    if (!room.game) pickAutoRoles(room);
     this.planNext(room);
     for (const m of room.members.values()) {
       if (!m.left) this.transport.view(m.id, this.buildView(room, m.id));
@@ -743,6 +771,21 @@ function newMember(
 /** Sergide oyunlar kısa: gelen geçen beklemesin. */
 const SHOW_TIMERS = { revealSec: 15, nightSec: 20, discussionSec: 75, votingSec: 20 };
 
+/** Sergi odasının başlangıç ayarları */
+function showDefaults(room: Room) {
+  room.vv = VV.defaultSettings(1, room.environment);
+  Object.assign(room.vv.timers, SHOW_TIMERS);
+  room.vampireCount = null;
+  room.autoRoles = true;
+}
+
+/** Sergi: kalabalıklaştıkça oyun renklensin. */
+function pickAutoRoles(room: Room) {
+  if (!room.autoRoles) return;
+  const n = rolePlayerIds(room).length;
+  Object.assign(room.vv.roles, { doctor: n >= 6, seer: n >= 8 });
+}
+
 /** Odadaki herkes (varsa sergi ekranı dahil). */
 const activeMembers = (room: Room) => [...room.members.values()].filter((m) => !m.left);
 
@@ -782,9 +825,10 @@ function nicknameTaken(room: Room, nickname: string, self: PlayerId) {
   );
 }
 
-/** Host göçü: en eski bağlı oyuncu; kimse bağlı değilse en eski oyuncu. */
+/** Host göçü: en eski bağlı oyuncu; kimse bağlı değilse en eski oyuncu; o da yoksa sergi ekranı. */
 function pickNewHost(room: Room): PlayerId {
-  const candidates = activeMembers(room).sort((a, b) => a.joinedAt - b.joinedAt);
+  const players = playersOf(room).sort((a, b) => a.joinedAt - b.joinedAt);
+  const candidates = players.length > 0 ? players : activeMembers(room);
   return (candidates.find((m) => m.connected) ?? candidates[0])!.id;
 }
 
