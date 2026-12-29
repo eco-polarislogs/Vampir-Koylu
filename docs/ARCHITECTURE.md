@@ -308,7 +308,9 @@ SPY_QUESTIONING ─(süre bitti)→ SPY_FINAL_VOTE → sonuç
 - Faz geçişleri kısa titreşim (haptic) ile bildirilir — "gözlerinizi açın" sesi yerine telefonlar titrer. İsteğe bağlı: host telefonu anlatıcı sesi (TTS / kayıtlı ses) çalar.
 - Ekran kilidi engellenir (expo-keep-awake), ekran görüntüsü engellenir (Android FLAG_SECURE) — rol kartında.
 
-### 5.2 Online (Sesli Oda)
+### 5.2 Online (eski sesli oda tasarımı)
+
+> Kullanılmıyor: sesli oda 23 Aralık 2026'da kaldırıldı. Online oyunda oyuncular oyunun içinde yazışır.
 
 - Her oda için bir LiveKit odası: `room-{code}`. Vampirler için ek gece kanalı: `room-{code}-night`.
 - Token'ları **oyun sunucusu** üretir. Faz değişiminde sunucu LiveKit RoomService ile izinleri günceller:
